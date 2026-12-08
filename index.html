@@ -496,7 +496,7 @@ const state = {
   roundNo: 0,
   voiceOn: true
 };
-const BET_DOOR_MAX = 500, BET_TOTAL_MAX = 3000;
+const BET_DOOR_MAX = Infinity, BET_TOTAL_MAX = Infinity;   // 无上限
 
 const $ = id=>document.getElementById(id);
 const sleep = ms=> new Promise(r=>setTimeout(r,ms));
@@ -847,13 +847,13 @@ function setMsg(t){ $('msg').textContent = t; }
    ======================================================================= */
 function canBet(extra){
   if(state.phase !== 'betting') return false;
-  if(sumAllBets() + extra > BET_TOTAL_MAX) { setMsg('已达本局上限'); return false; }
+  /* 不设本局总上限 */
   if(state.total < extra) { setMsg('总分不足'); return false; }
   return true;
 }
 function placeBet(i){
   if(!canBet(state.chip)) return;
-  if(state.bets[i] + state.chip > BET_DOOR_MAX) return setMsg('该门已达上限');
+  /* 不设单门上限 */
   state.total -= state.chip;          // 押分立即扣分
   state.bets[i] += state.chip;
   SFX.bet(state.bets[i]/state.chip);
@@ -1472,6 +1472,7 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
 
 
 
