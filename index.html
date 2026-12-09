@@ -1242,7 +1242,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v56</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v57</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -2749,6 +2749,7 @@ async function runRound(){
       if(br === 0) addTaskProgress('benz', 1);
     }
     await lightDoors([id], { onlyIndex: targetCell });
+    dimOthers([targetCell]);          // 其余格子压暗，只留中奖格
   } else {
     const beforeSp = win;
     win += await handleSpecial(cell.special, betsSnapshot, stake);
@@ -3076,6 +3077,7 @@ async function handleSpecial(id, betsSnapshot, stake){
 
   if(id === 'wipeOut'){
     SFX.wipeout(); banner('大 杀 四 方','本局作废',1600);
+    dimOthers([]);
     document.body.style.filter='brightness(.45)';
     await sleep(1400);
     document.body.style.filter='';
@@ -3464,6 +3466,7 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
 
 
 
