@@ -76,13 +76,13 @@
   /* ============ 中心区 ============ */
   .center{
     position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-    width:60%;height:66%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    width:60%;height:72%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
     background:radial-gradient(ellipse at 50% 40%,#16233c,#0b1220);
     border:1px dashed #24365a;border-radius:50%/46%;padding:6px 10px;
   }
   .center .title{font-size:clamp(13px,2.2vw,20px);letter-spacing:5px;color:var(--gold);font-weight:800;text-shadow:0 0 18px rgba(245,196,81,.4)}
   .stats{display:flex;gap:max(3px,0.8vw);justify-content:center;flex-wrap:nowrap;width:100%}
-  .stat{flex:1 1 0;min-width:0;text-align:center}
+  .stat{flex:1 1 0;min-width:0;text-align:center}\n  .stats{flex:0 0 auto}\n  .bsrow{flex:0 0 auto}
   .stat .k{white-space:nowrap}
   .stat .v{white-space:nowrap}
   .stat{text-align:center;min-width:clamp(44px,7vw,64px)}
@@ -133,8 +133,8 @@
   .bsb.on .t,.bsb.on .m,.bsb.on .amt{color:#241a00}
   .bsb.lose{opacity:.4}
 
-  .msg{font-size:clamp(9px,1.4vw,11.5px);color:var(--cyan);text-align:center;min-height:14px}
-  .bar{width:70%;height:4px;border-radius:2px;background:#0a1220;overflow:hidden;border:1px solid #22345a}
+  .msg{font-size:clamp(9px,1.4vw,11.5px);color:var(--cyan);text-align:center;min-height:14px;flex:0 0 auto}
+  .bar{width:70%;height:4px;border-radius:2px;background:#0a1220;overflow:hidden;border:1px solid #22345a;flex:0 0 auto}
   .bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#39b54a,#f5c451,#e2453d);transition:width .1s linear}
   /* ===== 记录区：一条记录占两行 —— 上=图标，下=大小和/金额 ===== */
   .histbar{
@@ -446,7 +446,8 @@
     .logo-wrap{width:98vw; margin:0 0 8px}
     .glogo{width:clamp(68px,17vw,92px)}
     .clogo{width:clamp(58px,15vw,86px)}
-    .bsb .ico{width:clamp(18px,2.8vw,26px);height:clamp(18px,2.8vw,26px)}
+    .bsb .t{line-height:0}
+  .bsb .t img{width:clamp(20px,3.2vw,28px);height:clamp(20px,3.2vw,28px);object-fit:contain;display:block}
   .machine{width:98vw; max-width:none; aspect-ratio:1.42/1; margin:0; flex:0 0 auto; min-width:0}
     .cell{width:8.7%; border-width:1.5px}
     .cell.sp .label{font-size:clamp(9px,3vw,14px)}
@@ -460,8 +461,8 @@
     .bsb .t{font-size:clamp(9px,2.2vw,11px)}
     .bsb .m{font-size:clamp(7px,2vw,9px)}
     .bsb .amt{font-size:clamp(8px,2.2vw,10px)}
-    .msg{font-size:clamp(9px,2.5vw,11px); min-height:13px}
-    .bar{height:4px}
+    .msg{font-size:clamp(9px,2.4vw,11px); min-height:12px; flex:0 0 auto}
+    .bar{height:5px; flex:0 0 auto}
 
     /* 两条记录：占满宽度，紧挨转盘 */
     .histbar, .wins{width:98vw; min-height:0; padding:4px 6px; flex:0 0 auto}
@@ -747,7 +748,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v35</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v36</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -2267,6 +2268,8 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
+
 
 
 
