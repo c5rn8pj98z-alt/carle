@@ -927,7 +927,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v41</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v42</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -1694,6 +1694,7 @@ const T1_TARGET = 500;     // 任务1：累计中奖 500（可多次叠加）
 const T1_REWARD = 20;
 const T2_TARGET = 2000;    // 任务2：净赢 2000
 const T2_REWARD = 200;     // 奖励 200 元零花钱
+const ACT1_BREAK = 7;      // 第一幕第 8 张后插入任务1
 
 let storyTimer = null, storyImgFront = 'A';
 
@@ -1866,11 +1867,16 @@ function storyNext(){
 
   if(st.mode === 'title'){ st.mode = 'slide'; st.idx = 0; saveStory(); renderStory(); return; }
 
+  /* 第一幕：第 8 张之后插入任务1 */
+  if(st.act === 1 && st.idx === ACT1_BREAK && !st.t1.done){
+    st.mode = 't1'; saveStory(); renderHud(); renderStory(); return;
+  }
+
   if(st.idx < act.slides.length - 1){ st.idx++; saveStory(); renderStory(); return; }
 
-  /* 第一幕结束 → 任务1 */
+  /* 第一幕全部放完 → 任务2 翻盘 */
   if(st.act === 1){
-    st.mode = 't1'; saveStory(); renderHud(); renderStory();
+    st.mode = 't2'; saveStory(); renderHud(); renderStory();
   } else {
     st.mode = 'list'; saveStory(); renderStory();
   }
@@ -1959,7 +1965,8 @@ $('stClaimBtn').addEventListener('click', ()=>{
   if(st.mode === 't1'){
     if(!st.t1.done || st.t1.claimed) return;
     st.t1.claimed = true;
-    st.mode = 't2';
+    st.mode = 'slide';
+    st.idx = ACT1_BREAK + 1;
     saveStory();
     addPocket(T1_REWARD);
     setMsg('领取成功，零花钱 +' + T1_REWARD + ' 元');
@@ -2750,6 +2757,8 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
+
 
 
 
