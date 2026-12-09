@@ -76,12 +76,15 @@
   /* ============ 中心区 ============ */
   .center{
     position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-    width:52%;height:66%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    width:60%;height:66%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
     background:radial-gradient(ellipse at 50% 40%,#16233c,#0b1220);
     border:1px dashed #24365a;border-radius:50%/46%;padding:6px 10px;
   }
   .center .title{font-size:clamp(13px,2.2vw,20px);letter-spacing:5px;color:var(--gold);font-weight:800;text-shadow:0 0 18px rgba(245,196,81,.4)}
-  .stats{display:flex;gap:max(6px,1.6vw);justify-content:center;flex-wrap:wrap}
+  .stats{display:flex;gap:max(3px,0.8vw);justify-content:center;flex-wrap:nowrap;width:100%}
+  .stat{flex:1 1 0;min-width:0;text-align:center}
+  .stat .k{white-space:nowrap}
+  .stat .v{white-space:nowrap}
   .stat{text-align:center;min-width:clamp(44px,7vw,64px)}
   .stat .k{font-size:clamp(7.5px,1.1vw,9.5px);color:var(--dim)}
   .stat .v{font-size:clamp(12px,1.9vw,17px);font-weight:800;color:#fff}
@@ -448,8 +451,10 @@
     .cell{width:8.7%; border-width:1.5px}
     .cell.sp .label{font-size:clamp(9px,3vw,14px)}
     .center{padding-top:0}
-    .stat .k{font-size:clamp(7px,2vw,9px)}
-    .stat .v{font-size:clamp(13px,3.8vw,18px)}
+    .stats{flex-wrap:wrap;gap:2px 6px}
+    .stat{flex:0 0 46%}
+    .stat .k{font-size:clamp(8px,2.1vw,10px)}
+    .stat .v{font-size:clamp(13px,3.4vw,17px)}
     .stat .v.pool{font-size:clamp(11px,3vw,15px)}
     .bsb{min-width:clamp(40px,10.5vw,54px); padding:2px 0}
     .bsb .t{font-size:clamp(10px,2.6vw,13px)}
@@ -698,7 +703,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v30</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v32</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -2107,6 +2112,10 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
+
+
+
 
 
 
