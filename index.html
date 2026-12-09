@@ -1333,7 +1333,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v61</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v62</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -2556,37 +2556,56 @@ function impUnlocked(idx){
   return true;
 }
 
-/* 每局结束调用 */
+/* 当前正在进行的那一关（第一个没领的） */
+function impCurrent(){
+  const im = ensureImp();
+  for(let i=0;i<IMP_DEFS.length;i++){
+    if(!im.claimed[IMP_DEFS[i].id]) return i;
+  }
+  return -1;
+}
+
+/* 每局结束调用 —— 只推进「当前这一关」，后面的关不动 */
 function impOnRound(info){
   const im = ensureImp();
+  const cur = impCurrent();
+  if(cur < 0) return;
+  const id = IMP_DEFS[cur].id;
   let changed = false;
 
-  /* 1) 连续中奖 */
-  if(info.win > 0){
-    if(im.p.streak3 < 99) im.p.streak3 = Math.max(im.p.streak3, im.p.streak3 + 1);
-  } else {
-    if(im.p.streak3 !== 0){ im.p.streak3 = 0; changed = true; }
+  if(id === 'streak3'){
+    if(info.win > 0){
+      im.p.streak3 = (im.p.streak3 || 0) + 1;
+      changed = true;
+    } else if((im.p.streak3 || 0) !== 0){
+      im.p.streak3 = 0;
+      changed = true;
+    }
+  } else if(id === 'doors3'){
+    if(info.wonDoors > (im.p.doors3 || 0)){
+      im.p.doors3 = info.wonDoors;
+      changed = true;
+    }
+  } else if(id === 'ratio5'){
+    if(info.stake > 0){
+      const r = info.win / info.stake;
+      if(r > (im.p.ratio5 || 0)){ im.p.ratio5 = r; changed = true; }
+    }
+  } else if(id === 'jackpot'){
+    if(info.jackpot){
+      im.p.jackpot = (im.p.jackpot || 0) + 1;
+      changed = true;
+    }
+  } else if(id === 'totalWin'){
+    if(info.win > 0){
+      im.p.totalWin = (im.p.totalWin || 0) + info.win;
+      changed = true;
+    }
   }
-  if(info.win > 0) changed = true;
-
-  /* 2) 单局中奖门数（取历史最大值） */
-  if(info.wonDoors > (im.p.doors3 || 0)){ im.p.doors3 = info.wonDoors; changed = true; }
-
-  /* 3) 单局倍数（取历史最大值） */
-  if(info.stake > 0){
-    const r = info.win / info.stake;
-    if(r > (im.p.ratio5 || 0)){ im.p.ratio5 = r; changed = true; }
-  }
-
-  /* 4) 彩金 */
-  if(info.jackpot){ im.p.jackpot = (im.p.jackpot || 0) + 1; changed = true; }
-
-  /* 5) 累计中奖 */
-  if(info.win > 0){ im.p.totalWin = (im.p.totalWin || 0) + info.win; changed = true; }
 
   if(changed){
     saveImp();
-    if(typeof renderImp === 'function' && $('impModal').classList.contains('show')) renderImp();
+    if($('impModal') && $('impModal').classList.contains('show')) renderImp();
   }
 }
 
@@ -2636,6 +2655,9 @@ function claimImp(id){
   if(!impUnlocked(i)) return;
   im.claimed[id] = true;
   saveImp();
+  /* 下一关从 0 开始 */
+  const nextDef = IMP_DEFS[i+1];
+  if(nextDef){ im.p[nextDef.id] = 0; saveImp(); }
   addPocket(d.reward);
   setMsg('不可思议的成就达成，零花钱 +' + d.reward + ' 元');
   SFX.win(2);
