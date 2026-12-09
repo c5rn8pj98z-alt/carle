@@ -1242,7 +1242,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v53</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v54</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -3269,10 +3269,11 @@ async function runToCell(target){
    积分兑换
    ======================================================================= */
 const CDK_DATA = {
-  '5pio5pel5LiA5Y675LiN5aSN5Zue': 100,
-  '5Lq655Sf5Yeg5Y2B5bm05oC75pyJ6aOO5ZKM6Zuo5p2l6Zmq': 2000,
-  '5q2k5Yi75pyL5Y+L55qE6YWS5pyA54+N6LS1': 5000,
-  '5LuK5a615aSa5qyi55WF': 10000
+  '5pio5pel5LiA5Y675LiN5aSN5Zue':                              { pts: 100 },
+  '5Lq655Sf5Yeg5Y2B5bm05oC75pyJ6aOO5ZKM6Zuo5p2l6Zmq':          { pts: 2000 },
+  '5q2k5Yi75L2c55qE6YWS5pyA54+N6LS1':                          { pts: 5000 },
+  '5LuK5a615aSa5qyi55WF':                                      { pts: 10000 },
+  '5Lit5Y2O5Lq65rCR5YWx5ZKM5Zu95LiH5bKB':                      { pocket: 10000 }
 };
 const CDK_CD = 5*60*1000, CDK_KEY = 'car_cdk_v1';
 function encCode(s){ try{ return btoa(unescape(encodeURIComponent(s))); }catch(e){ return ''; } }
@@ -3295,12 +3296,20 @@ function redeem(){
     st.innerHTML = '<span style="color:#ffd28a">冷却中，还需 ' + m + ':' + String(s).padStart(2,'0') + '</span>';
     return;
   }
-  const add = CDK_DATA[key];
-  state.total += add;
+  const def = CDK_DATA[key];
   used[key] = now;
   saveCdk(used);
+
+  let msg = '';
+  if(def.pts){
+    state.total += def.pts;
+    msg = '兑换成功 +' + def.pts + ' 分';
+  } else if(def.pocket){
+    addPocket(def.pocket);
+    msg = '兑换成功 +' + def.pocket + ' 元零花钱';
+  }
   render();
-  st.innerHTML = '<span style="color:#39b54a">兑换成功 +' + add + ' 分</span>';
+  st.innerHTML = '<span style="color:#39b54a">' + msg + '</span>';
   SFX.win(2);
   input.value = '';
   setTimeout(()=>{ st.innerHTML = ''; }, 1800);
@@ -3433,6 +3442,7 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
 
 
 
