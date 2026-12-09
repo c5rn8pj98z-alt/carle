@@ -373,8 +373,7 @@
     100%{opacity:0}
   }
 
-  .machine.shake{animation:shake .4s cubic-bezier(.36,.07,.19,.97)}
-  @keyframes shake{10%,90%{transform:translate(-2px,1px)}20%,80%{transform:translate(4px,-2px)}30%,50%,70%{transform:translate(-6px,2px)}40%,60%{transform:translate(6px,-1px)}100%{transform:translate(0,0)}}
+
 
   @media (max-width:600px){
     body{gap:4px}
@@ -843,12 +842,7 @@
   img:not([src]), img[src=""]{display:none !important}
 
   /* ============ 附加玩法：悬念 & 明细 ============ */
-  #machine.shake{animation:machineShake .16s linear infinite}
-  @keyframes machineShake{
-    0%,100%{transform:translate(0,0)}
-    25%{transform:translate(-2px,1px)}
-    75%{transform:translate(2px,-1px)}
-  }
+
   .suspense{
     position:fixed;inset:0;z-index:75;display:none;align-items:center;justify-content:center;
     background:radial-gradient(ellipse at 50% 50%,rgba(4,8,16,.55),rgba(2,4,8,.92));
@@ -1248,7 +1242,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v52</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v53</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -2864,7 +2858,7 @@ function bigWinEffect(){
   void el.offsetWidth;
   el.classList.add('show');
   const m = $('machine');
-  if(m){ m.classList.remove('shake'); void m.offsetWidth; m.classList.add('shake'); }
+  /* 晃动已取消 */
   clearTimeout(bigWinTimer);
   bigWinTimer = setTimeout(()=> el.classList.remove('show'), 1600);
 }
@@ -3439,6 +3433,7 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
 
 
 
