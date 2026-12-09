@@ -959,6 +959,20 @@
     color:#cfd9ea;z-index:7;
   }
   .storyskip.hide{display:none}
+
+  .cell.run{
+    box-shadow:0 0 0 3px #ffffff, 0 0 22px 8px rgba(255,255,255,.85) !important;
+    border-color:#fff !important; z-index:3;
+  }
+  .cell.hit{
+    box-shadow:0 0 0 4px #fff6c8, 0 0 30px 12px rgba(255,215,90,.95) !important;
+    border-color:#ffe9a8 !important; z-index:4;
+  }
+  .cell.traincar{
+    box-shadow:0 0 0 2px #ffcf5c, 0 0 18px 6px rgba(255,190,60,.8) !important;
+    border-color:#ffcf5c !important; z-index:3;
+  }
+  .cell.dim{opacity:.22; filter:saturate(.35) brightness(.8)}
 </style>
 </head>
 <body>
@@ -1234,7 +1248,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v51</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v52</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -2646,6 +2660,8 @@ function pickBs(){
 let runPos = 0;
 async function runRound(){
   hideWinPanel();
+  if(typeof clearDim === 'function') clearDim();
+  if(typeof clearRunMarks === 'function') clearRunMarks();
   state.phase = 'spin';
 
   /* 先定结果 */
@@ -2892,9 +2908,8 @@ function hideBanner(){ $('banner').classList.remove('show'); }
 
 let lastSpecial = null;
 
-/* ==================== 附加玩法：跑马灯 ==================== */
+/* ==================== 附加玩法：干脆版 ==================== */
 
-/* 悬念：压暗 + 抖动 + 心跳 */
 async function suspense(ms, label, sub){
   const el = $('suspense');
   if(el){
@@ -2902,16 +2917,7 @@ async function suspense(ms, label, sub){
     $('spSub').textContent = sub || '';
     el.classList.add('on');
   }
-  $('machine').classList.add('shake');
-  const t0 = Date.now();
-  let k = 0;
-  while(Date.now() - t0 < ms){
-    tone(380 + k * 22, 0.05, 'sine', 0.04, 0);
-    if(k % 4 === 3) SFX.tick(0.5);
-    k++;
-    await sleep(85);
-  }
-  $('machine').classList.remove('shake');
+  await sleep(ms);          // 不抖、不闪，安静等待
   if(el) el.classList.remove('on');
 }
 
@@ -2920,7 +2926,6 @@ function doorName(id){
   return d ? (COLORS[d.c].name + BRANDS[d.b].name) : '';
 }
 
-/* 找某个门对应的格子（未用过的优先） */
 function cellOfDoor(doorId, used){
   const list = [];
   TRACK.forEach((cc, idx)=>{ if(cc && cc.type==='door' && cc.door===doorId) list.push(idx); });
@@ -2929,76 +2934,112 @@ function cellOfDoor(doorId, used){
   return (free.length ? free : list)[0];
 }
 
-/* 单灯跑 N 圈后「啪」停住 */
+/* 全部格子清干净（跑灯前调用） */
+function clearRunMarks(){
+  cellEls.forEach(el=> el.classList.remove('run','hit','pop'));
+}
+
+/* 把没中奖的格子压暗，中奖格保持明亮 —— 一眼看清哪个中 */
+function dimOthers(keepIdx){
+  cellEls.forEach((el, idx)=>{
+    if(keepIdx.includes(idx)) el.classList.remove('dim');
+    else el.classList.add('dim');
+  });
+}
+function clearDim(){
+  cellEls.forEach(el=> el.classList.remove('dim'));
+}
+
+/* 单灯跑 N 圈 → 啪停 → 闪三下 */
 async function runLaps(target, laps, opt){
   opt = opt || {};
-  const base = opt.base || 22;
+  const base = opt.base || 26;
+
+  clearRunMarks();
+  clearDim();
+
   let pos = runPos;
+  cellEls[pos].classList.remove('run');
+
   const gap = ((target - pos) % 24 + 24) % 24;
   const total = laps * 24 + gap;
 
   for(let n=1;n<=total;n++){
-    clearTrail();
     pos = (pos + 1) % 24;
     runPos = pos;
-    paintTrail(pos);
-    cellEls[pos].classList.add('on');
+
+    /* 只保留当前一格亮 —— 干净利落 */
+    cellEls.forEach(el=> el.classList.remove('run'));
+    cellEls[pos].classList.add('run');
 
     const left = total - n;
     let d = base;
-    if(left < 7) d = base + (7 - left) * 42;          // 最后几格急刹
-    else if(n < 12) d = base + (12 - n) * 2;          // 起步
-    SFX.tick(0.45 + Math.random() * 0.25);
+    if(left < 6) d = base + (6 - left) * 46;      // 最后 6 格急刹
+    SFX.tick(0.5);
     await sleep(d);
   }
 
-  clearTrail();
-  cellEls[target].classList.add('on');
-  cellEls[target].classList.add('pop');
-  SFX.stop();
-  await sleep(180);
+  /* 停住 */
+  cellEls.forEach(el=> el.classList.remove('run'));
+  await sleep(90);
+
+  /* 啪！闪三下 */
+  for(let k=0;k<3;k++){
+    cellEls[target].classList.add('hit');
+    SFX.stop();
+    await sleep(150);
+    cellEls[target].classList.remove('hit');
+    await sleep(95);
+  }
+
+  cellEls[target].classList.add('win');
+  await sleep(120);
 }
 
-/* 开火车：先长出车厢，再整列绕圈，最后急停 */
+/* 开火车：一串格子跑圈，最后停在固定位置 */
 async function runTrain(startHead, len, laps){
+  clearRunMarks();
+  clearDim();
+
   let head = startHead;
   const train = [];
 
-  /* 1) 一节节长出来 */
+  /* 1) 一节节冒出来 */
   for(let k=0;k<len;k++){
     const idx = ((startHead - len + 1 + k) % 24 + 24) % 24;
-    if(!train.includes(idx)){ train.push(idx); }
-    cellEls[idx].classList.add('win');
-    cellEls[idx].classList.add('pop');
-    SFX.tick(0.55 + k * 0.04);
-    await sleep(105);
+    if(!train.includes(idx)) train.push(idx);
+    cellEls[idx].classList.add('traincar');
+    SFX.tick(0.6);
+    await sleep(130);
   }
-  await sleep(180);
+  await sleep(260);
 
   /* 2) 整列绕圈 */
   const total = laps * 24;
   for(let n=0;n<total;n++){
     const tail = train.shift();
-    cellEls[tail].classList.remove('win');
+    cellEls[tail].classList.remove('traincar');
     head = (head + 1) % 24;
-    cellEls[head].classList.add('win');
+    cellEls[head].classList.add('traincar');
     train.push(head);
-    SFX.tick(0.4);
+    SFX.tick(0.45);
     const left = total - n;
-    const d = left < 10 ? (16 + (10 - left) * 26) : 15;
+    const d = left < 8 ? (26 + (8 - left) * 40) : 22;
     await sleep(d);
   }
 
-  /* 3) 急停：整列定格 */
+  /* 3) 急停 + 定格外框 */
   await sleep(120);
-  train.forEach(x=> cellEls[x].classList.add('pop'));
-  SFX.stop();
-  SFX.win(2);
-  await sleep(260);
+  train.forEach(x=>{
+    cellEls[x].classList.remove('traincar');
+    cellEls[x].classList.add('win');
+  });
+  SFX.stop(); SFX.win(2);
+  await sleep(220);
   return train.slice();
 }
 
-/* 中奖明细面板 */
+/* 中奖明细 */
 let winPanelTimer = null;
 function showWinPanel(info, betsSnapshot, total){
   const panel = $('winPanel');
@@ -3025,7 +3066,7 @@ function showWinPanel(info, betsSnapshot, total){
   $('wpTotal').textContent = '+' + total;
   panel.classList.add('on');
   clearTimeout(winPanelTimer);
-  const life = Math.max(2800, 1600 + info.doors.length * 220);
+  const life = Math.max(3000, 1800 + info.doors.length * 260);
   winPanelTimer = setTimeout(()=> panel.classList.remove('on'), life);
 }
 
@@ -3035,14 +3076,14 @@ function hideWinPanel(){
   if(p) p.classList.remove('on');
 }
 
-/* ==================== 各玩法 ==================== */
+/* ==================== 玩法 ==================== */
 async function handleSpecial(id, betsSnapshot, stake){
   lastSpecial = null;
 
   if(id === 'wipeOut'){
-    SFX.wipeout(); banner('大 杀 四 方','本局作废',1800);
+    SFX.wipeout(); banner('大 杀 四 方','本局作废',1600);
     document.body.style.filter='brightness(.45)';
-    await sleep(1500);
+    await sleep(1400);
     document.body.style.filter='';
     hideBanner();
     return 0;
@@ -3051,17 +3092,19 @@ async function handleSpecial(id, betsSnapshot, stake){
   if(id === 'x2' || id === 'x3'){
     const m = id === 'x2' ? 2 : 3;
     SFX.double(); speak(m + '倍！');
-    await suspense(1400, '×' + m, '再来一灯 · 中奖翻 ' + m + ' 倍');
+    await suspense(900, '×' + m, '再来一灯 · 中奖翻 ' + m + ' 倍');
     const idx = pickNormalCell();
-    await runLaps(idx, 4, { base: 20 });
+    await runLaps(idx, 4, { base: 24 });
     const door = TRACK[idx].door;
-    await lightDoors([door]);
+    dimOthers([idx].concat(
+      TRACK.map((cc,ix)=> (cc && cc.type==='door' && cc.door===door) ? ix : -1).filter(x=> x>=0)
+    ));
     const amt = betsSnapshot[door] || 0;
     lastSpecial = { name:'×' + m + ' 倍灯', sub:'中奖 ×' + m, doors:[door] };
     return amt * DOORS[door].mult * m;
   }
 
-  /* 小三元 / 大三元：一个灯一个灯跑出去停住 */
+  /* 小三元 / 大三元 */
   if(id === 'small3' || id === 'big3'){
     const isSmall = (id === 'small3');
     const pool = isSmall ? [2,3] : [0,1];
@@ -3070,8 +3113,8 @@ async function handleSpecial(id, betsSnapshot, stake){
     isSmall ? SFX.small3() : SFX.big3();
     speak(isSmall ? '小三元' : '大三元');
 
-    await suspense(1800, isSmall ? '小 三 元' : '大 三 元', BRANDS[brand].name + ' · 三色逐个开');
-    speak('第一个，' + BRANDS[brand].name + '！');
+    clearDim();
+    await suspense(1100, isSmall ? '小 三 元' : '大 三 元', BRANDS[brand].name + ' · 三色逐个开');
 
     const used = [];
     const lapsSeq = [7, 6, 5];
@@ -3079,28 +3122,32 @@ async function handleSpecial(id, betsSnapshot, stake){
       const idx = cellOfDoor(doors[k], used);
       if(idx < 0) continue;
       used.push(idx);
-      await runLaps(idx, lapsSeq[k] || 5, { base: 21 });
-      speak(doorName(doors[k]));
-      await sleep(220);
+      speak('第' + (k+1) + '个：' + doorName(doors[k]));
+      await runLaps(idx, lapsSeq[k] || 5, { base: 24 });
+      await sleep(260);       // 停一下再看下一个
     }
 
-    /* 全部亮起（含同一门的所有格子） */
-    await lightDoors(doors, { gap: 160 });
+    /* 收尾：这一品牌的三色全部定格 */
+    const winCells = [];
+    TRACK.forEach((cc,ix)=>{ if(cc && cc.type==='door' && doors.includes(cc.door)){ cellEls[ix].classList.add('win'); winCells.push(ix); } });
+    dimOthers(winCells);
+    SFX.win(2);
+
     const win = doors.reduce((a,id2)=> a + (betsSnapshot[id2]||0)*DOORS[id2].mult, 0);
-    const sp = await spotLight(doors, betsSnapshot);
-    const all = doors.concat(sp.doors);
     lastSpecial = { name: isSmall ? '小 三 元' : '大 三 元',
-                    sub: BRANDS[brand].name + '三色 · ' + all.length + ' 门',
-                    doors: all };
-    return win + sp.win;
+                    sub: BRANDS[brand].name + '三色 · ' + doors.length + ' 门',
+                    doors: doors.slice() };
+    return win;
   }
 
-  /* 纵横四海：一个品牌一个品牌跑 */
+  /* 纵横四海 */
   if(id === 'fourSeas'){
     const color = Math.floor(Math.random()*3);
     const doors = DOORS.map((d,i2)=>i2).filter(i2=> DOORS[i2].c === color);
     SFX.fourSeas(); speak('纵横四海');
-    await suspense(1800, '纵 横 四 海', COLORS[color].name + '色 · 四门逐个开');
+
+    clearDim();
+    await suspense(1100, '纵 横 四 海', COLORS[color].name + '色 · 四门逐个开');
 
     const used = [];
     const lapsSeq = [7, 6, 5, 4];
@@ -3108,30 +3155,34 @@ async function handleSpecial(id, betsSnapshot, stake){
       const idx = cellOfDoor(doors[k], used);
       if(idx < 0) continue;
       used.push(idx);
-      await runLaps(idx, lapsSeq[k] || 4, { base: 21 });
-      speak(doorName(doors[k]));
-      await sleep(180);
+      speak('第' + (k+1) + '个：' + doorName(doors[k]));
+      await runLaps(idx, lapsSeq[k] || 4, { base: 24 });
+      await sleep(220);
     }
 
-    await lightDoors(doors, { gap: 150 });
+    const winCells = [];
+    TRACK.forEach((cc,ix)=>{ if(cc && cc.type==='door' && doors.includes(cc.door)){ cellEls[ix].classList.add('win'); winCells.push(ix); } });
+    dimOthers(winCells);
+    SFX.win(2);
+
     const win = doors.reduce((a,id2)=> a + (betsSnapshot[id2]||0)*DOORS[id2].mult, 0);
-    const sp = await spotLight(doors, betsSnapshot);
-    const all = doors.concat(sp.doors);
-    lastSpecial = { name:'纵 横 四 海', sub: COLORS[color].name + '色 · ' + all.length + ' 门', doors: all };
-    return win + sp.win;
+    lastSpecial = { name:'纵 横 四 海', sub: COLORS[color].name + '色 · ' + doors.length + ' 门', doors: doors.slice() };
+    return win;
   }
 
   /* 开火车 */
   if(id === 'train'){
-    const len = 4 + Math.floor(Math.random()*9);     // 4~12 节
+    const len = 4 + Math.floor(Math.random()*9);
     const headStart = Math.floor(Math.random()*24);
     SFX.train();
-    await suspense(1600, '开 火 车', len + ' 连灯即将出发');
+    clearDim();
+    await suspense(900, '开 火 车', len + ' 连灯即将出发');
     speak('开火车啦！');
-    banner('开 火 车', len + ' 连灯', 1600);
+    banner('开 火 车', len + ' 连灯', 1500);
 
-    const carCells = await runTrain(headStart, len, 10);
+    const carCells = await runTrain(headStart, len, 8);
     hideBanner();
+    dimOthers(carCells);
 
     const doors = [];
     carCells.forEach(idx=>{
@@ -3140,23 +3191,22 @@ async function handleSpecial(id, betsSnapshot, stake){
     });
 
     const win = doors.reduce((a,id2)=> a + (betsSnapshot[id2]||0)*DOORS[id2].mult, 0);
-    const sp = await spotLight(doors, betsSnapshot);
-    const all = doors.concat(sp.doors);
-    lastSpecial = { name:'开 火 车', sub: len + ' 连灯 · ' + all.length + ' 门', doors: all };
-    return win + sp.win;
+    lastSpecial = { name:'开 火 车', sub: len + ' 连灯 · ' + doors.length + ' 门', doors: doors.slice() };
+    return win;
   }
 
   /* 彩金 */
   if(id === 'jackpot'){
     const amount = Math.floor(state.pool);
     SFX.jackpot(); speak('彩金');
-    await suspense(2200, '彩 金', 'JACKPOT ' + amount + ' 分');
-    banner('彩 金','JACKPOT',1600);
+    clearDim();
+    await suspense(1400, '彩 金', 'JACKPOT ' + amount + ' 分');
+    banner('彩 金','JACKPOT',1500);
     const pool0 = amount;
     for(let i2=1;i2<=25;i2++){
       $('vPool').textContent = Math.round(pool0*(1-i2/25));
       SFX.tick(i2/25);
-      await sleep(60);
+      await sleep(65);
     }
     state.pool = 0;
     try{ localStorage.setItem('car_pool_v1', '0'); }catch(e){}
@@ -3168,13 +3218,14 @@ async function handleSpecial(id, betsSnapshot, stake){
   /* 大满贯 */
   if(id === 'grandSlam'){
     SFX.grandSlam(); speak('大满贯！');
-    await suspense(2000, '大 满 贯', '12 门 · 全 场 通 杀');
-    const all = DOORS.map((d,i2)=>i2);
-    await runLaps(Math.floor(Math.random()*24), 6, { base: 18 });
+    clearDim();
+    await suspense(1200, '大 满 贯', '12 门 · 全 场 通 杀');
+    const target = Math.floor(Math.random()*24);
+    await runLaps(target, 5, { base: 22 });
     banner('大 满 贯','12 门全中',1400);
-    $('machine').classList.add('shake');
-    setTimeout(()=> $('machine').classList.remove('shake'), 700);
+    const all = DOORS.map((d,i2)=>i2);
     await lightDoors(all, { gap: 90 });
+    clearDim();          // 全部中，不用压暗
     hideBanner();
     lastSpecial = { name:'大 满 贯', sub:'12 门全中', doors: all };
     return all.reduce((a,id2)=> a + (betsSnapshot[id2]||0)*DOORS[id2].mult, 0);
@@ -3182,9 +3233,9 @@ async function handleSpecial(id, betsSnapshot, stake){
   return 0;
 }
 
+/* 射灯：保留函数，附加玩法里不再随机触发 */
 async function spotLight(existing, betsSnapshot){
   const n = 2 + Math.floor(Math.random()*5);
-  SFX.spot ? SFX.spot(n) : null;
   banner('射 灯','+' + n + ' 灯',1000);
   const extra = [];
   for(let i=0;i<n;i++){
@@ -3388,6 +3439,7 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
 
 
 
