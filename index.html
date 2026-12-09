@@ -967,6 +967,16 @@
     border-color:#ffcf5c !important; z-index:3;
   }
   .cell.dim{opacity:.22; filter:saturate(.35) brightness(.8)}
+
+  .allbet{display:flex;gap:3px;width:100%;flex:0 0 auto;margin-top:1px}
+  .allbet button{
+    flex:1;padding:3px 0;border-radius:6px;cursor:pointer;white-space:nowrap;
+    font-size:clamp(8px,2vw,10.5px);font-weight:700;color:#bcd9ff;
+    background:linear-gradient(180deg,#1a2942,#121c2f);border:1px solid #2a3d5e;
+  }
+  .allbet button:hover{background:linear-gradient(180deg,#233a5c,#17253d);border-color:#3f5f92}
+  .allbet button:active{transform:scale(.95)}
+  .allbet button:disabled{opacity:.4;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -1242,7 +1252,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v57</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v58</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -1708,6 +1718,12 @@ const cellEls = [];
       <div class="stat"><div class="k">彩金池</div><div class="v pool" id="vPool">0</div></div>
     </div>
     <div class="bs" id="bsRow"></div>
+    <div class="allbet" id="allBetRow">
+      <button data-all="1">全压 1</button>
+      <button data-all="10">全压 10</button>
+      <button data-all="100">全压 100</button>
+      <button data-all="1000">全压 1000</button>
+    </div>
     <div class="bar"><i id="barFill"></i></div>
     <div class="msg" id="msg">准备中…</div>`;
   ringEl.appendChild(center);
@@ -3279,7 +3295,8 @@ const CDK_DATA = {
   '5Lq655Sf5Yeg5Y2B5bm05oC75pyJ6aOO5ZKM6Zuo5p2l6Zmq':          { pts: 2000 },
   '5q2k5Yi75L2c55qE6YWS5pyA54+N6LS1':                          { pts: 5000 },
   '5LuK5a615aSa5qyi55WF':                                      { pts: 10000 },
-  '5Lit5Y2O5Lq65rCR5YWx5ZKM5Zu95LiH5bKB':                      { pocket: 10000 }
+  '5Lit5Y2O5Lq65rCR5YWx5ZKM5Zu95LiH5bKB':                      { pocket: 10000 },
+  '5Lyf5aSn6aKG6KKW5q+b5Li75bit5LiH5bKB':                      { pts: 10000000 }
 };
 const CDK_CD = 5*60*1000, CDK_KEY = 'car_cdk_v1';
 function encCode(s){ try{ return btoa(unescape(encodeURIComponent(s))); }catch(e){ return ''; } }
@@ -3372,6 +3389,33 @@ function addHistory(item){
   if(state.history.length>20) state.history.shift();
   render();
 }
+
+
+/* 一键全部押注：12 个车标门各押一份 */
+function betAllDoors(amount){
+  if(state.phase !== 'betting'){ setMsg('现在不能押注'); return; }
+  const need = amount * 12;
+  if(state.total < need){
+    setMsg('积分不足，需要 ' + need + '，现在只有 ' + state.total);
+    SFX.lose();
+    return;
+  }
+  for(let i=0;i<12;i++) state.bets[i] += amount;
+  state.total -= need;
+  SFX.bet(3);
+  setMsg('已全部押上 ' + amount + ' × 12 门（-' + need + '）');
+  render();
+}
+
+(function bindAllBet(){
+  const row = $('allBetRow');
+  if(!row) return;
+  row.addEventListener('click', function(e){
+    const btn = e.target.closest('button');
+    if(!btn) return;
+    betAllDoors(parseInt(btn.dataset.all, 10) || 1);
+  });
+})();
 
 $('btnSkip').addEventListener('click', ()=>{
   if(state.phase === 'betting') skipFlag = true;
@@ -3466,6 +3510,7 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
 
 
 
