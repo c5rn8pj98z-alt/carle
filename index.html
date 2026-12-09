@@ -984,6 +984,57 @@
   .hcol .hbs{white-space:nowrap;letter-spacing:-.3px;font-size:7.5px}
   .wlist{display:flex;gap:0;flex:1;overflow-x:auto;scrollbar-width:none}
   .wlist::-webkit-scrollbar{display:none}
+
+  /* ============ 不可思议的任务 ============ */
+  .impmodal{
+    position:fixed;inset:0;z-index:97;display:none;align-items:center;justify-content:center;
+    background:rgba(4,8,16,.88);backdrop-filter:blur(3px);padding:12px;
+  }
+  .impmodal.show{display:flex}
+  .impcard{
+    position:relative;width:min(470px,95vw);max-height:90vh;overflow:auto;border-radius:18px;
+    background:linear-gradient(165deg,#1b1a33,#0b1220);border:1px solid #6b4fa8;
+    box-shadow:0 24px 70px rgba(0,0,0,.85), inset 0 0 40px rgba(120,80,220,.12);
+    padding:18px 15px 16px;
+  }
+  .impcard h3{
+    margin:0 0 4px;font-size:18px;text-align:center;letter-spacing:4px;
+    background:linear-gradient(180deg,#e5d4ff,#a78bfa 55%,#7c5cd6);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .impday{text-align:center;font-size:11.5px;color:#8fa3c4;margin-bottom:12px}
+  .impday b{color:#c4b5fd;font-family:Consolas,monospace}
+  .improw{
+    padding:10px 12px;border-radius:12px;margin-bottom:9px;
+    background:rgba(124,92,214,.07);border:1px solid #3a2f5e;
+  }
+  .improw.now{border-color:#a78bfa;box-shadow:0 0 0 1px rgba(167,139,250,.35) inset}
+  .improw.done{border-color:#4b9c62;background:rgba(57,181,74,.08)}
+  .improw.locked{opacity:.45}
+  .improw.got{opacity:.5}
+  .imph{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+  .imph .no{
+    width:19px;height:19px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+    font-size:11px;font-weight:800;color:#12071f;background:#a78bfa;
+  }
+  .improw.got .imph .no,.improw.locked .imph .no{background:#4b5a72;color:#c9d8f2}
+  .imph .nm{flex:1;font-size:13.5px;color:#e2d9ff;font-weight:700}
+  .imph .pg{font-size:11.5px;color:#a0b4d8;font-family:Consolas,monospace}
+  .impdesc{font-size:11px;color:#8fa3c4;margin-bottom:7px}
+  .impbar{height:8px;border-radius:5px;background:#0a1220;border:1px solid #2a3d5e;overflow:hidden}
+  .impbar i{display:block;height:100%;width:0;border-radius:5px;
+    background:linear-gradient(90deg,#6d28d9,#a78bfa);transition:width .35s}
+  .impbar i.full{background:linear-gradient(90deg,#d99b1f,#f5c451)}
+  .impfoot{display:flex;align-items:center;justify-content:space-between;margin-top:8px;gap:8px}
+  .imprw{font-size:11.5px;color:#7be08f}
+  .impbtn{
+    padding:6px 16px;border-radius:9px;border:0;cursor:pointer;font-size:12px;font-weight:800;
+    background:linear-gradient(180deg,#a78bfa,#7c5cd6);color:#14081f;
+  }
+  .impbtn:disabled{background:#243350;color:#5b6f8f;cursor:not-allowed}
+  .impbtn.claimed{background:#1c2a44;color:#5be07a;cursor:default}
+  .impall{margin-top:10px;padding-top:10px;border-top:1px dashed #3a2f5e;text-align:center;font-size:11.5px;color:#8fa3c4}
+  .impall b{color:#f5c451}
 </style>
 </head>
 <body>
@@ -1020,6 +1071,7 @@
   <button id="btnCdk">积分兑换</button>
   <button id="btnCheckin">📅 签到</button>
   <button id="btnTasks">📋 任务</button>
+  <button id="btnImp">⭐ 挑战</button>
   <button id="btnStory" class="storybtn">🎬 剧情</button>
   <button id="btnHelp">📖 说明</button>
 </div>
@@ -1186,7 +1238,18 @@
       <li>500 元 → 50000 分</li>
     </ul>
 
-    <h3>八、剧情</h3>
+    <h3>八、不可思议的任务</h3>
+    <p>点底部「⭐ 挑战」，每天 <b>18:00 重置</b>，共 5 关，必须按顺序领取：</p>
+    <ul>
+      <li><b>三连必中</b>　连续 3 局中奖（输一局归零）→ 200 元</li>
+      <li><b>一石三鸟</b>　单局押中 3 个不同车标 → 300 元</li>
+      <li><b>五倍暴击</b>　单局中奖 ≥ 押注的 5 倍 → 400 元</li>
+      <li><b>彩金猎手</b>　开出一次彩金 → 600 元</li>
+      <li><b>累计中奖十万分</b>　当天累计中奖 100000 分 → 1000 元</li>
+    </ul>
+    <p>全部完成共 <b>2500 元</b>零花钱。进度当天有效，18:00 未领取的作废。</p>
+
+    <h3>九、剧情</h3>
     <p>点底部「🎬 剧情」进入剧情回顾，共四幕（第一幕已开放，其余敬请期待）。</p>
     <ul>
       <li>每张画面停留 8 秒，也可点右下角 → 手动跳过</li>
@@ -1195,10 +1258,10 @@
       <li>净赢进度<b>赢了加、输了扣</b>，最低 0，不会变负</li>
     </ul>
 
-    <h3>九、口令兑换</h3>
+    <h3>十、口令兑换</h3>
     <p>点底部「积分兑换」输入口令即可兑换积分。每个口令有 <b>5 分钟冷却</b>，可重复使用。</p>
 
-    <h3>十、数据存档</h3>
+    <h3>十一、数据存档</h3>
     <ul>
       <li>积分、零花钱、签到、任务、剧情进度都保存在<b>你自己手机</b>里</li>
       <li>不会上传服务器，别人看不到你的数据</li>
@@ -1220,6 +1283,17 @@
     </div>
 
     <p style="margin-top:16px;text-align:center;color:#5b6f8f;font-size:11.5px">车标乐 · 纯虚拟娱乐 · 理性游戏</p>
+  </div>
+</div>
+
+
+<div class="impmodal" id="impModal">
+  <div class="impcard">
+    <h3>不 可 思 议 的 任 务</h3>
+    <div class="impday">每天 18:00 重置 · 距重置 <b id="impTimer">--:--:--</b></div>
+    <div id="impList"></div>
+    <div class="impall">全部完成共 <b>2500</b> 元零花钱 · 必须按顺序领取</div>
+    <div class="tqclose" id="impClose">×</div>
   </div>
 </div>
 
@@ -1259,7 +1333,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v60</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v61</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -1362,7 +1436,8 @@ const state = {
   pocket: (function(){ try{ var v = parseInt(localStorage.getItem('car_pocket_v2'),10); return isNaN(v) ? 100 : v; }catch(e){ return 0; } })(),
   checkin: (function(){ try{ var s = localStorage.getItem('car_checkin_v1'); return s ? JSON.parse(s) : { last:'', streak:0, days:{} }; }catch(e){ return { last:'', streak:0, days:{} }; } })(),
   tasks: (function(){ try{ var s = localStorage.getItem('car_tasks_v1'); return s ? JSON.parse(s) : null; }catch(e){ return null; } })(),
-  story: (function(){ try{ var s = localStorage.getItem('car_story_v1'); return s ? JSON.parse(s) : { ch:1, idx:-1, taskActive:false, taskDone:false, best:0, claimed:false }; }catch(e){ return { ch:1, idx:-1, taskActive:false, taskDone:false, best:0, claimed:false }; } })()
+  story: (function(){ try{ var s = localStorage.getItem('car_story_v1'); return s ? JSON.parse(s) : { ch:1, idx:-1, taskActive:false, taskDone:false, best:0, claimed:false }; }catch(e){ return { ch:1, idx:-1, taskActive:false, taskDone:false, best:0, claimed:false }; } })(),
+  imp: (function(){ try{ var s = localStorage.getItem('car_imp_v1'); return s ? JSON.parse(s) : null; }catch(e){ return null; } })()
 };
 const BET_DOOR_MAX = Infinity, BET_TOTAL_MAX = Infinity;   // 无上限
 
@@ -2437,6 +2512,168 @@ $('stClaimBtn').addEventListener('click', ()=>{
   }
 });
 
+
+/* ==================== 不可思议的任务 ==================== */
+const IMP_DEFS = [
+  { id:'streak3',  name:'三连必中',      desc:'连续 3 局都中奖（输一局归零）',   target:3,      reward:200,  fmt:v=>v+'/3' },
+  { id:'doors3',   name:'一石三鸟',      desc:'单局押中 3 个不同车标',           target:3,      reward:300,  fmt:v=>v+'/3' },
+  { id:'ratio5',   name:'五倍暴击',      desc:'单局中奖 ≥ 本局押注的 5 倍',      target:5,      reward:400,  fmt:v=>v.toFixed(1)+'/5' },
+  { id:'jackpot',  name:'彩金猎手',      desc:'开出一次彩金（约 50~80 局一次）', target:1,      reward:600,  fmt:v=>v+'/1' },
+  { id:'totalWin', name:'累计中奖十万分', desc:'今天累计中奖 100000 分',          target:100000, reward:1000, fmt:v=>fmtAmt(Math.min(v,100000))+'/10万' }
+];
+
+/* 按每天 18:00 分界计算「挑战日」 */
+function impDayKey(){
+  const t = new Date(Date.now() - 18*3600*1000);
+  const y = t.getFullYear(), m = String(t.getMonth()+1).padStart(2,'0'), d = String(t.getDate()).padStart(2,'0');
+  return y + '-' + m + '-' + d;
+}
+function impBlank(){
+  return { day: impDayKey(), p:{ streak3:0, doors3:0, ratio5:0, jackpot:0, totalWin:0 }, claimed:{} };
+}
+function saveImp(){ try{ localStorage.setItem('car_imp_v1', JSON.stringify(state.imp)); }catch(e){} }
+function ensureImp(){
+  if(!state.imp || state.imp.day !== impDayKey()){
+    state.imp = impBlank();
+    saveImp();
+  }
+  if(!state.imp.p) state.imp.p = { streak3:0, doors3:0, ratio5:0, jackpot:0, totalWin:0 };
+  if(!state.imp.claimed) state.imp.claimed = {};
+  return state.imp;
+}
+function impVal(id){
+  const im = ensureImp();
+  const v = im.p[id] || 0;
+  return Math.min(v, (IMP_DEFS.find(d=>d.id===id)||{target:1}).target);
+}
+function impDone(id){
+  const d = IMP_DEFS.find(x=>x.id===id);
+  return (ensureImp().p[id] || 0) >= d.target;
+}
+function impUnlocked(idx){
+  const im = ensureImp();
+  for(let i=0;i<idx;i++){ if(!im.claimed[IMP_DEFS[i].id]) return false; }
+  return true;
+}
+
+/* 每局结束调用 */
+function impOnRound(info){
+  const im = ensureImp();
+  let changed = false;
+
+  /* 1) 连续中奖 */
+  if(info.win > 0){
+    if(im.p.streak3 < 99) im.p.streak3 = Math.max(im.p.streak3, im.p.streak3 + 1);
+  } else {
+    if(im.p.streak3 !== 0){ im.p.streak3 = 0; changed = true; }
+  }
+  if(info.win > 0) changed = true;
+
+  /* 2) 单局中奖门数（取历史最大值） */
+  if(info.wonDoors > (im.p.doors3 || 0)){ im.p.doors3 = info.wonDoors; changed = true; }
+
+  /* 3) 单局倍数（取历史最大值） */
+  if(info.stake > 0){
+    const r = info.win / info.stake;
+    if(r > (im.p.ratio5 || 0)){ im.p.ratio5 = r; changed = true; }
+  }
+
+  /* 4) 彩金 */
+  if(info.jackpot){ im.p.jackpot = (im.p.jackpot || 0) + 1; changed = true; }
+
+  /* 5) 累计中奖 */
+  if(info.win > 0){ im.p.totalWin = (im.p.totalWin || 0) + info.win; changed = true; }
+
+  if(changed){
+    saveImp();
+    if(typeof renderImp === 'function' && $('impModal').classList.contains('show')) renderImp();
+  }
+}
+
+function renderImp(){
+  const box = $('impList');
+  if(!box) return;
+  const im = ensureImp();
+  box.innerHTML = '';
+
+  IMP_DEFS.forEach((d, i)=>{
+    const done = impDone(d.id);
+    const got = !!im.claimed[d.id];
+    const unlocked = impUnlocked(i);
+    const isNow = unlocked && !got;
+
+    const row = document.createElement('div');
+    row.className = 'improw' + (got ? ' got' : (done ? ' done' : '')) + (isNow ? ' now' : '') + (unlocked ? '' : ' locked');
+
+    const val = Math.min(im.p[d.id] || 0, d.target);
+    const pct = Math.round(val / d.target * 100);
+
+    row.innerHTML =
+      '<div class="imph"><span class="no">' + (i+1) + '</span>' +
+        '<span class="nm">' + d.name + '</span>' +
+        '<span class="pg">' + d.fmt(val) + '</span></div>' +
+      '<div class="impdesc">' + d.desc + '</div>' +
+      '<div class="impbar"><i class="' + (done?'full':'') + '" style="width:' + pct + '%"></i></div>' +
+      '<div class="impfoot"><span class="imprw">奖励 ' + d.reward + ' 元零花钱</span>' +
+        '<button class="impbtn' + (got?' claimed':'') + '"' + ((done && unlocked && !got) ? '' : ' disabled') + '>' +
+        (got ? '已领取' : (unlocked ? (done ? '领取' : '进行中') : '未解锁')) + '</button></div>';
+
+    const btn = row.querySelector('.impbtn');
+    if(done && unlocked && !got){
+      btn.addEventListener('click', ()=>{ claimImp(d.id); });
+    }
+    box.appendChild(row);
+  });
+}
+
+function claimImp(id){
+  const im = ensureImp();
+  const i = IMP_DEFS.findIndex(d=>d.id===id);
+  if(i < 0) return;
+  const d = IMP_DEFS[i];
+  if(im.claimed[id]) return;
+  if(!impDone(id)) return;
+  if(!impUnlocked(i)) return;
+  im.claimed[id] = true;
+  saveImp();
+  addPocket(d.reward);
+  setMsg('不可思议的成就达成，零花钱 +' + d.reward + ' 元');
+  SFX.win(2);
+  renderImp();
+}
+
+/* 倒计时 */
+let impTimerId = null;
+function impCountdown(){
+  const now = new Date();
+  const next = new Date(now);
+  next.setHours(18,0,0,0);
+  if(next <= now) next.setDate(next.getDate()+1);
+  let s = Math.floor((next - now)/1000);
+  const h = String(Math.floor(s/3600)).padStart(2,'0');
+  s %= 3600;
+  const m = String(Math.floor(s/60)).padStart(2,'0');
+  const ss = String(s%60).padStart(2,'0');
+  const el = $('impTimer');
+  if(el) el.textContent = h + ':' + m + ':' + ss;
+}
+
+function openImp(){
+  ensureImp();
+  renderImp();
+  impCountdown();
+  $('impModal').classList.add('show');
+  if(impTimerId) clearInterval(impTimerId);
+  impTimerId = setInterval(impCountdown, 1000);
+}
+function closeImp(){
+  $('impModal').classList.remove('show');
+  if(impTimerId){ clearInterval(impTimerId); impTimerId = null; }
+}
+
+$('btnImp').addEventListener('click', openImp);
+$('impClose').addEventListener('click', closeImp);
+
 /* ---- 每日任务 ---- */
 const TASK_DEFS = [
   { id:'bet',    name:'下注 5000 分',    target:5000, reward:10  },
@@ -2679,6 +2916,7 @@ function pickBs(){
 let runPos = 0;
 async function runRound(){
   hideWinPanel();
+  lastSpecial = null;
   if(typeof clearDim === 'function') clearDim();
   if(typeof clearRunMarks === 'function') clearRunMarks();
   state.phase = 'spin';
@@ -2792,6 +3030,19 @@ async function runRound(){
   const _hrec = state.history[state.history.length - 1];
   if(_hrec) _hrec.win = win;
   renderWins();
+
+  /* 不可思议的任务统计 */
+  try{
+    const _wonDoors = lastSpecial
+      ? lastSpecial.doors.filter(d=> (betsSnapshot[d]||0) > 0)
+      : ((cell.type === 'door' && (betsSnapshot[cell.door]||0) > 0) ? [cell.door] : []);
+    impOnRound({
+      win: win,
+      stake: stake,
+      wonDoors: _wonDoors.length,
+      jackpot: (cell.type !== 'door' && cell.special === 'jackpot' && win > 0)
+    });
+  }catch(e){ console.warn('imp', e); }
 
   if(win > 0){
     addTaskProgress('win', win);           // 任务：中奖额
@@ -3524,6 +3775,7 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
 
 
 
