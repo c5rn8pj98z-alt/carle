@@ -729,10 +729,10 @@
   .stbar2 i.full{background:linear-gradient(90deg,#d99b1f,#f5c451)}
 
   .storyhud{
-    position:fixed;left:56px;top:calc(9px + env(safe-area-inset-top));z-index:60;display:none;
+    position:fixed;left:8px;top:calc(50px + env(safe-area-inset-top));z-index:60;display:none;
     align-items:center;gap:4px;padding:2px 7px;border-radius:7px;
     background:rgba(8,14,26,.55);border:1px solid rgba(245,196,81,.3);
-    opacity:.22;transition:opacity .2s;cursor:pointer;
+    opacity:.82;transition:opacity .2s;cursor:pointer;
     -webkit-tap-highlight-color:transparent;
   }
   .storyhud.show{display:flex}
@@ -743,7 +743,7 @@
   .hudbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2f8f4a,#5be07a);transition:width .3s}
   .hudv{font-size:9px;color:#9fb4d6;font-family:Consolas,monospace}
   .hudrestore{
-    position:fixed;left:58px;top:calc(14px + env(safe-area-inset-top));z-index:59;display:none;
+    position:fixed;left:12px;top:calc(56px + env(safe-area-inset-top));z-index:59;display:none;
     width:9px;height:9px;border-radius:50%;background:rgba(245,196,81,.5);cursor:pointer;
   }
   .hudrestore.show{display:block}
@@ -927,7 +927,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v42</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v43</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -1950,6 +1950,18 @@ function storyOnRound(win, stake){
   if(changed){ saveStory(); renderHud(); refreshStoryBtn(); }
 }
 
+/* ---------- HUD 隐藏 / 恢复 ---------- */
+function hudSetHidden(hide){
+  const st = storyInit();
+  st.hudHidden = !!hide;
+  saveStory();
+  const hud = $('storyHud'), dot = $('hudRestore');
+  hud.classList.toggle('hidden', !!hide);
+  if(dot) dot.classList.toggle('show', !!hide && hud.classList.contains('show'));
+}
+$('storyHud').addEventListener('click', function(e){ e.stopPropagation(); hudSetHidden(true); });
+$('hudRestore').addEventListener('click', function(e){ e.stopPropagation(); hudSetHidden(false); });
+
 $('btnStory').addEventListener('click', openStory);
 $('storyNext').addEventListener('click', storyNext);
 $('storyPrev').addEventListener('click', storyPrev);
@@ -2757,6 +2769,7 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
 
 
 
