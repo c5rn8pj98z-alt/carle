@@ -656,8 +656,12 @@
   .storymodal{position:fixed;inset:0;z-index:99;display:none;background:#000}
   .storymodal.show{display:block}
   .storystage{position:absolute;inset:0;overflow:hidden}
-  .storyimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  .storyimg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
+    opacity:0;transition:opacity .6s;z-index:1}
+  .storybgblur{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);
+    object-fit:cover;filter:blur(22px) brightness(.42) saturate(.9);z-index:0;
     opacity:0;transition:opacity .6s}
+  .storybgblur.on{opacity:1}
   .storyimg.on{opacity:1}
   .storyshade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.06) 35%,rgba(0,0,0,.55))}
 
@@ -865,6 +869,7 @@
     <div class="storylist" id="storyList"></div>
     <div class="acthead" id="actHead" style="display:none">剧 情 回 顾</div>
 
+    <img class="storybgblur" id="storyBgBlur" alt="">
     <img class="storyimg" id="storyImgA" alt="">
     <img class="storyimg" id="storyImgB" alt="">
     <div class="storyshade" id="storyShade"></div>
@@ -927,7 +932,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v44</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v45</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -1719,6 +1724,8 @@ function storySetImg(src){
   back.classList.add('on');
   front.classList.remove('on');
   storyImgFront = storyImgFront === 'A' ? 'B' : 'A';
+  const bg = $('storyBgBlur');
+  if(bg){ bg.src = src; bg.classList.add('on'); }
 }
 function storyStopTimer(){ if(storyTimer){ clearTimeout(storyTimer); storyTimer = null; } }
 function storyStartTimer(){
@@ -1758,8 +1765,9 @@ function renderList(){
     bar.addEventListener('click', ()=>{
       if(act.locked){ storyToast('敬请期待'); return; }
       st.act = act.id;
-      if(st.mode === 'list' || st.mode === 'title'){ st.mode = 'title'; st.idx = -1; saveStory(); renderStory(); }
-      else { st.mode = 'title'; st.idx = -1; saveStory(); renderStory(); }
+      if(act.id === 1 && st.idx >= 0 && !st.done1){ st.mode = 'slide'; }
+      else { st.mode = 'title'; st.idx = -1; }
+      saveStory(); renderStory();
     });
     box.appendChild(bar);
   });
@@ -1808,6 +1816,7 @@ function renderStory(){
   $('storyList').classList.toggle('on', listMode);
   $('storyImgA').style.display = listMode ? 'none' : 'block';
   $('storyImgB').style.display = listMode ? 'none' : 'block';
+  $('storyBgBlur').style.display = listMode ? 'none' : 'block';
   $('storyShade').style.display = listMode ? 'none' : 'block';
   $('storyTitle').classList.toggle('on', st.mode === 'title');
   $('storyTask').classList.toggle('on', st.mode === 't1' || st.mode === 't2');
@@ -2771,6 +2780,7 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
 
 
 
