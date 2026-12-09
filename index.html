@@ -1333,7 +1333,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v65</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v66</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -1612,54 +1612,35 @@ function bgmShuffle(){
   bgmIdx = 0;
 }
 
-let bgmNextAudio = null;     // 预加载下一首
+let bgmWarmAudio = null;     /* 只用来预拉下一首，不参与播放 */
 function bgmPeekNext(){
   if(!bgmOn) return null;
   if(!bgmOrder.length) bgmShuffle();
   const idx = (bgmIdx >= bgmOrder.length) ? 0 : bgmIdx;
   return BGM_LIST[bgmOrder[idx]];
 }
-/* 后台预取下一首（不播），切换时直接无缝 */
 function bgmPrefetch(){
   try{
     const next = bgmPeekNext();
     if(!next) return;
-    if(!bgmNextAudio){
-      bgmNextAudio = new Audio();
-      bgmNextAudio.preload = 'auto';
-      bgmNextAudio.muted = true;
+    if(!bgmWarmAudio){
+      bgmWarmAudio = new Audio();
+      bgmWarmAudio.preload = 'auto';
+      bgmWarmAudio.muted = true;
+      bgmWarmAudio.volume = 0;
     }
-    if(!bgmNextAudio.src || !bgmNextAudio.src.endsWith(next)){
-      bgmNextAudio.src = next;
-      bgmNextAudio.load();
+    if(!bgmWarmAudio.src || !bgmWarmAudio.src.endsWith(next)){
+      bgmWarmAudio.src = next;
+      bgmWarmAudio.load();
     }
   }catch(e){}
 }
+
 function bgmPlayNext(){
   if(!bgmOn) return;
   if(!bgmOrder.length) bgmShuffle();
   if(bgmIdx >= bgmOrder.length) bgmShuffle();
   const track = BGM_LIST[bgmOrder[bgmIdx++]];
-
-  /* 若预加载的正好是这首，直接换过来（已在缓存里，起播更快） */
-  try{
-    if(bgmNextAudio && bgmNextAudio.src && bgmNextAudio.src.endsWith(track) && bgmNextAudio.readyState >= 2){
-      const old = bgmAudio;
-      bgmAudio = bgmNextAudio;
-      bgmNextAudio = old;
-      if(bgmNextAudio){ try{ bgmNextAudio.pause(); bgmNextAudio.removeAttribute('src'); }catch(e){} }
-      bgmAudio.muted = false;
-      bgmAudio.volume = BGM_VOL;
-      bgmAudio.onended = bgmPlayNext;
-      bgmAudio.onerror = ()=>{ setTimeout(bgmPlayNext, 900); };
-      bgmLastPos = 0; bgmStall = 0; bgmVolTarget = BGM_VOL;
-      const p = bgmAudio.play();
-      if(p && p.catch) p.catch(()=>{});
-      setTimeout(bgmPrefetch, 2500);
-      return;
-    }
-  }catch(e){}
-
   try{
     bgmAudio.volume = BGM_VOL;
     bgmAudio.src = track;
@@ -1667,8 +1648,8 @@ function bgmPlayNext(){
     bgmVolTarget = BGM_VOL;
     const p = bgmAudio.play();
     if(p && p.catch) p.catch(()=>{});
-    setTimeout(bgmPrefetch, 2500);
   }catch(e){}
+  setTimeout(bgmPrefetch, 2500);
 }
 
 /* 尝试恢复播放 */
@@ -3068,7 +3049,7 @@ async function runRound(){
 
   /* 起跑 */
   let pos = Math.floor(Math.random()*24);
-  cellEls[pos].classList.add('on');
+  litOn(pos);
   await sleep(220);
 
   /* 最后三格是减速停顿，必须算进总步数，否则灯会停在中奖格后面 3 格 */
@@ -3081,7 +3062,6 @@ async function runRound(){
     pos = (pos+1)%24;
     runPos = pos;
     paintTrail(pos);
-    cellEls[pos].classList.add('on');
     SFX.tick(1 - delay/100);
     await sleep(delay);
     const p = s/steps;
@@ -3096,7 +3076,7 @@ async function runRound(){
     clearTrail();
     pos = (pos+1)%24;
     runPos = pos;
-    cellEls[pos].classList.add('on');
+    litOn(pos);
     SFX.stop();
     await sleep(tail[k]);
   }
@@ -3107,7 +3087,7 @@ async function runRound(){
     pos = targetCell;
     runPos = pos;
   }
-  cellEls[targetCell].classList.add('on');
+  litOn(targetCell);
   SFX.stop();
 
   /* 大/小/和的转盘 */
@@ -3201,31 +3181,35 @@ async function runRound(){
   await sleep(300);
 }
 
-let trailIdx = [];
-function paintTrail(pos){
-  /* 只清上一帧碰过的几格 */
-  for(let n=0;n<trailIdx.length;n++){
-    const el = cellEls[trailIdx[n]];
-    if(el) el.classList.remove('on','t1','t2','t3');
-  }
-  trailIdx = [pos, (pos-1+24)%24, (pos-2+24)%24, (pos-3+24)%24];
-  if(cellEls[pos]) cellEls[pos].classList.add('on');
-  for(let k=1;k<4;k++){
-    const el = cellEls[trailIdx[k]];
-    if(el) el.classList.add(['t1','t2','t3'][k-1]);
-  }
+let litSet = [];          /* 所有被点亮的格子索引，清的时候一个不漏 */
+function litOn(idx){
+  const el = cellEls[idx];
+  if(!el) return;
+  el.classList.add('on');
+  if(litSet.indexOf(idx) < 0) litSet.push(idx);
 }
 function clearTrail(){
-  for(let n=0;n<trailIdx.length;n++){
-    const el = cellEls[trailIdx[n]];
+  for(let n=0;n<litSet.length;n++){
+    const el = cellEls[litSet[n]];
     if(el) el.classList.remove('on','t1','t2','t3');
   }
-  trailIdx = [];
+  litSet = [];
+}
+function paintTrail(pos){
+  clearTrail();
+  const ids = [pos, (pos-1+24)%24, (pos-2+24)%24, (pos-3+24)%24];
+  for(let k=0;k<ids.length;k++){
+    const el = cellEls[ids[k]];
+    if(!el) continue;
+    if(k === 0) el.classList.add('on');
+    else el.classList.add(['t1','t2','t3'][k-1]);
+    if(litSet.indexOf(ids[k]) < 0) litSet.push(ids[k]);
+  }
 }
 /* 整盘清一次（每局开头调用） */
 function resetBoardMarks(){
-  clearTrail();
-  cellEls.forEach(el=>{ if(el) el.classList.remove('win','run','hit','pop','traincar','dim'); });
+  litSet = [];
+  cellEls.forEach(el=>{ if(el) el.classList.remove('on','t1','t2','t3','win','run','hit','pop','traincar','dim'); });
 }
 
 /* 大/小/和 高亮跑动 */
@@ -3681,12 +3665,12 @@ async function runToCell(target){
   for(let i=0;i<steps;i++){
     clearTrail();
     pos=(pos+1)%24; runPos=pos;
-    paintTrail(pos); cellEls[pos].classList.add('on');
+    paintTrail(pos);
     SFX.tick(0.6);
     await sleep(i>steps-5?200:60);
   }
   clearTrail();
-  cellEls[target].classList.add('on');
+  litOn(target);
   SFX.stop();
   await sleep(200);
 }
@@ -3915,6 +3899,7 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
 
 
 
