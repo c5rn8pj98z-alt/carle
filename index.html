@@ -729,16 +729,24 @@
   .stbar2 i.full{background:linear-gradient(90deg,#d99b1f,#f5c451)}
 
   .storyhud{
-    position:fixed;left:8px;top:calc(76px + env(safe-area-inset-top));z-index:60;display:none;
-    align-items:center;gap:6px;padding:5px 9px;border-radius:10px;
-    background:rgba(8,14,26,.82);border:1px solid rgba(245,196,81,.45);
-    box-shadow:0 6px 18px rgba(0,0,0,.5);
+    position:fixed;left:56px;top:calc(9px + env(safe-area-inset-top));z-index:60;display:none;
+    align-items:center;gap:4px;padding:2px 7px;border-radius:7px;
+    background:rgba(8,14,26,.55);border:1px solid rgba(245,196,81,.3);
+    opacity:.22;transition:opacity .2s;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
   }
   .storyhud.show{display:flex}
-  .hudk{font-size:11px;color:#f5c451;font-weight:800;letter-spacing:1px}
-  .hudbar{width:70px;height:7px;border-radius:4px;background:#0a1220;border:1px solid #2a3d5e;overflow:hidden}
+  .storyhud:hover,.storyhud:active{opacity:.95}
+  .storyhud.hidden{display:none !important}
+  .hudk{font-size:9px;color:#f5c451;font-weight:800;letter-spacing:0}
+  .hudbar{width:42px;height:4px;border-radius:3px;background:#0a1220;border:1px solid #2a3d5e;overflow:hidden}
   .hudbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2f8f4a,#5be07a);transition:width .3s}
-  .hudv{font-size:10.5px;color:#9fb4d6;font-family:Consolas,monospace}
+  .hudv{font-size:9px;color:#9fb4d6;font-family:Consolas,monospace}
+  .hudrestore{
+    position:fixed;left:58px;top:calc(14px + env(safe-area-inset-top));z-index:59;display:none;
+    width:9px;height:9px;border-radius:50%;background:rgba(245,196,81,.5);cursor:pointer;
+  }
+  .hudrestore.show{display:block}
 
   /* ============ 剧情目录 ============ */
   .storylist{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;
@@ -844,6 +852,7 @@
 
 
 
+<div class="hudrestore" id="hudRestore"></div>
 <div class="storyhud" id="storyHud">
   <span class="hudk" id="hudK">剧情</span>
   <div class="hudbar"><i id="hudFill"></i></div>
@@ -918,7 +927,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v40</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v41</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -1779,6 +1788,9 @@ function renderHud(){
   else if(st.mode === 't2' && !st.t2.done){ show = true; label = '翻盘'; cur = st.t2.prog; tgt = T2_TARGET; }
 
   hud.classList.toggle('show', show);
+  const hid = !!st.hudHidden;
+  hud.classList.toggle('hidden', hid);
+  $('hudRestore').classList.toggle('show', show && hid);
   if(!show) return;
   $('hudK').textContent = label;
   $('hudFill').style.width = Math.min(100, Math.round(cur / tgt * 100)) + '%';
@@ -2738,6 +2750,8 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
+
 
 
 
