@@ -1,11 +1,6 @@
-﻿const CACHE = 'car-le-v59';
+﻿const CACHE = 'car-le-v60';
 const ASSETS = [
-  './', './index.html', './manifest.json', './icon-192.png', './icon-512.png',
-  './bgm/1.mp3','./bgm/2.mp3','./bgm/3.mp3','./bgm/4.mp3','./bgm/5.mp3',
-  './bgm/6.mp3','./bgm/7.mp3','./bgm/8.mp3','./bgm/9.mp3','./bgm/10.mp3',
-  './story/01.jpg','./story/02.jpg','./story/03.jpg','./story/04.jpg','./story/05.jpg','./story/06.jpg',
-  './story/07.jpg','./story/08.jpg','./story/09.jpg','./story/10.jpg','./story/11.jpg',
-  './story/12.jpg','./story/13.jpg','./story/14.jpg','./story/15.jpg','./story/16.jpg','./story/17.jpg'
+  './', './index.html', './manifest.json', './icon-192.png', './icon-512.png'
 ];
 
 self.addEventListener('install', e=>{
