@@ -1333,7 +1333,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v64</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v65</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -1486,7 +1486,12 @@ function noise(dur,gain,hp,when){
   }catch(e){}
 }
 const SFX = {
-  tick(sp){ tone(700+Math.min(1,sp)*700, 0.026,'square',0.04); },
+  tick(sp){
+    const now = Date.now();
+    if(now - (SFX._lastTick||0) < 38) return;      // 限流，别把主线程占满
+    SFX._lastTick = now;
+    tone(700+Math.min(1,sp)*700, 0.026,'square',0.04);
+  },
   bet(p){ tone(900+(p||0)*50,0.035,'square',0.05); },
   chip(){ tone(620,0.03,'square',0.05); noise(0.03,0.03,3000); },
   lock(){ tone(170,0.13,'sine',0.09); noise(0.08,0.05,400); },
@@ -1607,18 +1612,62 @@ function bgmShuffle(){
   bgmIdx = 0;
 }
 
+let bgmNextAudio = null;     // 预加载下一首
+function bgmPeekNext(){
+  if(!bgmOn) return null;
+  if(!bgmOrder.length) bgmShuffle();
+  const idx = (bgmIdx >= bgmOrder.length) ? 0 : bgmIdx;
+  return BGM_LIST[bgmOrder[idx]];
+}
+/* 后台预取下一首（不播），切换时直接无缝 */
+function bgmPrefetch(){
+  try{
+    const next = bgmPeekNext();
+    if(!next) return;
+    if(!bgmNextAudio){
+      bgmNextAudio = new Audio();
+      bgmNextAudio.preload = 'auto';
+      bgmNextAudio.muted = true;
+    }
+    if(!bgmNextAudio.src || !bgmNextAudio.src.endsWith(next)){
+      bgmNextAudio.src = next;
+      bgmNextAudio.load();
+    }
+  }catch(e){}
+}
 function bgmPlayNext(){
   if(!bgmOn) return;
   if(!bgmOrder.length) bgmShuffle();
   if(bgmIdx >= bgmOrder.length) bgmShuffle();
   const track = BGM_LIST[bgmOrder[bgmIdx++]];
+
+  /* 若预加载的正好是这首，直接换过来（已在缓存里，起播更快） */
   try{
-    bgmAudio.volume = BGM_VOL;       // 直接给足音量，绝不静音起播
+    if(bgmNextAudio && bgmNextAudio.src && bgmNextAudio.src.endsWith(track) && bgmNextAudio.readyState >= 2){
+      const old = bgmAudio;
+      bgmAudio = bgmNextAudio;
+      bgmNextAudio = old;
+      if(bgmNextAudio){ try{ bgmNextAudio.pause(); bgmNextAudio.removeAttribute('src'); }catch(e){} }
+      bgmAudio.muted = false;
+      bgmAudio.volume = BGM_VOL;
+      bgmAudio.onended = bgmPlayNext;
+      bgmAudio.onerror = ()=>{ setTimeout(bgmPlayNext, 900); };
+      bgmLastPos = 0; bgmStall = 0; bgmVolTarget = BGM_VOL;
+      const p = bgmAudio.play();
+      if(p && p.catch) p.catch(()=>{});
+      setTimeout(bgmPrefetch, 2500);
+      return;
+    }
+  }catch(e){}
+
+  try{
+    bgmAudio.volume = BGM_VOL;
     bgmAudio.src = track;
     bgmLastPos = 0; bgmStall = 0;
     bgmVolTarget = BGM_VOL;
     const p = bgmAudio.play();
     if(p && p.catch) p.catch(()=>{});
+    setTimeout(bgmPrefetch, 2500);
   }catch(e){}
 }
 
@@ -1689,6 +1738,7 @@ function bgmStart(){
   bgmShuffle();
   bgmPlayNext();
   bgmWatchdogStart();
+  setTimeout(bgmPrefetch, 1500);
 }
 function bgmStop(){
   bgmOn = false;
@@ -3004,6 +3054,7 @@ let runPos = 0;
 async function runRound(){
   hideWinPanel();
   lastSpecial = null;
+  resetBoardMarks();
   if(typeof clearDim === 'function') clearDim();
   if(typeof clearRunMarks === 'function') clearRunMarks();
   state.phase = 'spin';
@@ -3150,12 +3201,32 @@ async function runRound(){
   await sleep(300);
 }
 
+let trailIdx = [];
 function paintTrail(pos){
-  [(pos-1+24)%24, (pos-2+24)%24, (pos-3+24)%24].forEach((idx,k)=>{
-    if(cellEls[idx]) cellEls[idx].classList.add(['t1','t2','t3'][k]);
-  });
+  /* 只清上一帧碰过的几格 */
+  for(let n=0;n<trailIdx.length;n++){
+    const el = cellEls[trailIdx[n]];
+    if(el) el.classList.remove('on','t1','t2','t3');
+  }
+  trailIdx = [pos, (pos-1+24)%24, (pos-2+24)%24, (pos-3+24)%24];
+  if(cellEls[pos]) cellEls[pos].classList.add('on');
+  for(let k=1;k<4;k++){
+    const el = cellEls[trailIdx[k]];
+    if(el) el.classList.add(['t1','t2','t3'][k-1]);
+  }
 }
-function clearTrail(){ cellEls.forEach(el=>{ if(el) el.classList.remove('on','t1','t2','t3','win'); }); }
+function clearTrail(){
+  for(let n=0;n<trailIdx.length;n++){
+    const el = cellEls[trailIdx[n]];
+    if(el) el.classList.remove('on','t1','t2','t3');
+  }
+  trailIdx = [];
+}
+/* 整盘清一次（每局开头调用） */
+function resetBoardMarks(){
+  clearTrail();
+  cellEls.forEach(el=>{ if(el) el.classList.remove('win','run','hit','pop','traincar','dim'); });
+}
 
 /* 大/小/和 高亮跑动 */
 async function animateBs(result){
@@ -3844,6 +3915,7 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
 
 
 
