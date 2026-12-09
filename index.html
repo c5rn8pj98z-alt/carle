@@ -103,6 +103,12 @@
   .cell.t1{box-shadow:0 0 16px 4px rgba(245,196,81,.6);z-index:5;transform:translate(-50%,-50%) scale(1.08)}
   .cell.t2{box-shadow:0 0 11px 2px rgba(245,196,81,.36);z-index:5;transform:translate(-50%,-50%) scale(1.04)}
   .cell.t3{box-shadow:0 0 8px 1px rgba(245,196,81,.2);z-index:4}
+  .cell.pop{animation:cellPop .34s ease}
+  @keyframes cellPop{
+    0%{transform:scale(1)}
+    45%{transform:scale(1.28)}
+    100%{transform:scale(1)}
+  }
   .cell.win{animation:winFlash .5s ease-in-out 4;z-index:7}
   @keyframes winFlash{
     0%,100%{background:#6b5012!important;box-shadow:0 0 0 3px #f5c451,0 0 28px 9px rgba(245,196,81,.9);transform:translate(-50%,-50%) scale(1.16)}
@@ -835,6 +841,61 @@
   .acthead{position:absolute;top:18px;left:0;right:0;text-align:center;font-size:15px;
     color:#9fb4d6;letter-spacing:10px;z-index:7}
   img:not([src]), img[src=""]{display:none !important}
+
+  /* ============ 附加玩法：悬念 & 明细 ============ */
+  #machine.shake{animation:machineShake .16s linear infinite}
+  @keyframes machineShake{
+    0%,100%{transform:translate(0,0)}
+    25%{transform:translate(-2px,1px)}
+    75%{transform:translate(2px,-1px)}
+  }
+  .suspense{
+    position:fixed;inset:0;z-index:75;display:none;align-items:center;justify-content:center;
+    background:radial-gradient(ellipse at 50% 50%,rgba(4,8,16,.55),rgba(2,4,8,.92));
+    pointer-events:none;
+  }
+  .suspense.on{display:flex}
+  .spInner{display:flex;flex-direction:column;align-items:center;gap:14px}
+  .spRing{
+    width:64px;height:64px;border-radius:50%;
+    border:3px solid rgba(245,196,81,.25);border-top-color:#f5c451;
+    animation:bootspin .7s linear infinite;
+    box-shadow:0 0 34px rgba(245,196,81,.45);
+  }
+  .spLabel{
+    font-size:clamp(20px,5.5vw,30px);font-weight:900;letter-spacing:8px;
+    background:linear-gradient(180deg,#fff3c4,#f5c451 50%,#c88a12);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 3px 16px rgba(245,196,81,.6));
+  }
+  .spSub{font-size:clamp(11px,2.8vw,14px);color:#9fb4d6;letter-spacing:3px}
+
+  .winpanel{
+    position:fixed;left:50%;bottom:12%;transform:translate(-50%,14px);z-index:78;
+    width:min(92vw,430px);max-height:64vh;overflow:auto;padding:12px 12px 10px;
+    border-radius:16px;background:rgba(7,11,20,.985);
+    border:1px solid rgba(245,196,81,.5);box-shadow:0 18px 54px rgba(0,0,0,.8);
+    opacity:0;pointer-events:none;transition:opacity .28s,transform .28s;
+  }
+  .winpanel.on{opacity:1;transform:translate(-50%,0)}
+  .wpHead{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:9px}
+  .wpHead b{font-size:clamp(14px,3.4vw,17px);color:#f5c451;letter-spacing:3px}
+  .wpHead span{font-size:11px;color:#8fa3c4}
+  .wpRow{
+    display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:9px;margin-bottom:4px;
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);
+  }
+  .wpRow.nobet{opacity:.42}
+  .wpRow img{width:22px;height:22px;object-fit:contain;flex:0 0 auto}
+  .wpRow .nm{flex:1;font-size:12px;color:#dfe9fb}
+  .wpRow .mt{font-size:11px;color:#7cc4ff;font-family:Consolas,monospace}
+  .wpRow .am{font-size:12.5px;font-weight:800;color:#7be08f;min-width:56px;text-align:right}
+  .wpFoot{
+    display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding-top:8px;
+    border-top:1px solid rgba(255,255,255,.09);
+  }
+  .wpFoot .k{font-size:12px;color:#9fb4d6}
+  .wpFoot .v{font-size:clamp(17px,4.2vw,22px);font-weight:900;color:#f5c451}
 </style>
 </head>
 <body>
@@ -915,6 +976,21 @@
   <span class="hudv" id="hudVal">0/500</span>
 </div>
 
+
+<div class="suspense" id="suspense">
+  <div class="spInner">
+    <div class="spRing"></div>
+    <div class="spLabel" id="spLabel"></div>
+    <div class="spSub" id="spSub"></div>
+  </div>
+</div>
+
+<div class="winpanel" id="winPanel">
+  <div class="wpHead"><b id="wpTitle">中 奖 明 细</b><span id="wpSub"></span></div>
+  <div id="wpList"></div>
+  <div class="wpFoot"><span class="k">合计</span><span class="v" id="wpTotal">+0</span></div>
+</div>
+
 <div class="storymodal" id="storyModal">
   <div class="storystage">
 
@@ -987,7 +1063,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v47</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v48</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -2342,6 +2418,7 @@ function pickBs(){
 
 let runPos = 0;
 async function runRound(){
+  hideWinPanel();
   state.phase = 'spin';
 
   /* 先定结果 */
@@ -2439,6 +2516,11 @@ async function runRound(){
     const beforeSp = win;
     win += await handleSpecial(cell.special, betsSnapshot, stake);
     const spWin = win - beforeSp;
+    /* 附加玩法：展示全部中奖格子与金额 */
+    if(spWin > 0 && lastSpecial){
+      showWinPanel(lastSpecial, betsSnapshot, spWin);
+      await sleep(1200);
+    }
     /* 任务：必须真的压中大小三元（押注有回报）才算 */
     if(cell.special === 'small3' && spWin > 0) addTaskProgress('small3', 1);
     if(cell.special === 'big3'   && spWin > 0) addTaskProgress('big3', 1);
@@ -2581,7 +2663,78 @@ function banner(big, small, ms){
 }
 function hideBanner(){ $('banner').classList.remove('show'); }
 
+let lastSpecial = null;
+
+/* 悬念：压暗 + 抖动 + 心跳音，等待 ms 毫秒 */
+async function suspense(ms, label, sub){
+  const el = $('suspense');
+  if(el){
+    $('spLabel').textContent = label || '';
+    $('spSub').textContent = sub || '';
+    el.classList.add('on');
+  }
+  $('machine').classList.add('shake');
+  const t0 = Date.now();
+  let k = 0;
+  while(Date.now() - t0 < ms){
+    tone(380 + k * 22, 0.05, 'sine', 0.04, 0);
+    if(k % 4 === 3) SFX.tick(0.5);
+    k++;
+    await sleep(85);
+  }
+  $('machine').classList.remove('shake');
+  if(el) el.classList.remove('on');
+}
+
+/* 门的中文名 */
+function doorName(id){
+  const d = DOORS[id];
+  return (d ? (COLORS[d.c].name + BRANDS[d.b].name) : '');
+}
+
+/* 中奖明细面板 */
+let winPanelTimer = null;
+function showWinPanel(info, betsSnapshot, total){
+  const panel = $('winPanel');
+  if(!panel) return;
+  const list = $('wpList');
+  list.innerHTML = '';
+  $('wpTitle').textContent = info.name || '中 奖 明 细';
+  $('wpSub').textContent = info.sub || '';
+
+  let shown = 0;
+  info.doors.forEach(id=>{
+    const d = DOORS[id];
+    const bet = betsSnapshot[id] || 0;
+    const amt = bet * d.mult;
+    if(amt > 0) shown++;
+    const row = document.createElement('div');
+    row.className = 'wpRow' + (amt > 0 ? '' : ' nobet');
+    row.innerHTML =
+      '<img src="' + (DOOR_PIC[id] || '') + '" alt="">' +
+      '<span class="nm">' + doorName(id) + '</span>' +
+      '<span class="mt">×' + d.mult + (bet > 0 ? (' 押' + bet) : ' 未押') + '</span>' +
+      '<span class="am">' + (amt > 0 ? ('+' + amt) : '—') + '</span>';
+    list.appendChild(row);
+  });
+
+  $('wpTotal').textContent = '+' + total;
+  panel.classList.add('on');
+  clearTimeout(winPanelTimer);
+  const life = Math.max(2600, 1500 + info.doors.length * 220);
+  winPanelTimer = setTimeout(()=> panel.classList.remove('on'), life);
+  return shown;
+}
+
+function hideWinPanel(){
+  clearTimeout(winPanelTimer);
+  const p = $('winPanel');
+  if(p) p.classList.remove('on');
+}
+
 async function handleSpecial(id, betsSnapshot, stake){
+  lastSpecial = null;
+
   if(id === 'wipeOut'){
     SFX.wipeout(); banner('大 杀 四 方','本局作废',2000);
     document.body.style.filter='brightness(.45)';
@@ -2593,91 +2746,117 @@ async function handleSpecial(id, betsSnapshot, stake){
 
   if(id === 'x2' || id === 'x3'){
     const m = id==='x2'?2:3;
-    SFX.double(); banner(`×${m}`,'下一灯翻倍',1200);
-    speak(`${m}倍！`);
+    SFX.double(); banner('×' + m,'下一灯翻倍',1200);
+    speak(m + '倍！');
     await sleep(1200); hideBanner();
-    // 再跑一灯
     const idx = pickNormalCell();
     await runToCell(idx);
     const door = TRACK[idx].door;
-    const d = DOORS[door];
-    speak(`${COLORS[d.c].name}${BRANDS[d.b].name}！`);
     await lightDoors([door]);
     const amt = betsSnapshot[door] || 0;
+    lastSpecial = { name:'×' + m + ' 倍灯', sub:'中奖 ×' + m, doors:[door] };
     return amt * DOORS[door].mult * m;
   }
 
   if(id === 'small3' || id === 'big3'){
-    const pool = id==='small3' ? [2,3] : [0,1];
+    const isSmall = (id === 'small3');
+    const pool = isSmall ? [2,3] : [0,1];
     const brand = pool[Math.floor(Math.random()*pool.length)];
-    const doors = DOORS.map((d,i)=>i).filter(i=> DOORS[i].b===brand);
-    id==='small3'?SFX.small3():SFX.big3();
-    banner(id==='small3'?'小 三 元':'大 三 元', BRANDS[brand].name+'三色', 1500);
-    speak(id==='small3'?'小三元':'大三元');
-    await lightDoors(doors, {gap:300});
+    const doors = DOORS.map((d,i2)=>i2).filter(i2=> DOORS[i2].b===brand);
+    isSmall ? SFX.small3() : SFX.big3();
+    speak(isSmall ? '小三元' : '大三元');
+
+    await suspense(2200, isSmall ? '小 三 元' : '大 三 元', BRANDS[brand].name + ' · 三色全亮');
+    banner(isSmall ? '小 三 元' : '大 三 元', BRANDS[brand].name + '三色', 1200);
+    await lightDoors(doors, {gap:420});
     hideBanner();
+
     let win = doors.reduce((a,id2)=> a + (betsSnapshot[id2]||0)*DOORS[id2].mult, 0);
-    win += await spotLight(doors, betsSnapshot);
-    return win;
+    const sp = await spotLight(doors, betsSnapshot);
+    const all = doors.concat(sp.doors);
+    lastSpecial = { name: isSmall ? '小 三 元' : '大 三 元',
+                    sub: BRANDS[brand].name + '三色 · ' + all.length + ' 门',
+                    doors: all };
+    return win + sp.win;
   }
 
   if(id === 'fourSeas'){
     const color = Math.floor(Math.random()*3);
-    const doors = DOORS.map((d,i)=>i).filter(i=> DOORS[i].c===color);
-    SFX.fourSeas(); banner('纵 横 四 海', COLORS[color].name+'色全品牌', 1500);
-    speak('纵横四海');
-    await lightDoors(doors, {gap:280});
+    const doors = DOORS.map((d,i2)=>i2).filter(i2=> DOORS[i2].c===color);
+    SFX.fourSeas(); speak('纵横四海');
+    await suspense(2000, '纵 横 四 海', COLORS[color].name + '色全品牌');
+    banner('纵 横 四 海', COLORS[color].name + '色全品牌', 1200);
+    await lightDoors(doors, {gap:380});
     hideBanner();
+
     let win = doors.reduce((a,id2)=> a + (betsSnapshot[id2]||0)*DOORS[id2].mult, 0);
-    win += await spotLight(doors, betsSnapshot);
-    return win;
+    const sp = await spotLight(doors, betsSnapshot);
+    const all = doors.concat(sp.doors);
+    lastSpecial = { name:'纵 横 四 海', sub: COLORS[color].name + '色 · ' + all.length + ' 门', doors: all };
+    return win + sp.win;
   }
 
   if(id === 'train'){
-    const len = 2 + Math.floor(Math.random()*10);
+    const len = 4 + Math.floor(Math.random()*9);
     const start = Math.floor(Math.random()*24);
-    SFX.train(); banner('开 火 车', len+' 连灯', 1400);
-    speak('开火车！');
+    SFX.train(); speak('开火车！');
+
+    await suspense(2300, '开 火 车', len + ' 连灯即将开始');
+    banner('开 火 车', len + ' 连灯', 1400);
+
     for(let k=0;k<len;k++){
-      cellEls[(start+k)%24].classList.add('win');
-      SFX.tick(k/len);
-      await sleep(190);
+      const idx = (start+k)%24;
+      cellEls[idx].classList.add('win');
+      cellEls[idx].classList.add('pop');
+      SFX.tick(0.4 + k/len);
+      await sleep(300);
     }
     hideBanner();
+    await sleep(400);
+
     const doors = [];
+    const cells = [];
     for(let k=0;k<len;k++){
-      const c2 = TRACK[(start+k)%24];
-      if(c2.type==='door' && !doors.includes(c2.door)) doors.push(c2.door);
+      const idx = (start+k)%24;
+      const c2 = TRACK[idx];
+      if(c2 && c2.type==='door' && !doors.includes(c2.door)) doors.push(c2.door);
+      cells.push(idx);
     }
     let win = doors.reduce((a,id2)=> a + (betsSnapshot[id2]||0)*DOORS[id2].mult, 0);
-    win += await spotLight(doors, betsSnapshot);
-    return win;
+    const sp = await spotLight(doors, betsSnapshot);
+    const all = doors.concat(sp.doors);
+    lastSpecial = { name:'开 火 车', sub: len + ' 连灯 · ' + all.length + ' 门', doors: all };
+    return win + sp.win;
   }
 
   if(id === 'jackpot'){
     const amount = Math.floor(state.pool);
-    SFX.jackpot(); banner('彩 金','JACKPOT',2000);
-    speak('彩金');
+    SFX.jackpot(); speak('彩金');
+    await suspense(2400, '彩 金', 'JACKPOT ' + amount + ' 分');
+    banner('彩 金','JACKPOT',1600);
     const pool0 = amount;
-    for(let i=1;i<=25;i++){
-      $('vPool').textContent = Math.round(pool0*(1-i/25));
-      SFX.tick(i/25);
+    for(let i2=1;i2<=25;i2++){
+      $('vPool').textContent = Math.round(pool0*(1-i2/25));
+      SFX.tick(i2/25);
       await sleep(55);
     }
     state.pool = 0;
     try{ localStorage.setItem('car_pool_v1', '0'); }catch(e){}
     hideBanner();
+    lastSpecial = { name:'彩 金', sub:'JACKPOT', doors:[] };
     return amount;
   }
 
   if(id === 'grandSlam'){
-    SFX.grandSlam(); banner('大 满 贯','12 门全中',2400);
-    speak('大满贯！');
+    SFX.grandSlam(); speak('大满贯！');
+    await suspense(2600, '大 满 贯', '12 门全部点亮');
+    banner('大 满 贯','12 门全中',1600);
     $('machine').classList.add('shake');
-    setTimeout(()=> $('machine').classList.remove('shake'), 500);
-    const all = DOORS.map((d,i)=>i);
-    await lightDoors(all, {gap:110});
+    setTimeout(()=> $('machine').classList.remove('shake'), 600);
+    const all = DOORS.map((d,i2)=>i2);
+    await lightDoors(all, {gap:120});
     hideBanner();
+    lastSpecial = { name:'大 满 贯', sub:'12 门全中', doors: all };
     return all.reduce((a,id2)=> a + (betsSnapshot[id2]||0)*DOORS[id2].mult, 0);
   }
   return 0;
@@ -2686,8 +2865,7 @@ async function handleSpecial(id, betsSnapshot, stake){
 async function spotLight(existing, betsSnapshot){
   const n = 2 + Math.floor(Math.random()*5);
   SFX.spot ? SFX.spot(n) : null;
-  for(let i=0;i<n;i++){ tone(1400+i*120,0.08,'sine',0.05,i*0.06); }
-  banner('射 灯','+'+n+' 灯',1000);
+  banner('射 灯','+' + n + ' 灯',1000);
   const extra = [];
   for(let i=0;i<n;i++){
     const idx = Math.floor(Math.random()*24);
@@ -2698,7 +2876,8 @@ async function spotLight(existing, betsSnapshot){
   }
   await sleep(350);
   hideBanner();
-  return extra.reduce((a,id)=> a + (betsSnapshot[id]||0)*DOORS[id].mult, 0);
+  const win = extra.reduce((a,id)=> a + (betsSnapshot[id]||0)*DOORS[id].mult, 0);
+  return { win: win, doors: extra };
 }
 
 function pickNormalCell(){
