@@ -739,6 +739,47 @@
   .hudbar{width:70px;height:7px;border-radius:4px;background:#0a1220;border:1px solid #2a3d5e;overflow:hidden}
   .hudbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2f8f4a,#5be07a);transition:width .3s}
   .hudv{font-size:10.5px;color:#9fb4d6;font-family:Consolas,monospace}
+
+  /* ============ 剧情目录 ============ */
+  .storylist{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;
+    justify-content:center;gap:12px;padding:14px;overflow:auto}
+  .storylist.on{display:flex}
+  .actbar{
+    position:relative;width:min(88%,460px);height:62px;border-radius:12px;overflow:hidden;cursor:pointer;
+    border:1px solid rgba(245,196,81,.35);box-shadow:0 8px 26px rgba(0,0,0,.6);
+    transition:transform .15s,border-color .2s;flex:0 0 auto;
+  }
+  .actbar:active{transform:scale(.98)}
+  .actbar.locked{border-color:rgba(120,140,170,.3);cursor:default}
+  .actbg{position:absolute;inset:-16px;background-size:cover;background-position:center;
+    filter:blur(7px) brightness(.55) saturate(.85)}
+  .actmask{position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,10,18,.86),rgba(6,10,18,.45))}
+  .acttxt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:12px}
+  .acttxt span.actno{font-size:clamp(11px,2.4vw,14px);color:#9fb4d6;letter-spacing:3px}
+  .acttxt i{width:1px;height:20px;background:rgba(245,196,81,.5)}
+  .acttxt span.actname{font-size:clamp(17px,4.4vw,24px);color:#f5c451;font-weight:800;letter-spacing:6px;
+    text-shadow:0 0 16px rgba(245,196,81,.55)}
+  .actbar.locked .acttxt span.actname{color:#7b8ba6;text-shadow:none}
+  .acttag{position:absolute;right:10px;top:50%;transform:translateY(-50%);
+    font-size:10px;color:#8fa3c4;background:rgba(8,14,26,.7);border:1px solid rgba(140,160,190,.3);
+    padding:2px 8px;border-radius:8px}
+  .acttag.done{color:#5be07a;border-color:rgba(91,224,122,.5)}
+  .acttag.doing{color:#f5c451;border-color:rgba(245,196,81,.5)}
+  .storyback{
+    position:absolute;left:14px;top:14px;padding:5px 12px;border-radius:9px;cursor:pointer;
+    font-size:12px;background:rgba(8,14,26,.62);border:1px solid rgba(255,255,255,.25);color:#cfd9ea;z-index:6;
+  }
+  .storyback.hide{display:none}
+  .acttoast{
+    position:absolute;left:50%;bottom:22%;transform:translateX(-50%);
+    padding:9px 20px;border-radius:11px;background:rgba(8,14,26,.9);border:1px solid rgba(245,196,81,.45);
+    color:#f5c451;font-size:13px;letter-spacing:2px;z-index:9;opacity:0;transition:opacity .3s;pointer-events:none;
+  }
+  .acttoast.on{opacity:1}
+
+  .storylist{padding-top:56px;justify-content:flex-start}
+  .acthead{position:absolute;top:18px;left:0;right:0;text-align:center;font-size:15px;
+    color:#9fb4d6;letter-spacing:10px;z-index:7}
 </style>
 </head>
 <body>
@@ -804,16 +845,20 @@
 
 
 <div class="storyhud" id="storyHud">
-  <span class="hudk">翻盘</span>
+  <span class="hudk" id="hudK">剧情</span>
   <div class="hudbar"><i id="hudFill"></i></div>
-  <span class="hudv" id="hudVal">0/2000</span>
+  <span class="hudv" id="hudVal">0/500</span>
 </div>
 
 <div class="storymodal" id="storyModal">
   <div class="storystage">
+
+    <div class="storylist" id="storyList"></div>
+    <div class="acthead" id="actHead" style="display:none">剧 情 回 顾</div>
+
     <img class="storyimg" id="storyImgA" alt="">
     <img class="storyimg" id="storyImgB" alt="">
-    <div class="storyshade"></div>
+    <div class="storyshade" id="storyShade"></div>
 
     <div class="storytitle" id="storyTitle">
       <div class="stbar"><span id="stChName">第一幕</span><i></i><em id="stChTitle">初入</em></div>
@@ -832,6 +877,7 @@
     <div class="storyprog"><i id="storyProgBar"></i></div>
     <button class="storyprev" id="storyPrev">←</button>
     <button class="storynext" id="storyNext">→</button>
+    <button class="storyback" id="storyBack">目录</button>
     <button class="storyclose" id="storyClose">×</button>
   </div>
 </div>
@@ -872,7 +918,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v39</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v40</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -1627,32 +1673,30 @@ function giveBoss(cost, pts){
 
 
 /* ==================== 剧情 ==================== */
-const STORY_CH = {
-  1: { name:'第一幕', title:'初入',   bg:'story/04.jpg', slides:['01','02','03','04','05','06','07','08'] },
-  2: { name:'第二幕', title:'车标乐', bg:'story/09.jpg', slides:['09','10','11'] },
-  3: { name:'第三幕', title:'翻盘',   bg:'story/17.jpg', slides:['12','14','13','15','16','17'] }
-};
-const STORY_MS   = 8000;      // 每张停留 8 秒
-const T1_TARGET  = 500;       // 任务1：一次中奖 ≥500
-const T1_REWARD  = 20;
-const T2_TARGET  = 2000;      // 任务2：翻盘累计 2000
-const T2_REWARD  = 50;
+const STORY_ACTS = [
+  { id:1, name:'第一幕', title:'初入', bg:'story/04.jpg',
+    slides:['01','02','03','04','05','06','07','08','09','10','11','12','14','13','15','16','17'] },
+  { id:2, name:'第二幕', title:'变强', bg:'story/09.jpg', locked:true },
+  { id:3, name:'第三幕', title:'职业', bg:'story/13.jpg', locked:true },
+  { id:4, name:'第四幕', title:'赌神', bg:'story/10.jpg', locked:true }
+];
+const STORY_MS  = 8000;    // 每张 8 秒
+const T1_TARGET = 500;     // 任务1：累计中奖 500（可多次叠加）
+const T1_REWARD = 20;
+const T2_TARGET = 2000;    // 任务2：净赢 2000
+const T2_REWARD = 200;     // 奖励 200 元零花钱
 
 let storyTimer = null, storyImgFront = 'A';
 
 function storyBlank(){
-  return { stage:'ch', ch:1, idx:-1,
-           t1:{ done:false, claimed:false, best:0 },
+  return { mode:'list', act:1, idx:-1, done1:false,
+           t1:{ prog:0, done:false, claimed:false },
            t2:{ prog:0, done:false, claimed:false } };
 }
 function saveStory(){ try{ localStorage.setItem('car_story_v1', JSON.stringify(state.story)); }catch(e){} }
-
 function storyInit(){
   const s = state.story;
-  if(!s || typeof s.stage !== 'string' || !s.t1 || !s.t2){
-    state.story = storyBlank();
-    saveStory();
-  }
+  if(!s || typeof s.mode !== 'string' || !s.t1 || !s.t2){ state.story = storyBlank(); saveStory(); }
   return state.story;
 }
 
@@ -1677,72 +1721,107 @@ function storyStartTimer(){
   storyTimer = setTimeout(storyNext, STORY_MS);
 }
 
-/* 当前展示形态：title / slide / t1 / t2 */
-function storyMode(){
+function actById(id){ return STORY_ACTS.find(a=> a.id === id) || STORY_ACTS[0]; }
+
+/* ---------- 目录 ---------- */
+function renderList(){
   const st = storyInit();
-  if(st.stage === 't1') return 't1';
-  if(st.stage === 't2') return 't2';
-  return st.idx < 0 ? 'title' : 'slide';
+  const box = $('storyList');
+  if(!box) return;
+  box.innerHTML = '';
+  STORY_ACTS.forEach(act=>{
+    const bar = document.createElement('div');
+    bar.className = 'actbar' + (act.locked ? ' locked' : '');
+
+    let tag = '';
+    if(act.locked) tag = '<span class="acttag">敬请期待</span>';
+    else if(st.done1) tag = '<span class="acttag done">已完成</span>';
+    else tag = '<span class="acttag doing">进行中</span>';
+
+    bar.innerHTML =
+      '<div class="actbg" style="background-image:url(' + act.bg + ')"></div>' +
+      '<div class="actmask"></div>' +
+      '<div class="acttxt"><span class="actno">' + act.name + '</span><i></i>' +
+      '<span class="actname">' + act.title + '</span></div>' + tag;
+
+    bar.addEventListener('click', ()=>{
+      if(act.locked){ storyToast('敬请期待'); return; }
+      st.act = act.id;
+      if(st.mode === 'list' || st.mode === 'title'){ st.mode = 'title'; st.idx = -1; saveStory(); renderStory(); }
+      else { st.mode = 'title'; st.idx = -1; saveStory(); renderStory(); }
+    });
+    box.appendChild(bar);
+  });
 }
 
+let toastTimer = null;
+function storyToast(msg){
+  let el = document.querySelector('.acttoast');
+  if(!el){
+    el = document.createElement('div');
+    el.className = 'acttoast';
+    $('storyModal').appendChild(el);
+  }
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> el.classList.remove('on'), 1500);
+}
+
+/* ---------- 渲染 ---------- */
 function renderHud(){
   const st = storyInit();
   const hud = $('storyHud');
   if(!hud) return;
-  const show = (st.stage === 't2' && !st.t2.claimed) || (st.stage === 't1');
+
+  let show = false, label = '剧情', cur = 0, tgt = T1_TARGET;
+  if(st.mode === 't1' && !st.t1.claimed){ show = true; label = '剧情'; cur = st.t1.prog; tgt = T1_TARGET; }
+  else if(st.mode === 't2' && !st.t2.done){ show = true; label = '翻盘'; cur = st.t2.prog; tgt = T2_TARGET; }
+
   hud.classList.toggle('show', show);
   if(!show) return;
-
-  if(st.stage === 't2'){
-    const pct = Math.min(100, Math.round(st.t2.prog / T2_TARGET * 100));
-    $('hudFill').style.width = pct + '%';
-    $('hudFill').classList.toggle('full', st.t2.prog >= T2_TARGET);
-    $('hudVal').textContent = st.t2.prog + '/' + T2_TARGET;
-    $('hudFill').parentElement.parentElement.querySelector('.hudk').textContent = '翻盘';
-  } else {
-    const best = st.t1.best || 0;
-    const pct = Math.min(100, Math.round(best / T1_TARGET * 100));
-    $('hudFill').style.width = pct + '%';
-    $('hudFill').classList.toggle('full', best >= T1_TARGET);
-    $('hudVal').textContent = best + '/' + T1_TARGET;
-    $('hudFill').parentElement.parentElement.querySelector('.hudk').textContent = '剧情';
-  }
+  $('hudK').textContent = label;
+  $('hudFill').style.width = Math.min(100, Math.round(cur / tgt * 100)) + '%';
+  $('hudFill').classList.toggle('full', cur >= tgt);
+  $('hudVal').textContent = cur + '/' + tgt;
 }
 
 function renderStory(){
   const st = storyInit();
-  const mode = storyMode();
-  const ch = STORY_CH[st.ch] || STORY_CH[1];
+  const act = actById(st.act);
+  const listMode = (st.mode === 'list');
 
-  $('storyTitle').classList.toggle('on', mode === 'title');
-  $('storyTask').classList.toggle('on', (mode === 't1' || mode === 't2'));
+  $('storyList').classList.toggle('on', listMode);
+  $('storyImgA').style.display = listMode ? 'none' : 'block';
+  $('storyImgB').style.display = listMode ? 'none' : 'block';
+  $('storyShade').style.display = listMode ? 'none' : 'block';
+  $('storyTitle').classList.toggle('on', st.mode === 'title');
+  $('storyTask').classList.toggle('on', st.mode === 't1' || st.mode === 't2');
+  $('storyProgBar').parentElement.style.display = listMode ? 'none' : 'block';
+  $('storyPrev').style.display = (st.mode === 'slide') ? 'flex' : 'none';
+  $('storyNext').style.display = (st.mode === 'slide') ? 'flex' : 'none';
+  $('storyBack').classList.toggle('hide', listMode);
+  var ah=$('actHead'); if(ah) ah.style.display = listMode ? 'block' : 'none';
 
-  const bar = $('storyProgBar');
+  if(listMode){ storyStopTimer(); renderList(); return; }
 
-  if(mode === 't1' || mode === 't2'){
+  if(st.mode === 't1' || st.mode === 't2'){
     storyStopTimer();
-    bar.style.transition = 'none';
-    $('storyPrev').style.display = 'none';
-    $('storyNext').style.display = 'none';
-    storySetImg(ch.bg);
+    storySetImg(act.bg);
     const btn = $('stClaimBtn');
-
-    if(mode === 't1'){
+    if(st.mode === 't1'){
       const done = st.t1.done;
       $('stCardTitle').textContent = done ? '任 务 完 成' : '剧 情 任 务';
-      $('stCardDesc').innerHTML = '一次中奖 <b>≥ ' + T1_TARGET + '</b> 积分<br><span class="strew">奖励 ' + T1_REWARD + ' 元零花钱</span>';
-      const best = Math.min(st.t1.best || 0, T1_TARGET);
-      bar.style.width = '0%';
-      $('stBarFill').style.width = Math.round(best / T1_TARGET * 100) + '%';
+      $('stCardDesc').innerHTML = '累计中奖 <b>' + T1_TARGET + '</b> 积分（可多次叠加）<br><span class="strew">奖励 ' + T1_REWARD + ' 元零花钱</span>';
+      $('stBarFill').style.width = Math.round(Math.min(st.t1.prog, T1_TARGET) / T1_TARGET * 100) + '%';
       $('stBarFill').classList.toggle('full', done);
-      $('stCardNow').innerHTML = '当前最好：<b>' + (st.t1.best || 0) + '</b> / ' + T1_TARGET + ' 分';
+      $('stCardNow').innerHTML = '当前进度 <b>' + st.t1.prog + '</b> / ' + T1_TARGET + ' 分';
       btn.style.display = done ? 'inline-block' : 'none';
       btn.textContent = '领取 ' + T1_REWARD + ' 元零花钱';
     } else {
       const done = st.t2.done;
       $('stCardTitle').textContent = done ? '任 务 完 成' : '翻 盘 任 务';
       $('stCardDesc').innerHTML = '净赢 <b>' + T2_TARGET + '</b> 积分<br><span class="strew">奖励 ' + T2_REWARD + ' 元零花钱</span>';
-      bar.style.width = '0%';
       $('stBarFill').style.width = Math.round(Math.min(st.t2.prog, T2_TARGET) / T2_TARGET * 100) + '%';
       $('stBarFill').classList.toggle('full', done);
       $('stCardNow').innerHTML = '进度 <b>' + st.t2.prog + '</b> / ' + T2_TARGET + ' 分（输了会扣进度）';
@@ -1752,90 +1831,91 @@ function renderStory(){
     return;
   }
 
-  $('storyPrev').style.display = 'flex';
-  $('storyNext').style.display = 'flex';
-  $('stBarFill').style.width = '0%';
+  $('storyTask').classList.remove('on');
 
-  if(mode === 'title'){
-    $('stChName').textContent = ch.name;
-    $('stChTitle').textContent = ch.title;
-    storySetImg(ch.bg);
+  if(st.mode === 'title'){
+    $('stChName').textContent = act.name;
+    $('stChTitle').textContent = act.title;
+    storySetImg(act.bg);
     storyStartTimer();
     return;
   }
-  storySetImg('story/' + ch.slides[st.idx] + '.jpg');
+
+  /* slide */
+  storySetImg('story/' + act.slides[st.idx] + '.jpg');
   storyStartTimer();
 }
 
+/* ---------- 操作 ---------- */
 function storyNext(){
   const st = storyInit();
-  const mode = storyMode();
-  if(mode === 't1' || mode === 't2'){ return; }
-  if(mode === 'title'){ st.idx = 0; saveStory(); renderStory(); return; }
+  if(st.mode !== 'title' && st.mode !== 'slide') return;
+  const act = actById(st.act);
 
-  const ch = STORY_CH[st.ch];
-  if(st.idx < ch.slides.length - 1){ st.idx++; saveStory(); renderStory(); return; }
+  if(st.mode === 'title'){ st.mode = 'slide'; st.idx = 0; saveStory(); renderStory(); return; }
 
-  /* 一幕结束 */
-  if(st.ch === 1){
-    st.stage = 't1'; st.idx = -1; saveStory(); renderHud(); renderStory();
-  } else if(st.ch === 2){
-    st.ch = 3; st.idx = -1; saveStory(); renderStory();
+  if(st.idx < act.slides.length - 1){ st.idx++; saveStory(); renderStory(); return; }
+
+  /* 第一幕结束 → 任务1 */
+  if(st.act === 1){
+    st.mode = 't1'; saveStory(); renderHud(); renderStory();
   } else {
-    st.stage = 't2'; st.idx = -1; saveStory(); renderHud(); renderStory();
+    st.mode = 'list'; saveStory(); renderStory();
   }
 }
 
 function storyPrev(){
   const st = storyInit();
-  const mode = storyMode();
-  if(mode === 'title' && st.ch > 1){ st.ch--; st.idx = STORY_CH[st.ch].slides.length - 1; saveStory(); renderStory(); return; }
-  if(mode === 'slide'){
-    if(st.idx > 0){ st.idx--; } else { st.idx = -1; }
-    saveStory(); renderStory();
-  }
+  if(st.mode === 'title'){ st.mode = 'list'; saveStory(); renderStory(); return; }
+  if(st.mode !== 'slide') return;
+  if(st.idx > 0){ st.idx--; }
+  else { st.mode = 'title'; st.idx = -1; }
+  saveStory(); renderStory();
 }
 
 function openStory(){
   state.paused = true;
   storyInit();
+  if(state.story.mode === 't1' || state.story.mode === 't2'){ /* 保持 */ }
+  else if(!state.story.done1){ state.story.mode = 'list'; }
+  else { state.story.mode = 'list'; }
+  saveStory();
   $('storyModal').classList.add('show');
-  renderHud();
-  refreshStoryBtn();
-  renderStory();
+  renderHud(); refreshStoryBtn(); renderStory();
 }
 function closeStory(){
   storyStopTimer();
   state.paused = false;
   $('storyModal').classList.remove('show');
-  refreshStoryBtn();
-  renderHud();
+  refreshStoryBtn(); renderHud();
 }
 
 function refreshStoryBtn(){
   const st = storyInit();
   const btn = $('btnStory');
   if(!btn) return;
-  const claimable = (st.t1.done && !st.t1.claimed) || (st.t2.done && !st.t2.claimed);
+  const claimable = (st.mode === 't1' && st.t1.done && !st.t1.claimed) ||
+                    (st.mode === 't2' && st.t2.done && !st.t2.claimed);
   btn.classList.toggle('flash', !!claimable);
-  const doing = (st.stage === 't1' && !st.t1.done) || (st.stage === 't2' && !st.t2.done);
+  const doing = (st.mode === 't1' && !st.t1.done) || (st.mode === 't2' && !st.t2.done);
   btn.textContent = claimable ? '🎬 领奖' : (doing ? '🎬 剧情中' : '🎬 剧情');
 }
 
-/* 每局结束后更新剧情任务 */
+/* ---------- 每局结算 ---------- */
 function storyOnRound(win, stake){
   const st = storyInit();
   let changed = false;
 
-  if(st.stage === 't1'){
-    if(win > (st.t1.best || 0)){ st.t1.best = win; changed = true; }
-    if(!st.t1.done && win >= T1_TARGET){
-      st.t1.done = true; changed = true;
+  if(st.mode === 't1' && !st.t1.done && win > 0){
+    st.t1.prog = Math.min(T1_TARGET, st.t1.prog + win);   // 累计，可叠加
+    if(st.t1.prog >= T1_TARGET){
+      st.t1.done = true;
       setMsg('剧情任务完成！点「🎬 领奖」');
     }
+    changed = true;
   }
 
-  if(st.stage === 't2' && !st.t2.done){
+  if(st.mode === 't2' && !st.t2.done){
     if(win > 0){
       st.t2.prog = Math.min(T2_TARGET, st.t2.prog + win);
       changed = true;
@@ -1856,30 +1936,33 @@ $('btnStory').addEventListener('click', openStory);
 $('storyNext').addEventListener('click', storyNext);
 $('storyPrev').addEventListener('click', storyPrev);
 $('storyClose').addEventListener('click', closeStory);
+$('storyBack').addEventListener('click', ()=>{
+  storyStopTimer();
+  state.story.mode = 'list';
+  saveStory(); renderStory();
+});
 
 $('stClaimBtn').addEventListener('click', ()=>{
   const st = storyInit();
-  const btn = $('stClaimBtn');
-
-  if(st.stage === 't1'){
+  if(st.mode === 't1'){
     if(!st.t1.done || st.t1.claimed) return;
     st.t1.claimed = true;
-    st.stage = 'ch'; st.ch = 2; st.idx = -1;
+    st.mode = 't2';
     saveStory();
     addPocket(T1_REWARD);
     setMsg('领取成功，零花钱 +' + T1_REWARD + ' 元');
     renderHud(); refreshStoryBtn(); renderStory();
     return;
   }
-
-  if(st.stage === 't2'){
+  if(st.mode === 't2'){
     if(!st.t2.done || st.t2.claimed) return;
     st.t2.claimed = true;
+    st.done1 = true;
+    st.mode = 'list';
     saveStory();
     addPocket(T2_REWARD);
     setMsg('领取成功，零花钱 +' + T2_REWARD + ' 元');
-    renderHud(); refreshStoryBtn();
-    closeStory();
+    renderHud(); refreshStoryBtn(); renderStory();
     return;
   }
 });
@@ -2655,6 +2738,7 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
 
 
 
