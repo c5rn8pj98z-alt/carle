@@ -1242,7 +1242,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v54</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v55</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -3085,10 +3085,11 @@ async function handleSpecial(id, betsSnapshot, stake){
 
   if(id === 'x2' || id === 'x3'){
     const m = id === 'x2' ? 2 : 3;
-    SFX.double(); speak(m + '倍！');
+    SFX.double();
     await suspense(900, '×' + m, '再来一灯 · 中奖翻 ' + m + ' 倍');
     const idx = pickNormalCell();
     await runLaps(idx, 4, { base: 24 });
+    speak(m + '倍！');
     const door = TRACK[idx].door;
     dimOthers([idx].concat(
       TRACK.map((cc,ix)=> (cc && cc.type==='door' && cc.door===door) ? ix : -1).filter(x=> x>=0)
@@ -3105,10 +3106,8 @@ async function handleSpecial(id, betsSnapshot, stake){
     const brand = pool[Math.floor(Math.random()*pool.length)];
     const doors = DOORS.map((d,i2)=>i2).filter(i2=> DOORS[i2].b === brand);
     isSmall ? SFX.small3() : SFX.big3();
-    speak(isSmall ? '小三元' : '大三元');
-
     clearDim();
-    await suspense(1100, isSmall ? '小 三 元' : '大 三 元', BRANDS[brand].name + ' · 三色逐个开');
+    await suspense(1100, isSmall ? '小 三 元' : '大 三 元', '三色逐个开');
 
     const used = [];
     const lapsSeq = [7, 6, 5];
@@ -3116,8 +3115,8 @@ async function handleSpecial(id, betsSnapshot, stake){
       const idx = cellOfDoor(doors[k], used);
       if(idx < 0) continue;
       used.push(idx);
-      speak('第' + (k+1) + '个：' + doorName(doors[k]));
       await runLaps(idx, lapsSeq[k] || 5, { base: 24 });
+      speak(doorName(doors[k]));        // 停住之后才报这个门
       await sleep(260);       // 停一下再看下一个
     }
 
@@ -3127,6 +3126,7 @@ async function handleSpecial(id, betsSnapshot, stake){
     dimOthers(winCells);
     SFX.win(2);
 
+    speak(isSmall ? '小三元' : '大三元');   // 全部开完才报玩法名
     const win = doors.reduce((a,id2)=> a + (betsSnapshot[id2]||0)*DOORS[id2].mult, 0);
     lastSpecial = { name: isSmall ? '小 三 元' : '大 三 元',
                     sub: BRANDS[brand].name + '三色 · ' + doors.length + ' 门',
@@ -3138,10 +3138,10 @@ async function handleSpecial(id, betsSnapshot, stake){
   if(id === 'fourSeas'){
     const color = Math.floor(Math.random()*3);
     const doors = DOORS.map((d,i2)=>i2).filter(i2=> DOORS[i2].c === color);
-    SFX.fourSeas(); speak('纵横四海');
+    SFX.fourSeas();
 
     clearDim();
-    await suspense(1100, '纵 横 四 海', COLORS[color].name + '色 · 四门逐个开');
+    await suspense(1100, '纵 横 四 海', '四门逐个开');
 
     const used = [];
     const lapsSeq = [7, 6, 5, 4];
@@ -3149,8 +3149,8 @@ async function handleSpecial(id, betsSnapshot, stake){
       const idx = cellOfDoor(doors[k], used);
       if(idx < 0) continue;
       used.push(idx);
-      speak('第' + (k+1) + '个：' + doorName(doors[k]));
       await runLaps(idx, lapsSeq[k] || 4, { base: 24 });
+      speak(doorName(doors[k]));        // 停住之后才报
       await sleep(220);
     }
 
@@ -3159,6 +3159,7 @@ async function handleSpecial(id, betsSnapshot, stake){
     dimOthers(winCells);
     SFX.win(2);
 
+    speak('纵横四海');
     const win = doors.reduce((a,id2)=> a + (betsSnapshot[id2]||0)*DOORS[id2].mult, 0);
     lastSpecial = { name:'纵 横 四 海', sub: COLORS[color].name + '色 · ' + doors.length + ' 门', doors: doors.slice() };
     return win;
@@ -3171,10 +3172,11 @@ async function handleSpecial(id, betsSnapshot, stake){
     SFX.train();
     clearDim();
     await suspense(900, '开 火 车', len + ' 连灯即将出发');
-    speak('开火车啦！');
+    speak('火车来了！');
     banner('开 火 车', len + ' 连灯', 1500);
 
     const carCells = await runTrain(headStart, len, 8);
+    speak('开火车！');
     hideBanner();
     dimOthers(carCells);
 
@@ -3192,9 +3194,10 @@ async function handleSpecial(id, betsSnapshot, stake){
   /* 彩金 */
   if(id === 'jackpot'){
     const amount = Math.floor(state.pool);
-    SFX.jackpot(); speak('彩金');
+    SFX.jackpot();
     clearDim();
     await suspense(1400, '彩 金', 'JACKPOT ' + amount + ' 分');
+    speak('彩金');
     banner('彩 金','JACKPOT',1500);
     const pool0 = amount;
     for(let i2=1;i2<=25;i2++){
@@ -3211,9 +3214,10 @@ async function handleSpecial(id, betsSnapshot, stake){
 
   /* 大满贯 */
   if(id === 'grandSlam'){
-    SFX.grandSlam(); speak('大满贯！');
+    SFX.grandSlam();
     clearDim();
     await suspense(1200, '大 满 贯', '12 门 · 全 场 通 杀');
+    speak('大满贯！');
     const target = Math.floor(Math.random()*24);
     await runLaps(target, 5, { base: 22 });
     banner('大 满 贯','12 门全中',1400);
@@ -3442,6 +3446,7 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
 
 
 
