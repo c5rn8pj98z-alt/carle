@@ -12,6 +12,42 @@
 <meta name="format-detection" content="telephone=no">
 <title>车标乐</title>
 <style>
+  /* ============ 启动加载页 ============ */
+  .boot{
+    position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(ellipse at 50% 42%,#16233c 0%,#080d18 60%,#04070d 100%);
+    transition:opacity .5s;font-family:inherit;
+  }
+  .boot.off{opacity:0;pointer-events:none}
+  .bootInner{display:flex;flex-direction:column;align-items:center;gap:18px}
+  .bootLogo{
+    font-size:34px;font-weight:900;letter-spacing:10px;
+    background:linear-gradient(180deg,#ffe9a8,#f5c451 45%,#c88a12);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 4px 18px rgba(245,196,81,.45));
+  }
+  .bootSpin{
+    width:46px;height:46px;border-radius:50%;
+    border:3px solid rgba(245,196,81,.18);
+    border-top-color:#f5c451;border-right-color:rgba(245,196,81,.55);
+    animation:bootspin .85s linear infinite;
+  }
+  @keyframes bootspin{to{transform:rotate(360deg)}}
+  .bootBar{
+    width:180px;height:4px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden;
+  }
+  .bootBar i{
+    display:block;width:40%;height:100%;border-radius:3px;
+    background:linear-gradient(90deg,transparent,#f5c451,transparent);
+    animation:bootslide 1.15s ease-in-out infinite;
+  }
+  @keyframes bootslide{
+    0%{transform:translateX(-120%)}
+    100%{transform:translateX(320%)}
+  }
+  .bootText{font-size:13px;color:#9fb4d6;letter-spacing:2px;text-align:center;line-height:1.9}
+  .bootText b{color:#f5c451;font-weight:700}
+
   :root{ --gold:#f5c451; --txt:#e8eefc; --dim:#8fa3c4; --cyan:#22d3ee; }
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -795,6 +831,15 @@
 </style>
 </head>
 <body>
+<div class="boot" id="boot">
+  <div class="bootInner">
+    <div class="bootLogo">车标乐</div>
+    <div class="bootSpin"></div>
+    <div class="bootBar"><i></i></div>
+    <div class="bootText">加载中…<br><b>稍等~很快</b></div>
+  </div>
+</div>
+
 
 <div class="logo-wrap"><img class="glogo" id="glogo" alt="车标乐"></div>
 
@@ -932,7 +977,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v45</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v46</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -2755,6 +2800,22 @@ document.addEventListener('click', ()=>{
   if(!bgmOn){ try{ bgmStart(); $('btnBgm').textContent='🎵 音乐'; }catch(e){} }
 }, { once:true });
 
+
+/* ---- 关闭加载页 ---- */
+(function(){
+  var done = false;
+  function hideBoot(){
+    if(done) return;
+    done = true;
+    var b = document.getElementById('boot');
+    if(!b) return;
+    b.classList.add('off');
+    setTimeout(function(){ if(b && b.parentNode) b.parentNode.removeChild(b); }, 700);
+  }
+  window.addEventListener('load', function(){ setTimeout(hideBoot, 420); });
+  setTimeout(hideBoot, 12000);   // 兜底：最多 12 秒
+})();
+
 /* =======================================================================
    启动
    ======================================================================= */
@@ -2780,6 +2841,7 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
 
 
 
