@@ -1333,7 +1333,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v63</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v64</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -1564,31 +1564,38 @@ const BGM_VOL = 0.30;      // 正常音量
 const BGM_DUCK = 0.07;     // 播报时压低
 let bgmOn = false, bgmAudio = null, bgmOrder = [], bgmIdx = 0;
 let duckTimer = null, fadeTimer = null, bgmWatch = null, bgmLastPos = 0, bgmStall = 0;
+let speechBusy = false;      // 播报进行中
+let bgmVolTarget = BGM_VOL;  // 目标音量
 
 /* 音量淡变 */
 function fadeBgm(to, ms){
   if(!bgmAudio) return;
+  bgmVolTarget = to;
   if(fadeTimer){ clearInterval(fadeTimer); fadeTimer = null; }
   const from = bgmAudio.volume;
   const steps = Math.max(1, Math.round((ms || 200) / 30));
-  let i = 0;
+  let n = 0;
   fadeTimer = setInterval(()=>{
-    i++;
-    const t = Math.min(1, i / steps);
+    n++;
+    const t = Math.min(1, n / steps);
     try{ bgmAudio.volume = Math.max(0, Math.min(1, from + (to - from) * t)); }catch(e){}
     if(t >= 1){ clearInterval(fadeTimer); fadeTimer = null; }
   }, 30);
 }
+
+/* 播报时压低 */
 function duckBgm(holdMs){
   if(!bgmAudio || !bgmOn) return;
-  fadeBgm(BGM_DUCK, 120);
+  speechBusy = true;
+  fadeBgm(BGM_DUCK, 150);
   clearTimeout(duckTimer);
-  duckTimer = setTimeout(()=>{ fadeBgm(BGM_VOL, 600); }, holdMs || 2000);
+  duckTimer = setTimeout(()=>{ speechBusy = false; fadeBgm(BGM_VOL, 700); }, holdMs || 2000);
 }
 function restoreBgm(){
   if(!bgmAudio || !bgmOn) return;
+  speechBusy = false;
   clearTimeout(duckTimer);
-  fadeBgm(BGM_VOL, 500);
+  fadeBgm(BGM_VOL, 600);
 }
 
 function bgmShuffle(){
@@ -1606,53 +1613,66 @@ function bgmPlayNext(){
   if(bgmIdx >= bgmOrder.length) bgmShuffle();
   const track = BGM_LIST[bgmOrder[bgmIdx++]];
   try{
+    bgmAudio.volume = BGM_VOL;       // 直接给足音量，绝不静音起播
     bgmAudio.src = track;
-    bgmAudio.volume = BGM_DUCK;
     bgmLastPos = 0; bgmStall = 0;
+    bgmVolTarget = BGM_VOL;
     const p = bgmAudio.play();
     if(p && p.catch) p.catch(()=>{});
   }catch(e){}
 }
 
-/* 尝试恢复播放（被系统暂停、切后台回来、被电话打断等） */
+/* 尝试恢复播放 */
 function bgmTryResume(){
   if(!bgmOn || !bgmAudio) return;
   try{
-    if(!bgmAudio.src) { bgmPlayNext(); return; }
+    if(!bgmAudio.src){ bgmPlayNext(); return; }
     if(bgmAudio.paused){
       const p = bgmAudio.play();
-      if(p && p.catch) p.catch(()=>{});
+      if(p && p.then) p.then(()=>{ if(!speechBusy) fadeBgm(BGM_VOL, 600); }).catch(()=>{});
     }
   }catch(e){}
 }
 
-/* 看门狗：每 2 秒检查一次，卡住就恢复，彻底没声就换歌 */
+/* 看门狗：2 秒一次，自愈 */
 function bgmWatchdogStart(){
   if(bgmWatch) return;
   bgmWatch = setInterval(()=>{
     if(!bgmOn || !bgmAudio) return;
     try{
-      if(bgmAudio.paused){ bgmStall++; if(bgmStall >= 2) bgmTryResume(); return; }
+      /* 音量自愈：没在播报却还是低音量，拉回来 */
+      if(!speechBusy && !fadeTimer && bgmAudio.volume < BGM_VOL - 0.03){
+        fadeBgm(BGM_VOL, 800);
+      }
+      /* 暂停了就恢复 */
+      if(bgmAudio.paused){
+        bgmStall++;
+        if(bgmStall >= 3) bgmTryResume();
+        return;
+      }
+      bgmStall = 0;
+      /* 还在缓冲就别乱跳 */
+      if(bgmAudio.readyState < 2) return;
       const t = bgmAudio.currentTime;
       if(Math.abs(t - bgmLastPos) < 0.05) bgmStall++;
       else bgmStall = 0;
       bgmLastPos = t;
-      if(bgmStall >= 6){ bgmStall = 0; bgmPlayNext(); }   // 约 12 秒没动 → 换一首
+      if(bgmStall >= 10){ bgmStall = 0; bgmPlayNext(); }   // 约 20 秒没动 → 换歌
     }catch(e){}
   }, 2000);
 }
 
 function bgmStart(){
-  ac();
+  try{ ac(); }catch(e){}
   if(!bgmAudio){
     bgmAudio = new Audio();
     bgmAudio.preload = 'auto';
     bgmAudio.loop = false;
     bgmAudio.addEventListener('ended', bgmPlayNext);
-    bgmAudio.addEventListener('error', ()=>{ setTimeout(bgmPlayNext, 800); });
-    bgmAudio.addEventListener('stalled', ()=>{ setTimeout(bgmTryResume, 600); });
-    bgmAudio.addEventListener('suspend', ()=>{ setTimeout(bgmTryResume, 800); });
-    bgmAudio.addEventListener('pause', ()=>{ if(bgmOn) setTimeout(bgmTryResume, 400); });
+    bgmAudio.addEventListener('playing', ()=>{ if(!speechBusy) fadeBgm(BGM_VOL, 700); });
+    bgmAudio.addEventListener('canplay', bgmTryResume);
+    bgmAudio.addEventListener('error', ()=>{ setTimeout(bgmPlayNext, 900); });
+    bgmAudio.addEventListener('stalled', ()=>{ setTimeout(bgmTryResume, 800); });
     document.addEventListener('visibilitychange', ()=>{
       if(!document.hidden && bgmOn) setTimeout(bgmTryResume, 400);
     });
@@ -1661,7 +1681,6 @@ function bgmStart(){
       if(bgmOn && bgmAudio && bgmAudio.paused) setTimeout(bgmTryResume, 60);
     }, true);
   }
-  /* 已在播 → 不动；暂停了 → 恢复 */
   if(bgmOn){
     if(bgmAudio.paused) bgmTryResume();
     return;
