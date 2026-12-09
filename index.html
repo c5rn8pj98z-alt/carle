@@ -927,7 +927,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v43</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v44</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -1018,7 +1018,7 @@ const state = {
   lastBets: new Array(12).fill(0),
   lastBs: { big:0, small:0, tie:0 },
   chip: 10,
-  pool: 300,
+  pool: (function(){ try{ var v = parseInt(localStorage.getItem('car_pool_v1'),10); return isNaN(v) ? 300 : v; }catch(e){ return 300; } })(),
   phase: 'idle',
   history: [],
   wins: [],
@@ -1459,6 +1459,7 @@ function render(){
   if(!totalAnimating) $('vTotal').textContent = state.total;
   if(!pocketAnimating && $('vPocket')) $('vPocket').textContent = state.pocket;
   try{ localStorage.setItem('car_total_v1', String(state.total)); }catch(e){}
+  try{ localStorage.setItem('car_pool_v1', String(Math.round(state.pool))); }catch(e){}
   $('vBet').textContent = sumAllBets();
   $('vPool').textContent = Math.round(state.pool);
   $('barFill').style.width = (state.phase==='betting' ? Math.max(0,state.betTimeLeft/10*100) : 0) + '%';
@@ -2562,6 +2563,7 @@ async function handleSpecial(id, betsSnapshot, stake){
       await sleep(55);
     }
     state.pool = 0;
+    try{ localStorage.setItem('car_pool_v1', '0'); }catch(e){}
     hideBanner();
     return amount;
   }
@@ -2769,6 +2771,7 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
 
 
 
