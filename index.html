@@ -896,6 +896,49 @@
   }
   .wpFoot .k{font-size:12px;color:#9fb4d6}
   .wpFoot .v{font-size:clamp(17px,4.2vw,22px);font-weight:900;color:#f5c451}
+
+  /* ============ 游戏说明 ============ */
+  .helpmodal{
+    position:fixed;inset:0;z-index:96;display:none;align-items:center;justify-content:center;
+    background:rgba(4,8,16,.88);backdrop-filter:blur(3px);padding:12px;
+  }
+  .helpmodal.show{display:flex}
+  .helpcard{
+    position:relative;width:min(560px,96vw);max-height:92vh;overflow:auto;border-radius:18px;
+    background:linear-gradient(165deg,#16233c,#0b1220);border:1px solid #2f4a76;
+    box-shadow:0 24px 70px rgba(0,0,0,.8);padding:18px 16px 22px;
+    font-size:13px;line-height:1.85;color:#c9d8f2;
+  }
+  .helpcard h2{
+    margin:0 0 14px;font-size:18px;text-align:center;letter-spacing:5px;
+    background:linear-gradient(180deg,#fff3c4,#f5c451 55%,#c88a12);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .helpcard h3{
+    margin:18px 0 8px;font-size:14px;color:#f5c451;letter-spacing:2px;
+    padding-left:9px;border-left:3px solid #f5c451;
+  }
+  .helpcard p{margin:5px 0}
+  .helpcard ul{margin:5px 0;padding-left:19px}
+  .helpcard li{margin:3px 0}
+  .helpcard b{color:#fff}
+  .helpcard .gold{color:#f5c451;font-weight:700}
+  .helpcard .green{color:#7be08f;font-weight:700}
+  .helpcard .red{color:#ff9b9b}
+  .helptable{width:100%;border-collapse:collapse;margin:7px 0;font-size:12px}
+  .helptable th,.helptable td{border:1px solid #24365a;padding:4px 5px;text-align:center}
+  .helptable th{background:rgba(245,196,81,.12);color:#f5c451;font-weight:700}
+  .helptable td.g{color:#7be08f}
+  .helpback{
+    position:sticky;top:0;float:right;width:30px;height:30px;border-radius:50%;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    background:rgba(8,14,26,.85);border:1px solid #3a5182;color:#c9d8f2;font-size:17px;z-index:2;
+  }
+  .helpdis{
+    margin-top:16px;padding:12px;border-radius:12px;
+    background:rgba(255,90,90,.06);border:1px solid rgba(255,120,120,.32);
+  }
+  .helpdis h3{color:#ff9b9b;border-left-color:#ff9b9b}
 </style>
 </head>
 <body>
@@ -933,6 +976,7 @@
   <button id="btnCheckin">📅 签到</button>
   <button id="btnTasks">📋 任务</button>
   <button id="btnStory" class="storybtn">🎬 剧情</button>
+  <button id="btnHelp">📖 说明</button>
 </div>
 
 
@@ -1027,6 +1071,110 @@
   </div>
 </div>
 
+
+<div class="helpmodal" id="helpModal">
+  <div class="helpcard">
+    <div class="helpback" id="helpClose">×</div>
+    <h2>车标乐 · 玩法说明</h2>
+
+    <p>车标乐是一款<b>街机风格的跑灯小游戏</b>，纯虚拟积分娱乐，没有真实货币、不能充值、不能提现。</p>
+
+    <h3>一、基本流程</h3>
+    <ul>
+      <li>每局开始有 <b>10 秒</b>押注时间，倒计时结束自动锁盘</li>
+      <li>灯沿椭圆轨道跑动，最后停在某一格</li>
+      <li>停在车标格 → 押中该车标的人按倍率中奖</li>
+      <li>停在附加玩法格 → 触发特效，可能额外中奖</li>
+      <li>随时可以点 <b>立即开跑</b> 提前开始</li>
+    </ul>
+
+    <h3>二、车标门与倍率</h3>
+    <p>轨道上有 4 个品牌 × 3 种颜色 = <b>12 个车标门</b>，每个门倍率不同：</p>
+    <table class="helptable">
+      <tr><th>品牌</th><th>红</th><th>黄</th><th>绿</th></tr>
+      <tr><td>奔驰</td><td class="g">×28</td><td class="g">×18</td><td class="g">×11</td></tr>
+      <tr><td>宝马</td><td class="g">×21</td><td class="g">×14</td><td class="g">×8</td></tr>
+      <tr><td>奥迪</td><td class="g">×14</td><td class="g">×11</td><td class="g">×7</td></tr>
+      <tr><td>大众</td><td class="g">×8</td><td class="g">×7</td><td class="g">×4</td></tr>
+    </table>
+    <p>押注时<b>立即扣除积分</b>，押中按倍率赔付；没押中不退。</p>
+
+    <h3>三、大 / 小 / 和</h3>
+    <ul>
+      <li><b>大</b> ×2　<b>小</b> ×2　<b>和</b> ×8</li>
+      <li>与车标结果<b>各自独立开奖</b>，每局单独结算</li>
+    </ul>
+
+    <h3>四、九个附加玩法</h3>
+    <p>轨道上还分布 9 个特殊格，灯停到就触发：</p>
+    <ul>
+      <li><b>×2 / ×3</b>　再跑一灯，中奖金额翻 2 倍或 3 倍</li>
+      <li><b>小三元</b>　随机点亮一个品牌的三色门，押中的都赔</li>
+      <li><b>大三元</b>　随机点亮一个品牌的三色门，押中的都赔</li>
+      <li><b>纵横四海</b>　随机点亮一个颜色的全部品牌门</li>
+      <li><b>开火车</b>　从某一格起连亮 4~12 格，途经的车标门都算中</li>
+      <li><b>彩金</b>　赢走当前<b>彩金池</b>全部积分（池子清空）</li>
+      <li><b>大满贯</b>　12 个门全部点亮，押中的全部赔付</li>
+      <li><b>大杀四方</b>　本局作废，不输不赢</li>
+    </ul>
+    <p>附加玩法开奖前有悬念动画，开奖后底部弹出<b>中奖明细</b>，逐门列出倍率、押注和金额，未押注的门会变暗显示「未押」。</p>
+
+    <h3>五、彩金池</h3>
+    <p>每局押注额的 <b>3%</b> 进入彩金池，初始 300 分，越攒越多。停在彩金格就全部拿走。彩金池会保存在本地，刷新不清零。</p>
+
+    <h3>六、零花钱（虚拟）</h3>
+    <p>零花钱是另一种虚拟货币，<b>不能提现、不能交易</b>，只能用来换积分。</p>
+    <ul>
+      <li><b>每日签到</b>　+100，连续 3 天额外 +330，连续 7 天额外 +550</li>
+      <li><b>每日任务</b>　7 个任务，完成可领 10~100 元零花钱，每天 0 点重置</li>
+      <li><b>剧情奖励</b>　看剧情、完成任务可领取</li>
+    </ul>
+
+    <h3>七、老板上分</h3>
+    <p>右上角「老板～上分！」：花零花钱换积分</p>
+    <ul>
+      <li>100 元 → 10000 分</li>
+      <li>200 元 → 20000 分</li>
+      <li>500 元 → 50000 分</li>
+    </ul>
+
+    <h3>八、剧情</h3>
+    <p>点底部「🎬 剧情」进入剧情回顾，共四幕（第一幕已开放，其余敬请期待）。</p>
+    <ul>
+      <li>每张画面停留 8 秒，也可点右下角 → 手动跳过</li>
+      <li>第一幕第 8 张后触发任务：累计中奖 500 分 → 奖 20 元零花钱</li>
+      <li>第一幕结尾触发任务：净赢 2000 分 → 奖 200 元零花钱</li>
+      <li>净赢进度<b>赢了加、输了扣</b>，最低 0，不会变负</li>
+    </ul>
+
+    <h3>九、口令兑换</h3>
+    <p>点底部「积分兑换」输入口令即可兑换积分。每个口令有 <b>5 分钟冷却</b>，可重复使用。</p>
+
+    <h3>十、数据存档</h3>
+    <ul>
+      <li>积分、零花钱、签到、任务、剧情进度都保存在<b>你自己手机</b>里</li>
+      <li>不会上传服务器，别人看不到你的数据</li>
+      <li><span class="red">删除桌面图标 / 清除浏览器数据 → 存档会丢失，无法找回</span></li>
+      <li>换手机、换浏览器不会同步</li>
+    </ul>
+
+    <div class="helpdis">
+      <h3>免责声明</h3>
+      <ul>
+        <li>本游戏为<b>个人娱乐作品</b>，全部内容均为虚拟数字，<b>不具备任何现实货币价值</b>。</li>
+        <li>本游戏<b>不含任何充值、提现、兑换现金、代币交易</b>功能，禁止用于任何形式的赌博活动。</li>
+        <li>游戏内「感谢码」为<b>自愿赠与</b>，赠与后回赠的是<b>虚拟积分</b>，不构成购买商品或服务，<b>不支持退款</b>。</li>
+        <li>积分、零花钱、任务进度等数据仅存于本地，因清缓存、删图标、换设备、系统清理等原因造成的数据丢失，<b>开发者不予补偿</b>。</li>
+        <li>游戏结果由随机数生成，<b>不保证任何收益</b>，请勿以盈利为目的游玩。</li>
+        <li>未成年人请在监护人知情并同意下使用；建议理性娱乐，避免沉迷。</li>
+        <li>使用本游戏即表示你已理解并接受以上条款；因使用本游戏产生的任何直接或间接损失，<b>开发者不承担责任</b>。</li>
+      </ul>
+    </div>
+
+    <p style="margin-top:16px;text-align:center;color:#5b6f8f;font-size:11.5px">车标乐 · 纯虚拟娱乐 · 理性游戏</p>
+  </div>
+</div>
+
 <div class="taskmodal" id="taskModal">
   <div class="taskcard">
     <h3>每 日 任 务</h3>
@@ -1063,7 +1211,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v48</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v49</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -2139,6 +2287,15 @@ setInterval(function(){
     if(st.mode === 'slide' && !storyTimer){ storyStartTimer(); }
   }catch(e){}
 }, 1200);
+
+$('btnHelp').addEventListener('click', function(){
+  state.paused = true;
+  $('helpModal').classList.add('show');
+});
+$('helpClose').addEventListener('click', function(){
+  state.paused = false;
+  $('helpModal').classList.remove('show');
+});
 
 $('btnStory').addEventListener('click', openStory);
 $('storyNext').addEventListener('click', storyNext);
