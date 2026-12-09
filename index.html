@@ -737,6 +737,12 @@
     background:linear-gradient(180deg,#ffd766,#e0a51f);box-shadow:0 6px 20px rgba(245,196,81,.4);
   }
   .stclaimbtn:active{transform:scale(.96)}
+  .stclaimbtn:disabled{background:#243350;color:#5b6f8f;box-shadow:none;cursor:not-allowed}
+  .stgobtn{
+    padding:11px 20px;border:1px solid rgba(124,196,255,.5);border-radius:11px;cursor:pointer;
+    font-size:clamp(12px,3vw,15px);font-weight:700;color:#bcd9ff;background:rgba(20,34,56,.9);
+  }
+  .stgobtn:active{transform:scale(.96)}
 
   /* 进度条 */
   .storyprog{position:absolute;left:0;right:0;top:0;height:3px;background:rgba(255,255,255,.16);z-index:5}
@@ -828,6 +834,7 @@
   .storylist{padding-top:56px;justify-content:flex-start}
   .acthead{position:absolute;top:18px;left:0;right:0;text-align:center;font-size:15px;
     color:#9fb4d6;letter-spacing:10px;z-index:7}
+  img:not([src]), img[src=""]{display:none !important}
 </style>
 </head>
 <body>
@@ -929,7 +936,10 @@
         <p id="stCardDesc"></p>
         <div class="stbar2" id="stBarWrap"><i id="stBarFill"></i></div>
         <p class="stnow" id="stCardNow"></p>
-        <button class="stclaimbtn" id="stClaimBtn" style="display:none">领取</button>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px">
+          <button class="stclaimbtn" id="stClaimBtn" style="display:none;margin-top:0">领取</button>
+          <button class="stgobtn" id="stGoBtn">去游戏 →</button>
+        </div>
       </div>
     </div>
 
@@ -977,7 +987,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v46</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v47</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -1756,9 +1766,31 @@ function storyBlank(){
 }
 function saveStory(){ try{ localStorage.setItem('car_story_v1', JSON.stringify(state.story)); }catch(e){} }
 function storyInit(){
-  const s = state.story;
-  if(!s || typeof s.mode !== 'string' || !s.t1 || !s.t2){ state.story = storyBlank(); saveStory(); }
-  return state.story;
+  var s = state.story || {};
+  var out = {
+    mode: (typeof s.mode === 'string') ? s.mode : 'list',
+    act: s.act || 1,
+    idx: (typeof s.idx === 'number') ? s.idx : -1,
+    done1: !!s.done1,
+    hudHidden: !!s.hudHidden,
+    t1: { prog:0, done:false, claimed:false },
+    t2: { prog:0, done:false, claimed:false }
+  };
+  /* 迁移各种旧结构，尽量保留进度 */
+  if(s.t1){
+    out.t1 = { prog: s.t1.prog||0, done: !!s.t1.done, claimed: !!s.t1.claimed };
+  } else {
+    if(typeof s.best === 'number') out.t1.prog = Math.min(T1_TARGET, s.best||0);
+    if(s.taskDone) out.t1.done = true;
+    if(s.claimed) out.t1.claimed = true;
+  }
+  if(s.t2){
+    out.t2 = { prog: s.t2.prog||0, done: !!s.t2.done, claimed: !!s.t2.claimed };
+  }
+  if(!out.t1.done && out.t1.prog >= T1_TARGET) out.t1.done = true;
+  if(!out.t2.done && out.t2.prog >= T2_TARGET) out.t2.done = true;
+  state.story = out;
+  return out;
 }
 
 function storySetImg(src){
@@ -1884,8 +1916,10 @@ function renderStory(){
       $('stBarFill').style.width = Math.round(Math.min(st.t1.prog, T1_TARGET) / T1_TARGET * 100) + '%';
       $('stBarFill').classList.toggle('full', done);
       $('stCardNow').innerHTML = '当前进度 <b>' + st.t1.prog + '</b> / ' + T1_TARGET + ' 分';
-      btn.style.display = done ? 'inline-block' : 'none';
-      btn.textContent = '领取 ' + T1_REWARD + ' 元零花钱';
+      btn.style.display = 'inline-block';
+      btn.disabled = !done;
+      btn.textContent = done ? ('领取 ' + T1_REWARD + ' 元零花钱') : '未完成';
+      $('stGoBtn').style.display = done ? 'none' : 'inline-block';
     } else {
       const done = st.t2.done;
       $('stCardTitle').textContent = done ? '任 务 完 成' : '翻 盘 任 务';
@@ -1893,8 +1927,10 @@ function renderStory(){
       $('stBarFill').style.width = Math.round(Math.min(st.t2.prog, T2_TARGET) / T2_TARGET * 100) + '%';
       $('stBarFill').classList.toggle('full', done);
       $('stCardNow').innerHTML = '进度 <b>' + st.t2.prog + '</b> / ' + T2_TARGET + ' 分（输了会扣进度）';
-      btn.style.display = done ? 'inline-block' : 'none';
-      btn.textContent = '领取 ' + T2_REWARD + ' 元零花钱';
+      btn.style.display = 'inline-block';
+      btn.disabled = !done;
+      btn.textContent = done ? ('领取 ' + T2_REWARD + ' 元零花钱') : '未完成';
+      $('stGoBtn').style.display = done ? 'none' : 'inline-block';
     }
     return;
   }
@@ -2017,10 +2053,22 @@ function hudSetHidden(hide){
 $('storyHud').addEventListener('click', function(e){ e.stopPropagation(); hudSetHidden(true); });
 $('hudRestore').addEventListener('click', function(e){ e.stopPropagation(); hudSetHidden(false); });
 
+/* 看门狗：剧情在主图片页却没计时器 → 自动续上，防止卡住 */
+setInterval(function(){
+  try{
+    var st = state.story;
+    if(!st) return;
+    var modal = $('storyModal');
+    if(!modal || !modal.classList.contains('show')) return;
+    if(st.mode === 'slide' && !storyTimer){ storyStartTimer(); }
+  }catch(e){}
+}, 1200);
+
 $('btnStory').addEventListener('click', openStory);
 $('storyNext').addEventListener('click', storyNext);
 $('storyPrev').addEventListener('click', storyPrev);
 $('storyClose').addEventListener('click', closeStory);
+$('stGoBtn').addEventListener('click', closeStory);
 $('storyBack').addEventListener('click', ()=>{
   storyStopTimer();
   state.story.mode = 'list';
@@ -2841,6 +2889,7 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
 
 
 
