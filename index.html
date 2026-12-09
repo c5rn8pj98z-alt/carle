@@ -708,7 +708,7 @@
   .storyshade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.06) 35%,rgba(0,0,0,.55))}
 
   /* 章节卡片 */
-  .storytitle{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:0 7%}
+  .storytitle{position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;padding:0 7%}
   .storytitle.on{display:flex}
   .stbar{
     width:min(78%,520px);padding:16px 30px;border-radius:14px;
@@ -723,7 +723,7 @@
 
   /* 任务卡 / 领取卡 */
   .storytask,.storyclaim{
-    position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:0 6%;
+    position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;padding:0 6%;
   }
   .storytask.on,.storyclaim.on{display:flex}
   .stcard{
@@ -939,6 +939,26 @@
     background:rgba(255,90,90,.06);border:1px solid rgba(255,120,120,.32);
   }
   .helpdis h3{color:#ff9b9b;border-left-color:#ff9b9b}
+
+  /* 剧情字幕 */
+  .storycap{
+    position:absolute;left:0;right:0;bottom:86px;z-index:6;display:none;
+    justify-content:center;padding:0 18px;pointer-events:none;
+  }
+  .storycap.on{display:flex}
+  .storycap span{
+    max-width:min(92%,520px);padding:9px 18px;border-radius:14px;
+    background:rgba(6,10,18,.72);border:1px solid rgba(255,255,255,.12);
+    color:#f1f6ff;font-size:clamp(13px,3.2vw,16px);line-height:1.65;letter-spacing:.5px;
+    text-align:center;text-shadow:0 2px 8px rgba(0,0,0,.9);
+    backdrop-filter:blur(2px);
+  }
+  .storyskip{
+    position:absolute;right:56px;top:14px;padding:5px 13px;border-radius:9px;cursor:pointer;
+    font-size:12px;background:rgba(8,14,26,.62);border:1px solid rgba(255,255,255,.25);
+    color:#cfd9ea;z-index:7;
+  }
+  .storyskip.hide{display:none}
 </style>
 </head>
 <body>
@@ -1063,10 +1083,13 @@
       </div>
     </div>
 
+    <div class="storycap" id="storyCap"><span id="storyCapText"></span></div>
+
     <div class="storyprog"><i id="storyProgBar"></i></div>
     <button class="storyprev" id="storyPrev">←</button>
     <button class="storynext" id="storyNext">→</button>
     <button class="storyback" id="storyBack">目录</button>
+    <button class="storyskip" id="storySkip">跳过</button>
     <button class="storyclose" id="storyClose">×</button>
   </div>
 </div>
@@ -1211,7 +1234,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v50</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v51</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -1981,6 +2004,28 @@ const T2_TARGET = 2000;    // 任务2：净赢 2000
 const T2_REWARD = 200;     // 奖励 200 元零花钱
 const ACT1_BREAK = 7;      // 第一幕第 8 张后插入任务1
 
+
+/* 每张画面的对白 / 旁白 */
+const STORY_TEXT = {
+  '01': '妈：路上小心啊，放学早点回来。',
+  '02': '手里攥着一百块，心里打鼓：就玩两把，就两把……',
+  '03': '脑子里全是街机：不会耽误上课的，真的。',
+  '04': '一头扎进「火地游戏厅」——十元三枚，先换十块钱的。',
+  '05': '老板：省着点玩啊，这币可不便宜。',
+  '06': '看我的！这局稳赢！',
+  '07': '杯子里只剩几枚了：再来一把……再来一把就好。',
+  '08': '角落里那台机器亮着灯，写着三个字——车标乐。',
+  '09': '中了！真的中了！！',
+  '10': '老板：小子，运气不错，这二十拿着买糖吃。',
+  '11': '揣着二十块，一路哼着歌回家。',
+  '12': '第二天放学，又走到了这条巷子口。',
+  '14': '老板：又来啦？这回可别把饭钱输光了。',
+  '13': '直接冲向那台车标乐，管他什么作业。',
+  '15': '手里只剩最后一枚币了。',
+  '16': '天黑了，一路低着头走回家。',
+  '17': '把存钱罐整个倒出来，一枚一枚地数——还差得远。',
+};
+
 let storyTimer = null, storyImgFront = 'A';
 
 function storyBlank(){
@@ -2122,9 +2167,12 @@ function renderStory(){
   $('storyTitle').classList.toggle('on', st.mode === 'title');
   $('storyTask').classList.toggle('on', st.mode === 't1' || st.mode === 't2');
   $('storyProgBar').parentElement.style.display = listMode ? 'none' : 'block';
-  $('storyPrev').style.display = (st.mode === 'slide') ? 'flex' : 'none';
-  $('storyNext').style.display = (st.mode === 'slide') ? 'flex' : 'none';
+  const canNav = (st.mode === 'slide' || st.mode === 'title');
+  $('storyPrev').style.display = canNav ? 'flex' : 'none';
+  $('storyNext').style.display = canNav ? 'flex' : 'none';
+  $('storySkip').classList.toggle('hide', !canNav);
   $('storyBack').classList.toggle('hide', listMode);
+  if(listMode) $('storyCap').classList.remove('on');
   var ah=$('actHead'); if(ah) ah.style.display = listMode ? 'block' : 'none';
 
   if(listMode){ storyStopTimer(); renderList(); return; }
@@ -2164,13 +2212,22 @@ function renderStory(){
   if(st.mode === 'title'){
     $('stChName').textContent = act.name;
     $('stChTitle').textContent = act.title;
+    $('storyCap').classList.remove('on');
     storySetImg(act.bg);
     storyStartTimer();
     return;
   }
 
   /* slide */
-  storySetImg('story/' + act.slides[st.idx] + '.jpg');
+  const key = act.slides[st.idx];
+  storySetImg('story/' + key + '.jpg');
+  const capText = (typeof STORY_TEXT !== 'undefined') ? STORY_TEXT[key] : '';
+  if(capText){
+    $('storyCapText').textContent = capText;
+    $('storyCap').classList.add('on');
+  } else {
+    $('storyCap').classList.remove('on');
+  }
   storyStartTimer();
 }
 
@@ -2300,6 +2357,19 @@ $('helpClose').addEventListener('click', function(){
 $('btnStory').addEventListener('click', openStory);
 $('storyNext').addEventListener('click', storyNext);
 $('storyPrev').addEventListener('click', storyPrev);
+$('storySkip').addEventListener('click', function(){
+  const st = storyInit();
+  if(st.mode !== 'title' && st.mode !== 'slide') return;
+  if(st.act === 1){
+    if(!st.t1.done){ st.mode = 't1'; }
+    else if(!st.t2.done){ st.mode = 't2'; }
+    else { st.mode = 'list'; st.done1 = true; }
+  } else {
+    st.mode = 'list';
+  }
+  saveStory(); renderHud(); refreshStoryBtn(); renderStory();
+});
+
 $('storyClose').addEventListener('click', closeStory);
 $('stGoBtn').addEventListener('click', closeStory);
 $('storyBack').addEventListener('click', ()=>{
@@ -3318,6 +3388,7 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
 
 
 
