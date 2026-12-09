@@ -1,4 +1,4 @@
-﻿const CACHE = 'car-le-v30';
+﻿const CACHE = 'car-le-v31';
 const ASSETS = [
   './', './index.html', './manifest.json', './icon-192.png', './icon-512.png',
   './bgm/1.mp3','./bgm/2.mp3','./bgm/3.mp3','./bgm/4.mp3','./bgm/5.mp3',
@@ -20,6 +20,7 @@ self.addEventListener('fetch', e=>{
     return res;
   }).catch(()=> caches.match('./index.html'))));
 });
+
 
 
 
