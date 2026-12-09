@@ -722,6 +722,23 @@
     0%,100%{box-shadow:0 0 0 0 rgba(245,196,81,.7)}
     50%{box-shadow:0 0 0 9px rgba(245,196,81,0)}
   }
+
+  .stbar2{height:10px;border-radius:6px;background:#0a1220;border:1px solid #2a3d5e;overflow:hidden;margin:12px 0 6px}
+  .stbar2 i{display:block;height:100%;width:0;border-radius:6px;
+    background:linear-gradient(90deg,#2f8f4a,#5be07a);transition:width .35s}
+  .stbar2 i.full{background:linear-gradient(90deg,#d99b1f,#f5c451)}
+
+  .storyhud{
+    position:fixed;left:8px;top:calc(76px + env(safe-area-inset-top));z-index:60;display:none;
+    align-items:center;gap:6px;padding:5px 9px;border-radius:10px;
+    background:rgba(8,14,26,.82);border:1px solid rgba(245,196,81,.45);
+    box-shadow:0 6px 18px rgba(0,0,0,.5);
+  }
+  .storyhud.show{display:flex}
+  .hudk{font-size:11px;color:#f5c451;font-weight:800;letter-spacing:1px}
+  .hudbar{width:70px;height:7px;border-radius:4px;background:#0a1220;border:1px solid #2a3d5e;overflow:hidden}
+  .hudbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2f8f4a,#5be07a);transition:width .3s}
+  .hudv{font-size:10.5px;color:#9fb4d6;font-family:Consolas,monospace}
 </style>
 </head>
 <body>
@@ -785,6 +802,13 @@
 
 
 
+
+<div class="storyhud" id="storyHud">
+  <span class="hudk">翻盘</span>
+  <div class="hudbar"><i id="hudFill"></i></div>
+  <span class="hudv" id="hudVal">0/2000</span>
+</div>
+
 <div class="storymodal" id="storyModal">
   <div class="storystage">
     <img class="storyimg" id="storyImgA" alt="">
@@ -797,18 +821,11 @@
 
     <div class="storytask" id="storyTask">
       <div class="stcard">
-        <h4>剧 情 任 务</h4>
-        <p>一次中奖 <b>≥ 500</b> 积分</p>
-        <p class="strew">奖励 20 元零花钱</p>
-        <p class="stnow">当前最好成绩：<b id="stBest">0</b> 分</p>
-      </div>
-    </div>
-
-    <div class="storyclaim" id="storyClaim">
-      <div class="stcard">
-        <h4>任 务 完 成</h4>
-        <p>一次中奖 <b id="stWinVal">0</b> 分</p>
-        <button class="stclaimbtn" id="stClaimBtn">领取 20 元零花钱</button>
+        <h4 id="stCardTitle">剧 情 任 务</h4>
+        <p id="stCardDesc"></p>
+        <div class="stbar2" id="stBarWrap"><i id="stBarFill"></i></div>
+        <p class="stnow" id="stCardNow"></p>
+        <button class="stclaimbtn" id="stClaimBtn" style="display:none">领取</button>
       </div>
     </div>
 
@@ -855,7 +872,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v38</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v39</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -1611,19 +1628,32 @@ function giveBoss(cost, pts){
 
 /* ==================== 剧情 ==================== */
 const STORY_CH = {
-  1: { name:'第一幕', title:'初入',      bg:'story/04.jpg', slides:['01','02','03','04','05','06','07','08'] },
-  2: { name:'第二幕', title:'车标乐',    bg:'story/09.jpg', slides:['09','10','11'] }
+  1: { name:'第一幕', title:'初入',   bg:'story/04.jpg', slides:['01','02','03','04','05','06','07','08'] },
+  2: { name:'第二幕', title:'车标乐', bg:'story/09.jpg', slides:['09','10','11'] },
+  3: { name:'第三幕', title:'翻盘',   bg:'story/17.jpg', slides:['12','14','13','15','16','17'] }
 };
-const STORY_MS = 8000;          // 每张停留 8 秒
+const STORY_MS   = 8000;      // 每张停留 8 秒
+const T1_TARGET  = 500;       // 任务1：一次中奖 ≥500
+const T1_REWARD  = 20;
+const T2_TARGET  = 2000;      // 任务2：翻盘累计 2000
+const T2_REWARD  = 50;
+
 let storyTimer = null, storyImgFront = 'A';
 
+function storyBlank(){
+  return { stage:'ch', ch:1, idx:-1,
+           t1:{ done:false, claimed:false, best:0 },
+           t2:{ prog:0, done:false, claimed:false } };
+}
 function saveStory(){ try{ localStorage.setItem('car_story_v1', JSON.stringify(state.story)); }catch(e){} }
 
-function storyMode(){
-  const st = state.story;
-  if(st.taskActive && !st.taskDone) return 'task';
-  if(st.taskActive && st.taskDone && !st.claimed) return 'claim';
-  return st.idx < 0 ? 'title' : 'slide';
+function storyInit(){
+  const s = state.story;
+  if(!s || typeof s.stage !== 'string' || !s.t1 || !s.t2){
+    state.story = storyBlank();
+    saveStory();
+  }
+  return state.story;
 }
 
 function storySetImg(src){
@@ -1635,9 +1665,7 @@ function storySetImg(src){
   front.classList.remove('on');
   storyImgFront = storyImgFront === 'A' ? 'B' : 'A';
 }
-
 function storyStopTimer(){ if(storyTimer){ clearTimeout(storyTimer); storyTimer = null; } }
-
 function storyStartTimer(){
   storyStopTimer();
   const bar = $('storyProgBar');
@@ -1649,38 +1677,84 @@ function storyStartTimer(){
   storyTimer = setTimeout(storyNext, STORY_MS);
 }
 
+/* 当前展示形态：title / slide / t1 / t2 */
+function storyMode(){
+  const st = storyInit();
+  if(st.stage === 't1') return 't1';
+  if(st.stage === 't2') return 't2';
+  return st.idx < 0 ? 'title' : 'slide';
+}
+
+function renderHud(){
+  const st = storyInit();
+  const hud = $('storyHud');
+  if(!hud) return;
+  const show = (st.stage === 't2' && !st.t2.claimed) || (st.stage === 't1');
+  hud.classList.toggle('show', show);
+  if(!show) return;
+
+  if(st.stage === 't2'){
+    const pct = Math.min(100, Math.round(st.t2.prog / T2_TARGET * 100));
+    $('hudFill').style.width = pct + '%';
+    $('hudFill').classList.toggle('full', st.t2.prog >= T2_TARGET);
+    $('hudVal').textContent = st.t2.prog + '/' + T2_TARGET;
+    $('hudFill').parentElement.parentElement.querySelector('.hudk').textContent = '翻盘';
+  } else {
+    const best = st.t1.best || 0;
+    const pct = Math.min(100, Math.round(best / T1_TARGET * 100));
+    $('hudFill').style.width = pct + '%';
+    $('hudFill').classList.toggle('full', best >= T1_TARGET);
+    $('hudVal').textContent = best + '/' + T1_TARGET;
+    $('hudFill').parentElement.parentElement.querySelector('.hudk').textContent = '剧情';
+  }
+}
+
 function renderStory(){
-  const st = state.story;
+  const st = storyInit();
   const mode = storyMode();
   const ch = STORY_CH[st.ch] || STORY_CH[1];
 
   $('storyTitle').classList.toggle('on', mode === 'title');
-  $('storyTask').classList.toggle('on', mode === 'task');
-  $('storyClaim').classList.toggle('on', mode === 'claim');
+  $('storyTask').classList.toggle('on', (mode === 't1' || mode === 't2'));
 
-  if(mode === 'task'){
+  const bar = $('storyProgBar');
+
+  if(mode === 't1' || mode === 't2'){
     storyStopTimer();
-    $('storyProgBar').style.transition = 'none';
-    $('storyProgBar').style.width = '0%';
-    $('stBest').textContent = st.best || 0;
-    storySetImg(ch.bg);
+    bar.style.transition = 'none';
     $('storyPrev').style.display = 'none';
     $('storyNext').style.display = 'none';
-    return;
-  }
-  if(mode === 'claim'){
-    storyStopTimer();
-    $('storyProgBar').style.transition = 'none';
-    $('storyProgBar').style.width = '100%';
-    $('stWinVal').textContent = st.best || 0;
     storySetImg(ch.bg);
-    $('storyPrev').style.display = 'none';
-    $('storyNext').style.display = 'none';
+    const btn = $('stClaimBtn');
+
+    if(mode === 't1'){
+      const done = st.t1.done;
+      $('stCardTitle').textContent = done ? '任 务 完 成' : '剧 情 任 务';
+      $('stCardDesc').innerHTML = '一次中奖 <b>≥ ' + T1_TARGET + '</b> 积分<br><span class="strew">奖励 ' + T1_REWARD + ' 元零花钱</span>';
+      const best = Math.min(st.t1.best || 0, T1_TARGET);
+      bar.style.width = '0%';
+      $('stBarFill').style.width = Math.round(best / T1_TARGET * 100) + '%';
+      $('stBarFill').classList.toggle('full', done);
+      $('stCardNow').innerHTML = '当前最好：<b>' + (st.t1.best || 0) + '</b> / ' + T1_TARGET + ' 分';
+      btn.style.display = done ? 'inline-block' : 'none';
+      btn.textContent = '领取 ' + T1_REWARD + ' 元零花钱';
+    } else {
+      const done = st.t2.done;
+      $('stCardTitle').textContent = done ? '任 务 完 成' : '翻 盘 任 务';
+      $('stCardDesc').innerHTML = '净赢 <b>' + T2_TARGET + '</b> 积分<br><span class="strew">奖励 ' + T2_REWARD + ' 元零花钱</span>';
+      bar.style.width = '0%';
+      $('stBarFill').style.width = Math.round(Math.min(st.t2.prog, T2_TARGET) / T2_TARGET * 100) + '%';
+      $('stBarFill').classList.toggle('full', done);
+      $('stCardNow').innerHTML = '进度 <b>' + st.t2.prog + '</b> / ' + T2_TARGET + ' 分（输了会扣进度）';
+      btn.style.display = done ? 'inline-block' : 'none';
+      btn.textContent = '领取 ' + T2_REWARD + ' 元零花钱';
+    }
     return;
   }
 
   $('storyPrev').style.display = 'flex';
   $('storyNext').style.display = 'flex';
+  $('stBarFill').style.width = '0%';
 
   if(mode === 'title'){
     $('stChName').textContent = ch.name;
@@ -1689,48 +1763,44 @@ function renderStory(){
     storyStartTimer();
     return;
   }
-
-  /* slide */
   storySetImg('story/' + ch.slides[st.idx] + '.jpg');
   storyStartTimer();
 }
 
 function storyNext(){
-  const st = state.story;
+  const st = storyInit();
   const mode = storyMode();
+  if(mode === 't1' || mode === 't2'){ return; }
   if(mode === 'title'){ st.idx = 0; saveStory(); renderStory(); return; }
-  if(mode !== 'slide') return;
 
   const ch = STORY_CH[st.ch];
   if(st.idx < ch.slides.length - 1){ st.idx++; saveStory(); renderStory(); return; }
 
   /* 一幕结束 */
   if(st.ch === 1){
-    st.ch = 2; st.idx = -1;
-    st.taskActive = true; st.taskDone = false; st.claimed = false;
-    saveStory();
-    renderStory();
+    st.stage = 't1'; st.idx = -1; saveStory(); renderHud(); renderStory();
+  } else if(st.ch === 2){
+    st.ch = 3; st.idx = -1; saveStory(); renderStory();
   } else {
-    st.idx = ch.slides.length - 1;
-    saveStory();
-    closeStory();
+    st.stage = 't2'; st.idx = -1; saveStory(); renderHud(); renderStory();
   }
 }
 
 function storyPrev(){
-  const st = state.story;
+  const st = storyInit();
   const mode = storyMode();
-  if(mode === 'slide' && st.idx > 0){ st.idx--; saveStory(); renderStory(); }
-  else if(mode === 'slide' && st.idx === 0){ st.idx = -1; saveStory(); renderStory(); }
-  else if(mode === 'title' && st.ch === 2){
-    /* 回看第一幕 */
-    st.ch = 1; st.idx = STORY_CH[1].slides.length - 1; saveStory(); renderStory();
+  if(mode === 'title' && st.ch > 1){ st.ch--; st.idx = STORY_CH[st.ch].slides.length - 1; saveStory(); renderStory(); return; }
+  if(mode === 'slide'){
+    if(st.idx > 0){ st.idx--; } else { st.idx = -1; }
+    saveStory(); renderStory();
   }
 }
 
 function openStory(){
   state.paused = true;
+  storyInit();
   $('storyModal').classList.add('show');
+  renderHud();
   refreshStoryBtn();
   renderStory();
 }
@@ -1739,45 +1809,79 @@ function closeStory(){
   state.paused = false;
   $('storyModal').classList.remove('show');
   refreshStoryBtn();
+  renderHud();
 }
 
 function refreshStoryBtn(){
-  const st = state.story;
+  const st = storyInit();
   const btn = $('btnStory');
   if(!btn) return;
-  const need = st.taskActive && st.taskDone && !st.claimed;
-  btn.classList.toggle('flash', !!need);
-  btn.textContent = (st.taskActive && !st.taskDone) ? '🎬 剧情中' : '🎬 剧情';
+  const claimable = (st.t1.done && !st.t1.claimed) || (st.t2.done && !st.t2.claimed);
+  btn.classList.toggle('flash', !!claimable);
+  const doing = (st.stage === 't1' && !st.t1.done) || (st.stage === 't2' && !st.t2.done);
+  btn.textContent = claimable ? '🎬 领奖' : (doing ? '🎬 剧情中' : '🎬 剧情');
 }
 
-/* 中奖时检查剧情任务 */
-function storyCheckWin(win){
-  const st = state.story;
-  if(!st.taskActive || st.taskDone) return;
-  if(win > (st.best || 0)) st.best = win;
-  if(win >= 500){
-    st.taskDone = true;
-    saveStory();
-    setMsg('剧情任务完成！点「🎬 剧情」领取 20 元');
-    refreshStoryBtn();
-    return;
+/* 每局结束后更新剧情任务 */
+function storyOnRound(win, stake){
+  const st = storyInit();
+  let changed = false;
+
+  if(st.stage === 't1'){
+    if(win > (st.t1.best || 0)){ st.t1.best = win; changed = true; }
+    if(!st.t1.done && win >= T1_TARGET){
+      st.t1.done = true; changed = true;
+      setMsg('剧情任务完成！点「🎬 领奖」');
+    }
   }
-  saveStory();
+
+  if(st.stage === 't2' && !st.t2.done){
+    if(win > 0){
+      st.t2.prog = Math.min(T2_TARGET, st.t2.prog + win);
+      changed = true;
+    } else if(stake > 0){
+      st.t2.prog = Math.max(0, st.t2.prog - stake);
+      changed = true;
+    }
+    if(st.t2.prog >= T2_TARGET && !st.t2.done){
+      st.t2.done = true;
+      setMsg('翻盘完成！点「🎬 领奖」');
+    }
+  }
+
+  if(changed){ saveStory(); renderHud(); refreshStoryBtn(); }
 }
 
 $('btnStory').addEventListener('click', openStory);
 $('storyNext').addEventListener('click', storyNext);
 $('storyPrev').addEventListener('click', storyPrev);
 $('storyClose').addEventListener('click', closeStory);
+
 $('stClaimBtn').addEventListener('click', ()=>{
-  const st = state.story;
-  if(!st.taskDone || st.claimed) return;
-  st.claimed = true;
-  saveStory();
-  addPocket(20);
-  setMsg('领取成功，零花钱 +20 元');
-  renderStory();
-  refreshStoryBtn();
+  const st = storyInit();
+  const btn = $('stClaimBtn');
+
+  if(st.stage === 't1'){
+    if(!st.t1.done || st.t1.claimed) return;
+    st.t1.claimed = true;
+    st.stage = 'ch'; st.ch = 2; st.idx = -1;
+    saveStory();
+    addPocket(T1_REWARD);
+    setMsg('领取成功，零花钱 +' + T1_REWARD + ' 元');
+    renderHud(); refreshStoryBtn(); renderStory();
+    return;
+  }
+
+  if(st.stage === 't2'){
+    if(!st.t2.done || st.t2.claimed) return;
+    st.t2.claimed = true;
+    saveStory();
+    addPocket(T2_REWARD);
+    setMsg('领取成功，零花钱 +' + T2_REWARD + ' 元');
+    renderHud(); refreshStoryBtn();
+    closeStory();
+    return;
+  }
 });
 
 /* ---- 每日任务 ---- */
@@ -2125,7 +2229,7 @@ async function runRound(){
 
   if(win > 0){
     addTaskProgress('win', win);           // 任务：中奖额
-    storyCheckWin(win);                    // 剧情任务：单次 ≥500
+    storyOnRound(win, stake);              // 剧情任务
     SFX.win(win >= stake*8 ? 2 : 1);
     addWin(win, { sp: cell.type==='door'?null:cell.special, door: cell.type==='door'?cell.door:null, bs: bsResult.id });
     setMsg(`中奖 +${win}`);
@@ -2532,6 +2636,7 @@ document.addEventListener('click', ()=>{
 render();
 renderWins();
 refreshStoryBtn();
+renderHud();
 gameLoop();
 </script>
 
@@ -2550,6 +2655,9 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
+
+
 
 
 
