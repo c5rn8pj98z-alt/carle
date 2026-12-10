@@ -255,6 +255,24 @@
   .doors{width:min(95vw,80vh,780px);display:grid;
     grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);
     grid-auto-flow:column;gap:5px}
+  .doorsWrap{width:min(95vw,80vh,780px);display:flex;gap:5px;align-items:stretch}
+  .doorsWrap .doors{width:auto;flex:1;min-width:0}
+  .rowBets{display:flex;flex-direction:column;gap:5px;flex:0 0 auto;width:30px}
+  .rowBets button{
+    flex:1;border-radius:8px;cursor:pointer;font-size:clamp(9px,1.2vw,11px);font-weight:800;
+    color:#cfe0ff;background:linear-gradient(180deg,#1a2942,#121c2f);border:1px solid #2a3d5e;
+    padding:0;line-height:1.1;display:flex;align-items:center;justify-content:center;
+  }
+  .rowBets button:active{transform:scale(.95)}
+  .colBets{width:min(95vw,80vh,780px);display:flex;gap:5px;margin:5px 0 4px}
+  .colBets button{
+    flex:1;padding:6px 0;border-radius:8px;cursor:pointer;
+    font-size:clamp(9px,1.2vw,11px);font-weight:800;color:#cfe0ff;
+    background:linear-gradient(180deg,#1a2942,#121c2f);border:1px solid #2a3d5e;white-space:nowrap;
+  }
+  .colBets button:active{transform:scale(.96)}
+  .rowBets button span,.colBets button span{display:block;font-size:8px;color:#7c8fb0;font-weight:400}
+
   .door{
     display:flex;align-items:center;gap:4px;padding:3px 5px;border-radius:8px;cursor:pointer;
     background:linear-gradient(180deg,#16233c,#101a2c);border:1px solid #2a3d5e;transition:.12s;overflow:hidden;
@@ -1060,7 +1078,11 @@
 
 <div class="wins" id="wins"></div>
 
-<div class="doors" id="doors"></div>
+<div class="doorsWrap">
+  <div class="rowBets" id="rowBets"></div>
+  <div class="doors" id="doors"></div>
+</div>
+<div class="colBets" id="colBets"></div>
 <div class="chips" id="chips"></div>
 
 <div class="controls">
@@ -1335,7 +1357,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v67</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v68</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -1949,6 +1971,48 @@ DOOR_ORDER.forEach(i=>{
   doorEls[i] = el;
 });
 
+/* 整行（颜色）/ 整列（品牌）押注 */
+function betGroup(ids){
+  if(state.phase !== 'betting'){ setMsg('现在不能押注'); return; }
+  const need = state.chip * ids.length;
+  if(state.total < need){ setMsg('积分不足，需要 ' + fmtAmt(need) + '，现在只有 ' + fmtAmt(state.total)); SFX.lose(); return; }
+  ids.forEach(i=>{ state.bets[i] += state.chip; });
+  state.total -= need;
+  SFX.bet(2);
+  render();
+}
+
+(function buildGroupBets(){
+  /* 行 = 颜色，界面上从上到下：绿 / 黄 / 红 */
+  const rows = [
+    { c:2, label:'绿', color:'#39b54a' },
+    { c:1, label:'黄', color:'#e8c33a' },
+    { c:0, label:'红', color:'#e5484d' }
+  ];
+  const wrap = $('rowBets');
+  rows.forEach(r=>{
+    const ids = DOORS.map((d,i)=>i).filter(i=> DOORS[i].c === r.c);
+    const btn = document.createElement('button');
+    btn.innerHTML = '<div><span style="display:block;color:' + r.color + ';font-size:clamp(11px,1.5vw,13px)">' + r.label + '</span></div>';
+    btn.title = '押全部' + r.label + '色车门';
+    btn.addEventListener('click', ()=> betGroup(ids));
+    wrap.appendChild(btn);
+  });
+
+  /* 列 = 品牌，界面上从左到右：大众 / 奥迪 / 宝马 / 奔驰 */
+  const cols = [
+    { b:3, label:'大众' }, { b:2, label:'奥迪' }, { b:1, label:'宝马' }, { b:0, label:'奔驰' }
+  ];
+  const cw = $('colBets');
+  cols.forEach(cl=>{
+    const ids = DOORS.map((d,i)=>i).filter(i=> DOORS[i].b === cl.b);
+    const btn = document.createElement('button');
+    btn.innerHTML = cl.label + '<span>全押</span>';
+    btn.addEventListener('click', ()=> betGroup(ids));
+    cw.appendChild(btn);
+  });
+})();
+
 /* 筹码 */
 const CHIPS=[1,10,100,1000], chipsEl=$('chips');
 CHIPS.forEach(v=>{
@@ -1969,17 +2033,17 @@ CHIPS.forEach(v=>{
 let totalAnimating = false;
 let pocketDrawn = false;
 function render(){
-  if(!totalAnimating) $('vTotal').textContent = state.total;
-  if(!pocketAnimating && $('vPocket')) $('vPocket').textContent = state.pocket;
+  if(!totalAnimating) $('vTotal').textContent = fmtAmt(state.total);
+  if(!pocketAnimating && $('vPocket')) $('vPocket').textContent = fmtAmt(state.pocket);
   try{ localStorage.setItem('car_total_v1', String(state.total)); }catch(e){}
   try{ localStorage.setItem('car_pool_v1', String(Math.round(state.pool))); }catch(e){}
-  $('vBet').textContent = sumAllBets();
-  $('vPool').textContent = Math.round(state.pool);
+  $('vBet').textContent = fmtAmt(sumAllBets());
+  $('vPool').textContent = fmtAmt(state.pool);
   $('barFill').style.width = (state.phase==='betting' ? Math.max(0,state.betTimeLeft/10*100) : 0) + '%';
 
   doorEls.forEach((el,i)=>{
     const amt = state.bets[i];
-    el.querySelector('.amt').textContent = amt || 0;
+    el.querySelector('.amt').textContent = fmtAmt(amt);
     el.classList.toggle('bet', amt>0);
     el.classList.remove('lv2','lv3');
     if(amt>=state.chip*10) el.classList.add('lv3');
@@ -1988,7 +2052,7 @@ function render(){
 
   BS.forEach(b=>{
     const el = bsEls[b.id], amt = state.bsBets[b.id];
-    el.querySelector('.amt').textContent = amt || 0;
+    el.querySelector('.amt').textContent = fmtAmt(amt);
     el.classList.toggle('bet', amt>0);
   });
 
@@ -3737,20 +3801,27 @@ function addWin(amount, info){
   renderWins();
 }
 function fmtAmt(n){
-  n = Math.round(n);
-  if(n >= 10000){
-    const w = n / 10000;
-    let s;
-    if(w >= 100)      s = Math.round(w).toString();
-    else if(w >= 10)  s = w.toFixed(1);
-    else              s = w.toFixed(2);
-    if(s.indexOf('.') > -1){
-      s = s.replace(/0+$/, '');
-      s = s.replace(/\.$/, '');
+  n = Math.round(Number(n) || 0);
+  const neg = n < 0;
+  const v = Math.abs(n);
+  if(v < 10000) return (neg ? '-' : '') + String(v);
+
+  /* 每档 1 ~ 99.99，到 100 就进下一档 */
+  const UNITS = [[1e4,'万'], [1e6,'百万'], [1e8,'亿'], [1e12,'万亿']];
+  let out = null;
+  for(let u = 0; u < UNITS.length; u++){
+    const x = Math.round((v / UNITS[u][0]) * 100) / 100;
+    if(x < 100 || u === UNITS.length - 1){
+      let s = x.toFixed(2);
+      if(s.indexOf('.') > -1){
+        s = s.replace(/0+$/, '');
+        s = s.replace(/\.$/, '');
+      }
+      out = s + UNITS[u][1];
+      break;
     }
-    return s + '万';
   }
-  return String(n);
+  return (neg ? '-' : '') + out;
 }
 
 function renderWins(){
@@ -3901,6 +3972,7 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
 
 
 
