@@ -1176,6 +1176,43 @@
   .codexstat{font-size:10.5px;color:#8fa3c4;text-align:center;margin-top:6px}
   .codexstat b{color:#7be08f}
 
+
+  /* ============ 成就 ============ */
+  .achmodal{
+    position:fixed;inset:0;z-index:97;display:none;align-items:center;justify-content:center;
+    background:rgba(4,8,16,.9);backdrop-filter:blur(3px);padding:12px;
+  }
+  .achmodal.show{display:flex}
+  .achcard{
+    position:relative;width:min(480px,95vw);max-height:90vh;overflow:auto;border-radius:18px;
+    background:linear-gradient(165deg,#1c2410,#0b1220);border:1px solid #5d6b2f;
+    box-shadow:0 24px 70px rgba(0,0,0,.85);padding:16px 13px 14px;
+  }
+  .achcard h3{
+    margin:0 0 3px;font-size:17px;text-align:center;letter-spacing:5px;
+    background:linear-gradient(180deg,#f0ffd0,#a8d84a 55%,#6d9420);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .achsub{text-align:center;font-size:11px;color:#8fa3c4;margin-bottom:10px}
+  .achsub b{color:#a8d84a}
+  .achrow{
+    display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:11px;margin-bottom:6px;
+    background:rgba(168,216,74,.05);border:1px solid #33421f;
+  }
+  .achrow.done{border-color:#6d9420;background:rgba(168,216,74,.11)}
+  .achrow.got{opacity:.5}
+  .achrow .an{width:24px;height:24px;flex:0 0 auto;border-radius:7px;display:flex;align-items:center;justify-content:center;
+    font-size:14px;background:#22301a;color:#a8d84a}
+  .achrow .am{flex:1;min-width:0}
+  .achrow .at{font-size:12.5px;color:#e6f0d8;font-weight:700}
+  .achrow .ad{font-size:10.5px;color:#8fa3c4;margin-top:1px}
+  .achrow .ap{font-size:10px;color:#7cc4ff;font-family:Consolas,monospace}
+  .achbtn{
+    padding:6px 13px;border-radius:9px;border:0;cursor:pointer;font-size:11.5px;font-weight:800;flex:0 0 auto;
+    background:linear-gradient(180deg,#c3e36a,#88b025);color:#1a2408;
+  }
+  .achbtn:disabled{background:#243350;color:#5b6f8f;cursor:not-allowed}
+  .achbtn.claimed{background:#1c2a44;color:#8fd060;cursor:default}
 </style>
 </head>
 <body>
@@ -1217,6 +1254,7 @@
   <button id="btnCdk">积分兑换</button>
   <button id="btnCheckin">📅 签到</button>
   <button id="btnCodex">📔 图鉴</button>
+  <button id="btnAch">🏆 成就</button>
   <button id="btnWheel">🎁 转盘</button>
   <button id="btnTasks">📋 任务</button>
   <button id="btnImp">⭐ 挑战</button>
@@ -1260,6 +1298,15 @@
 
 <div class="comboBadge" id="comboBadge">🔥 2连 ×1.1</div>
 <button class="chestBtn" id="chestBtn">🎁 保底箱</button>
+
+<div class="achmodal" id="achModal">
+  <div class="achcard">
+    <h3>成 就</h3>
+    <div class="achsub" id="achSub">已达成 <b>0</b> / 36</div>
+    <div id="achList"></div>
+    <div class="tqclose" id="achClose">×</div>
+  </div>
+</div>
 
 <div class="codexmodal" id="codexModal">
   <div class="codexcard">
@@ -1513,7 +1560,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v73</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v74</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -1628,12 +1675,24 @@ const state = {
   debt: (function(){ try{ var s = localStorage.getItem('car_debt_v1'); return s ? JSON.parse(s) : null; }catch(e){ return null; } })(),
   wheelDay: (function(){ try{ return localStorage.getItem('car_wheel_v1') || ''; }catch(e){ return ''; } })(),
   perks: (function(){ try{ var s = localStorage.getItem('car_perk_v1'); return s ? JSON.parse(s) : {}; }catch(e){ return {}; } })(),
-  codex: (function(){ try{ var s = localStorage.getItem('car_codex_v1'); return s ? JSON.parse(s) : { hits:{}, claimed:{} }; }catch(e){ return { hits:{}, claimed:{} }; } })()
+  codex: (function(){ try{ var s = localStorage.getItem('car_codex_v1'); return s ? JSON.parse(s) : { hits:{}, claimed:{} }; }catch(e){ return { hits:{}, claimed:{} }; } })(),
+  achClaimed: (function(){ try{ var s = localStorage.getItem('car_ach_v1'); return s ? JSON.parse(s) : {}; }catch(e){ return {}; } })(),
+  stats: (function(){
+    var d = { games:0, betTotal:0, winTotal:0, maxWin:0, maxCombo:0, allBet:0, groupBet:0, chest:0, wheel:0,
+              sp:{ x2:0, x3:0, small3:0, big3:0, fourSeas:0, train:0, jackpot:0, grandSlam:0, wipeOut:0 } };
+    try{
+      var s = localStorage.getItem('car_stats_v1');
+      if(s){ var o = JSON.parse(s); for(var k in d) if(o[k] !== undefined) d[k] = o[k]; if(o.sp) d.sp = Object.assign(d.sp, o.sp); }
+    }catch(e){}
+    return d;
+  })()
 };
 
 /* ---------- 存档工具 ---------- */
 function saveNum(k, v){ try{ localStorage.setItem(k, String(v)); }catch(e){} }
 function saveJson(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+
+function saveStats(){ try{ localStorage.setItem('car_stats_v1', JSON.stringify(state.stats)); }catch(e){} }
 
 /* ---------- 连击倍率 ---------- */
 const COMBO_TIERS = [
@@ -2193,6 +2252,8 @@ function betGroup(ids){
   if(state.phase !== 'betting'){ setMsg('现在不能押注'); return; }
   const need = state.chip * ids.length;
   if(state.total < need){ setMsg('积分不足，需要 ' + fmtAmt(need) + '，现在只有 ' + fmtAmt(state.total)); SFX.lose(); return; }
+  state.stats.groupBet++;
+  saveStats();
   ids.forEach(i=>{ state.bets[i] += state.chip; });
   state.total -= need;
   SFX.bet(2);
@@ -2955,6 +3016,106 @@ $('stClaimBtn').addEventListener('click', ()=>{
 
 
 
+
+/* ==================== 成就系统 ==================== */
+const ACH_LIST = [
+  { id:'g10',  name:'初来乍到',   desc:'累计玩 10 局',            t:10,    get:()=>state.stats.games,      rw:20 },
+  { id:'g100', name:'老手',       desc:'累计玩 100 局',           t:100,   get:()=>state.stats.games,      rw:50 },
+  { id:'g500', name:'常客',       desc:'累计玩 500 局',           t:500,   get:()=>state.stats.games,      rw:150 },
+
+  { id:'b1w',  name:'押注新手',   desc:'累计押注 1 万',           t:10000, get:()=>state.stats.betTotal,   rw:20 },
+  { id:'b10w', name:'押注老手',   desc:'累计押注 10 万',          t:100000,get:()=>state.stats.betTotal,   rw:50 },
+  { id:'b100w',name:'押注狂魔',   desc:'累计押注 100 万',         t:1000000,get:()=>state.stats.betTotal,  rw:150 },
+  { id:'b1000w',name:'押注传说',  desc:'累计押注 1000 万',        t:10000000,get:()=>state.stats.betTotal, rw:500 },
+
+  { id:'w1w',  name:'小赚一笔',   desc:'累计中奖 1 万',           t:10000, get:()=>state.stats.winTotal,   rw:20 },
+  { id:'w10w', name:'赚翻了',     desc:'累计中奖 10 万',          t:100000,get:()=>state.stats.winTotal,   rw:60 },
+  { id:'w100w',name:'富甲一方',   desc:'累计中奖 100 万',         t:1000000,get:()=>state.stats.winTotal,  rw:200 },
+  { id:'w1000w',name:'富可敌国',  desc:'累计中奖 1000 万',        t:10000000,get:()=>state.stats.winTotal, rw:600 },
+
+  { id:'m1w',  name:'一局万金',   desc:'单局中奖 1 万',           t:10000, get:()=>state.stats.maxWin,     rw:30 },
+  { id:'m5w',  name:'一局五万',   desc:'单局中奖 5 万',           t:50000, get:()=>state.stats.maxWin,     rw:80 },
+  { id:'m20w', name:'一局二十万', desc:'单局中奖 20 万',          t:200000,get:()=>state.stats.maxWin,     rw:200 },
+  { id:'m100w',name:'一局百万',   desc:'单局中奖 100 万',         t:1000000,get:()=>state.stats.maxWin,    rw:600 },
+
+  { id:'c3',   name:'三连',       desc:'连中 3 局',               t:3,   get:()=>state.stats.maxCombo, rw:30 },
+  { id:'c5',   name:'五连',       desc:'连中 5 局',               t:5,   get:()=>state.stats.maxCombo, rw:80 },
+  { id:'c8',   name:'八连',       desc:'连中 8 局',               t:8,   get:()=>state.stats.maxCombo, rw:200 },
+  { id:'c12',  name:'十二连',     desc:'连中 12 局',              t:12,  get:()=>state.stats.maxCombo, rw:600 },
+
+  { id:'sx2',  name:'翻倍初体验', desc:'开出 ×2 共 1 次',         t:1,   get:()=>state.stats.sp.x2,   rw:20 },
+  { id:'sx2b', name:'翻倍常客',   desc:'开出 ×2 共 10 次',        t:10,  get:()=>state.stats.sp.x2,   rw:60 },
+  { id:'sbig3',name:'大三元收藏', desc:'开出大三元 5 次',          t:5,   get:()=>state.stats.sp.big3, rw:80 },
+  { id:'strain',name:'火车司机',  desc:'开出开火车 5 次',          t:5,   get:()=>state.stats.sp.train,rw:80 },
+  { id:'ssea', name:'纵横四海',   desc:'开出纵横四海 3 次',        t:3,   get:()=>state.stats.sp.fourSeas, rw:100 },
+  { id:'sj1',  name:'彩金到手',   desc:'开出彩金 1 次',            t:1,   get:()=>state.stats.sp.jackpot, rw:150 },
+  { id:'sj5',  name:'彩金猎人',   desc:'开出彩金 5 次',            t:5,   get:()=>state.stats.sp.jackpot, rw:400 },
+  { id:'sg',   name:'大满贯',     desc:'开出大满贯 1 次',          t:1,   get:()=>state.stats.sp.grandSlam, rw:500 },
+  { id:'sw',   name:'刀口舔血',   desc:'遇到大杀四方 3 次',        t:3,   get:()=>state.stats.sp.wipeOut, rw:50 },
+
+  { id:'ab50', name:'全押达人',   desc:'用全押按钮 50 次',         t:50,  get:()=>state.stats.allBet,  rw:100 },
+  { id:'gb100',name:'押行专家',   desc:'用单行/单列押注 100 次',   t:100, get:()=>state.stats.groupBet, rw:100 },
+
+  { id:'cx5',  name:'图鉴新手',   desc:'收集 5 张图鉴',            t:5,   get:()=>codexUnlockedCount(), rw:50 },
+  { id:'cx10', name:'收藏家',     desc:'收集 10 张图鉴',           t:10,  get:()=>codexUnlockedCount(), rw:150 },
+  { id:'cx19', name:'图鉴满贯',   desc:'集齐 19 张常驻图鉴',       t:19,  get:()=>codexUnlockedCount(), rw:500 },
+
+  { id:'story1',name:'第一幕通关',desc:'看完并完成第一幕',         t:1,   get:()=>(state.perks && state.perks.act1) ? 1 : 0, rw:200 },
+  { id:'chest10',name:'保底之王', desc:'开保底箱 10 次',           t:10,  get:()=>state.stats.chest,  rw:100 },
+  { id:'wheel5',name:'转盘幸运儿',desc:'转盘 5 次',                t:5,   get:()=>state.stats.wheel,  rw:100 }
+];
+
+function achReady(a){ return a.get() >= a.t; }
+function achProgress(a){ return Math.min(a.get(), a.t); }
+
+function renderAch(){
+  const box = $('achList');
+  if(!box) return;
+  box.innerHTML = '';
+  let done = 0;
+  ACH_LIST.forEach(a=>{
+    const ok = achReady(a);
+    const got = !!(state.achClaimed && state.achClaimed[a.id]);
+    if(ok) done++;
+    const row = document.createElement('div');
+    row.className = 'achrow' + (ok ? ' done' : '') + (got ? ' got' : '');
+    const prog = a.t > 1 ? ('　' + fmtAmt(achProgress(a)) + ' / ' + fmtAmt(a.t)) : '';
+    row.innerHTML =
+      '<div class="an">' + (ok ? '★' : '☆') + '</div>' +
+      '<div class="am"><div class="at">' + a.name + '</div>' +
+      '<div class="ad">' + a.desc + '<span class="ap">' + prog + '</span></div></div>' +
+      '<button class="achbtn' + (got ? ' claimed' : '') + '"' + ((ok && !got) ? '' : ' disabled') + '>' +
+      (got ? '已领' : (ok ? '领 ' + a.rw + ' 元' : a.rw + ' 元')) + '</button>';
+    const btn = row.querySelector('.achbtn');
+    if(ok && !got) btn.addEventListener('click', ()=> claimAch(a.id));
+    box.appendChild(row);
+  });
+  $('achSub').innerHTML = '已达成 <b>' + done + '</b> / ' + ACH_LIST.length;
+}
+
+function claimAch(id){
+  const a = ACH_LIST.find(x=> x.id === id);
+  if(!a || !achReady(a)) return;
+  if(!state.achClaimed) state.achClaimed = {};
+  if(state.achClaimed[id]) return;
+  state.achClaimed[id] = true;
+  saveJson('car_ach_v1', state.achClaimed);
+  addPocket(a.rw);
+  setMsg('成就达成：' + a.name + '，零花钱 +' + a.rw + ' 元');
+  SFX.win(2);
+  renderAch();
+}
+
+function openAch(){
+  if(!state.achClaimed) state.achClaimed = {};
+  renderAch();
+  $('achModal').classList.add('show');
+}
+function closeAch(){ $('achModal').classList.remove('show'); }
+
+$('btnAch').addEventListener('click', openAch);
+$('achClose').addEventListener('click', closeAch);
+
 /* ==================== 收藏图鉴 ==================== */
 /* 42 张卡：19 张常驻（现在可解锁）+ 23 张赛季限定（待赛季开启） */
 const CODEX = (function(){
@@ -3166,6 +3327,8 @@ function openChest(){
   const allDoors = CODEX.filter(x=> x.kind === 'door').every(x=> codexIsUnlocked(x));
   const reward = (state.chestUsed === 0 ? 5000 : 10000) + (allDoors ? 2000 : 0);
   state.chestUsed++;
+  state.stats.chest++;
+  saveStats();
   state.loseStreak = 0;
   state.total += reward;
   saveNum('car_total_v1', state.total);
@@ -3239,6 +3402,8 @@ function spinWheel(){
   setTimeout(()=>{
     clearInterval(tick);
     const res = WHEEL_REWARDS[idx].run();
+    state.stats.wheel++;
+    saveStats();
     state.wheelDay = todayStr();
     try{ localStorage.setItem('car_wheel_v1', state.wheelDay); }catch(e){}
     $('wheelRes').textContent = '🎉 ' + res;
@@ -3641,6 +3806,9 @@ async function gameLoop(){
 
     // 押注在押分时已扣，这里只做抽水
     const stake = sumAllBets();
+    state.stats.games++;
+    state.stats.betTotal += stake;
+    saveStats();
     if(stake > 0){
       const allSp = CODEX.filter(x=> x.kind === 'special').every(x=> codexIsUnlocked(x));
       state.pool += stake * (allSp ? 0.035 : 0.03);
@@ -3787,6 +3955,12 @@ async function runRound(){
     dimOthers([targetCell]);          // 其余格子压暗，只留中奖格
   } else {
     try{ codexRecord('special', cell.special); }catch(e){}
+    try{
+      if(state.stats.sp[cell.special] !== undefined){
+        state.stats.sp[cell.special]++;
+        saveStats();
+      }
+    }catch(e){}
     const beforeSp = win;
     win += await handleSpecial(cell.special, betsSnapshot, stake);
     const spWin = win - beforeSp;
@@ -3804,6 +3978,10 @@ async function runRound(){
   let comboBonus = 0;
   if(win > 0){
     state.combo++;
+    if(state.combo > state.stats.maxCombo) state.stats.maxCombo = state.combo;
+    state.stats.winTotal += win;
+    if(win > state.stats.maxWin) state.stats.maxWin = win;
+    saveStats();
     const m = comboMult();
     if(m > 1){
       comboBonus = Math.round(win * (m - 1));
@@ -4488,6 +4666,8 @@ function betAllDoors(amount){
     SFX.lose();
     return;
   }
+  state.stats.allBet++;
+  saveStats();
   for(let i=0;i<12;i++) state.bets[i] += amount;
   state.total -= need;
   SFX.bet(3);
@@ -4602,6 +4782,7 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
 
 
 
