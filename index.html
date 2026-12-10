@@ -1338,6 +1338,75 @@
   .colBets button{padding:4px 0 !important;line-height:1.15 !important}
   .allbetBottom button{padding:3px 0 !important;line-height:1.1 !important}
   .colBets button span,.allbetBottom button span{font-size:7.5px !important;line-height:1.1}
+
+  /* ============ 押车标 / 全押 / 筹码：三行同宽同高 ============ */
+  .colBets,.allbetBottom,.chips{
+    width:min(95vw,80vh,780px) !important;
+    margin-left:auto !important; margin-right:auto !important;
+    gap:4px !important;
+  }
+  .colBets button,.allbetBottom button,.chips .chip{
+    height:30px !important; min-height:30px !important; max-height:30px !important;
+    padding:0 !important; display:flex !important; flex-direction:column;
+    align-items:center; justify-content:center; line-height:1.05 !important;
+  }
+  .colBets button span,.allbetBottom button span{font-size:7px !important;line-height:1.05}
+
+  /* ============ 可领取高亮 ============ */
+  @keyframes claimGlow{
+    0%,100%{box-shadow:0 0 0 1px rgba(245,196,81,.55), 0 0 8px rgba(245,196,81,.35)}
+    50%{box-shadow:0 0 0 2px rgba(245,196,81,.95), 0 0 20px rgba(245,196,81,.8)}
+  }
+  .achrow.done:not(.got),
+  .taskrow.done:not(.got),
+  .improw.done:not(.got),
+  .cxi.ready{
+    animation:claimGlow 1.25s ease-in-out infinite;
+    border-color:#f5c451 !important;
+  }
+  .cxi.ready::after{
+    content:'可 领 取';position:absolute;left:0;right:0;bottom:0;z-index:8;
+    padding:2px 0;height:15px;line-height:11px;box-sizing:border-box;
+    font-size:9px;font-weight:900;letter-spacing:1px;color:#2b1a00;
+    background:linear-gradient(180deg,#ffe08a,#f5c451);text-align:center;
+    box-shadow:0 -2px 8px rgba(245,196,81,.6);
+  }
+  .cxi.ready .cxemoji{margin-bottom:10px}
+
+  /* ============ 领取动画 ============ */
+  .claimFx{
+    position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);z-index:120;
+    display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;
+    animation:cfPop 1.7s cubic-bezier(.2,.9,.3,1) forwards;
+  }
+  .claimFx .cfSym{font-size:64px;line-height:1;filter:drop-shadow(0 0 18px rgba(245,196,81,.9))}
+  .claimFx .cfTxt{
+    font-size:15px;font-weight:900;letter-spacing:1px;
+    color:#ffe9a8;text-shadow:0 2px 12px rgba(245,196,81,.95);
+  }
+  .claimFx .cfRing{
+    position:absolute;width:120px;height:120px;border-radius:50%;
+    border:3px solid rgba(245,196,81,.85);animation:cfRing 1.2s ease-out forwards;
+  }
+  @keyframes cfPop{
+    0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}
+    18%{opacity:1;transform:translate(-50%,-50%) scale(1.18)}
+    30%{transform:translate(-50%,-50%) scale(1)}
+    75%{opacity:1;transform:translate(-50%,-58%) scale(1)}
+    100%{opacity:0;transform:translate(-50%,-80%) scale(.95)}
+  }
+  @keyframes cfRing{
+    0%{transform:scale(.25);opacity:.95}
+    100%{transform:scale(1.9);opacity:0}
+  }
+
+  .cxdclaim{
+    margin-top:12px;width:100%;padding:11px 0;border:0;border-radius:11px;cursor:pointer;
+    font-size:15px;font-weight:900;letter-spacing:3px;color:#2b1a00;
+    background:linear-gradient(180deg,#ffe08a,#f5c451 55%,#d99b1f);
+    box-shadow:0 0 18px rgba(245,196,81,.6);animation:claimGlow 1.25s ease-in-out infinite;
+  }
+  .cxdclaim:active{transform:scale(.97)}
 </style>
 </head>
 <body>
@@ -1439,6 +1508,7 @@
     <div class="cxddesc" id="cxdDesc"></div>
     <div class="cxdattr" id="cxdAttr"></div>
     <div class="cxdprog" id="cxdProg"></div>
+    <button class="cxdclaim" id="cxdClaim" style="display:none">领 取</button>
     <div class="tqclose" id="cxdClose">×</div>
   </div>
 </div>
@@ -1758,7 +1828,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v84</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v85</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -3302,12 +3372,14 @@ function renderAch(){
 }
 
 function claimAch(id){
+  try{ if(typeof qRender === 'function' && $('qpanel').classList.contains('show')) qRender(); }catch(e){}
   const a = ACH_LIST.find(x=> x.id === id);
   if(!a || !achReady(a)) return;
   if(!state.achClaimed) state.achClaimed = {};
   if(state.achClaimed[id]) return;
   state.achClaimed[id] = true;
   saveJson('car_ach_v1', state.achClaimed);
+  playClaimFx('🏆', a.name + '　+' + a.rw + ' 零花钱');
   addPocket(a.rw);
   setMsg('成就达成：' + a.name + '，零花钱 +' + a.rw + ' 元');
   SFX.win(2);
@@ -3394,7 +3466,7 @@ const CODEX = [
   /* ---- 赛季特殊道具：每季 1 件，属性待定 ---- */
   { id:'wine', name:'朋友的酒', emoji:'🍶', rarity:'金', state:'open', season:1, tag:'S1 赛季限定',
     desc:'还曾记得那个和你喝酒，K 歌到深夜，主动让出自己公主给你的兄弟么？来吧，把酒倒满，干了这一杯。',
-    attrs:[{k:'cdk'}], unlock:{type:'wine', need:1} },
+    attrs:[{k:'cdk'}], bonusPts:0, unlock:{type:'wine', need:1} },
   { id:'s2item', name:'澳门赌场钥匙', emoji:'🗝️', rarity:'金', state:'season', season:2,
     desc:'能打开顶楼包厢的那把钥匙，据说不止一把。拿到它的人，才有资格上桌。',
     attrs:[{k:'todo'}], unlock:{type:'season', need:0} },
@@ -3489,10 +3561,33 @@ function codexIsUnlocked(item){
 function codexUnlockedCount(){
   return CODEX.filter(x=> codexIsUnlocked(x)).length;
 }
+/* 是否已领取 */
+function codexIsClaimed(item){
+  return !!(state.codex && state.codex.claimed && state.codex.claimed[item.id]);
+}
+/* 已解锁但还没领 */
+function codexIsReady(item){
+  return codexIsUnlocked(item) && !codexIsClaimed(item);
+}
+/* 领取：发奖励 + 播放动画 */
+function claimCodex(item){
+  if(!codexIsReady(item)) return;
+  if(!state.codex.claimed) state.codex.claimed = {};
+  state.codex.claimed[item.id] = true;
+  saveJson('car_codex_v1', state.codex);
+  if((item.bonusPts || 0) > 0){
+    state.total += item.bonusPts;
+    saveNum('car_total_v1', state.total);
+  }
+  playClaimFx(item.emoji, (item.bonusPts || 0) > 0 ? ('领取成功　+' + fmtAmt(item.bonusPts) + ' 积分') : '解锁成功');
+  render();
+  renderCodex();
+  hideCodexDetail();
+}
 
 /* ---------- 属性文字 ---------- */
 function attrText(a){
-  if(a.k === 'cdk')     return '口令：' + (state.codex && state.codex.wineDone ? '此刻朋友的酒最珍贵' : '（完成后显示）') + '　5000 积分';
+  if(a.k === 'cdk')     return '口令：' + (codexIsClaimed({id:'wine'}) ? '此刻朋友的酒最珍贵' : '（领取后显示）') + '　5000 积分';
   if(a.k === 'todo')    return '属性待定';
   if(a.k === 'winrate') return '中奖率 +' + a.v + '%';
   if(a.k === 'points')  return '积分收益 +' + a.v + '%';
@@ -3508,7 +3603,7 @@ function attrText(a){
 function codexBonus(){
   let b = { winrate:0, points:0, chest:0, pool:0, boss:0, combo:0, wheel:0 };
   CODEX.forEach(it=>{
-    if(!codexIsUnlocked(it)) return;
+    if(!codexIsClaimed(it)) return;
     (it.attrs || []).forEach(a=>{ if(b[a.k] !== undefined) b[a.k] += a.v; });
   });
   b.winrate = Math.min(b.winrate, 12);
@@ -3537,7 +3632,7 @@ function renderCodex(){
   CODEX.slice(start, start + CODEX_PER_PAGE).forEach(item=>{
     const unlocked = codexIsUnlocked(item);
     const el = document.createElement('div');
-    el.className = 'cxi r-' + item.rarity + (unlocked ? ' unlocked' : '');
+    el.className = 'cxi r-' + item.rarity + (unlocked ? ' unlocked' : '') + (codexIsReady(item) ? ' ready' : '');
     const col = RARITY_COLOR[item.rarity] || '#e8eef8';
     el.innerHTML =
       '<div class="cxemoji" style="color:' + col + '">' + item.emoji + '</div>' +
@@ -3609,8 +3704,20 @@ function showCodexDetail(item){
     condEl.innerHTML = '解锁条件：<b style="color:#cfe0ff">' + codexUnlockText(item) + '</b>';
   }
 
+  const claimBtn = $('cxdClaim');
+  if(claimBtn){
+    if(codexIsReady(item)){
+      claimBtn.style.display = 'block';
+      claimBtn.textContent = (item.bonusPts || 0) > 0 ? ('领 取 +' + fmtAmt(item.bonusPts) + ' 积分') : '领 取';
+      claimBtn.onclick = function(){ claimCodex(item); };
+    } else {
+      claimBtn.style.display = 'none';
+      claimBtn.onclick = null;
+    }
+  }
+
   if(unlocked){
-    $('cxdProg').innerHTML = '<span style="color:#7be08f">✅ 已解锁</span>';
+    $('cxdProg').innerHTML = '<span style="color:#7be08f">✅ 已' + (codexIsClaimed(item) ? '领取' : '解锁') + '</span>';
   } else if(item.unlock.type === 'wine'){
     const ok = state.codex && state.codex.wineDone;
     $('cxdProg').innerHTML = ok
@@ -3764,6 +3871,18 @@ function renderQRoot(box){
 $('qdot').addEventListener('click', qOpen);
 $('qclose').addEventListener('click', qClose);
 $('qback').addEventListener('click', ()=>{ qLevel = 'root'; qRender(); });
+
+/* ==================== 领取动画 ==================== */
+function playClaimFx(symbol, text){
+  try{
+    var fx = document.createElement('div');
+    fx.className = 'claimFx';
+    fx.innerHTML = '<div class="cfRing"></div><div class="cfSym">' + symbol + '</div><div class="cfTxt">' + text + '</div>';
+    document.body.appendChild(fx);
+    SFX.win(2);
+    setTimeout(function(){ if(fx.parentNode) fx.parentNode.removeChild(fx); }, 1750);
+  }catch(e){}
+}
 
 /* ==================== 连击显示 ==================== */
 function renderCombo(){
@@ -4076,6 +4195,7 @@ function claimImp(id){
   /* 下一关从 0 开始 */
   const nextDef = IMP_DEFS[i+1];
   if(nextDef){ im.p[nextDef.id] = 0; saveImp(); }
+  try{ playClaimFx('⭐', d.name + '　+' + d.reward + ' 零花钱'); }catch(e){}
   addPocket(d.reward);
   setMsg('不可思议的成就达成，零花钱 +' + d.reward + ' 元');
   SFX.win(2);
@@ -4161,6 +4281,7 @@ function claimTask(id){
   if(taskProgress(id) < def.target) return;
   t.claimed[id] = true;
   saveTasks();
+  try{ playClaimFx('📋', def.name + '　+' + def.reward + ' 零花钱'); }catch(e){}
   addPocket(def.reward);
   setMsg('任务完成，零花钱 +' + def.reward + ' 元');
   renderTasks();
@@ -5329,6 +5450,7 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
 
 
 
