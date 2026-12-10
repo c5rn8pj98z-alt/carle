@@ -89,7 +89,7 @@
     width:8.4%;aspect-ratio:1/1;border-radius:50%;
     display:flex;align-items:center;justify-content:center;
     background:#0e1727;border:2px solid #22345a;overflow:hidden;
-    transition:transform .08s,box-shadow .12s,background .12s;
+    transition:transform .06s;
     box-shadow:inset 0 -6px 12px rgba(0,0,0,.45), inset 0 4px 10px rgba(255,255,255,.06);
   }
   .cell .bi{width:56%;height:56%;display:flex;align-items:center;justify-content:center}
@@ -995,6 +995,13 @@
   }
   .storyskip.hide{display:none}
 
+  @keyframes fakeJit{
+    0%,100%{ transform:translate(-50%,-50%) scale(1.22) }
+    35%    { transform:translate(-50%,-52%) scale(1.30) }
+    70%    { transform:translate(-50%,-50%) scale(1.24) }
+  }
+  .cell.fake{ animation:fakeJit .2s ease-in-out 3 }
+
   .cell.run{
     box-shadow:0 0 0 3px #ffffff, 0 0 22px 8px rgba(255,255,255,.85) !important;
     border-color:#fff !important; z-index:3;
@@ -1461,6 +1468,149 @@
     animation:claimGlow 1.2s ease-in-out infinite;
     border-color:#f5c451 !important;color:#ffe9a8 !important;
   }
+
+  /* ============ 存档备份 ============ */
+  .savemodal{
+    position:fixed;inset:0;z-index:99;display:none;align-items:center;justify-content:center;
+    background:rgba(3,6,12,.92);backdrop-filter:blur(4px);padding:14px;
+  }
+  .savemodal.show{display:flex}
+  .savecard{
+    position:relative;width:min(440px,94vw);max-height:92vh;overflow:auto;border-radius:16px;
+    background:linear-gradient(165deg,#16203a,#0a1020);border:1px solid #3d5a8a;
+    box-shadow:0 24px 70px rgba(0,0,0,.9);padding:16px 14px 14px;
+  }
+  .savecard h3{margin:0 0 4px;font-size:16px;text-align:center;letter-spacing:4px;color:#7cc4ff}
+  .savesub{font-size:11.5px;color:#8fa3c4;line-height:1.7;margin-bottom:10px;text-align:center}
+  .savesub b{color:#f5c451}
+  .saveta{
+    width:100%;height:88px;resize:none;border-radius:10px;border:1px solid #2a3d5e;
+    background:#0a1220;color:#9fd3ff;font-family:Consolas,monospace;font-size:10px;
+    padding:8px;outline:none;word-break:break-all;
+  }
+  .savebtns{display:flex;gap:8px;margin:9px 0 12px}
+  .savebtns button{
+    flex:1;padding:9px 0;border-radius:10px;border:1px solid #3d5a8a;cursor:pointer;
+    font-size:12.5px;font-weight:800;background:linear-gradient(180deg,#1b2b47,#131e33);color:#cfe0ff;
+  }
+  .savebtns button.primary{background:linear-gradient(180deg,#2f7de0,#1b4f8f);border-color:#4a9dff;color:#fff}
+  .savebtns button.danger{background:linear-gradient(180deg,#7a2b2b,#4a1818);border-color:#b04a4a;color:#ffd0d0}
+  .savetip{font-size:10.5px;color:#6f86a8;text-align:center;line-height:1.7}
+
+  /* ============ 基础 × 倍数 ============ */
+  .allBetV{
+    flex:0 0 46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    border-radius:10px;cursor:pointer;text-align:center;
+    background:linear-gradient(180deg,#5a3a10,#2a1a06);border:1px solid #b8721f;
+    box-shadow:0 0 10px rgba(255,170,60,.28);color:#ffe9a8;
+  }
+  .allBetV span{font-size:13px;font-weight:900;letter-spacing:1px;line-height:1.1;
+    writing-mode:vertical-rl;text-orientation:upright}
+  .allBetV small{font-size:9px;color:#c9a15e;font-weight:700}
+  .allBetV:active{transform:scale(.97)}
+
+  .multRow{width:min(95vw,80vh,780px);display:flex;gap:4px;margin:0 auto 4px;height:30px}
+  .multRow button{
+    flex:1;height:30px;border-radius:8px;cursor:pointer;padding:0;
+    font-size:12.5px;font-weight:900;letter-spacing:.5px;color:#9fb4d6;
+    background:linear-gradient(180deg,#182540,#101a2c);border:1px solid #2a3d5e;
+    transition:.12s;
+  }
+  .multRow button.active{
+    color:#2b1a00;background:linear-gradient(180deg,#ffd766,#d99b1f);border-color:#f5c451;
+    box-shadow:0 0 12px rgba(245,196,81,.6);
+  }
+  .unitLine{width:min(95vw,80vh,780px);margin:0 auto 5px;text-align:center;
+    font-size:10.5px;color:#7c8fb0;font-family:Consolas,monospace;letter-spacing:.5px}
+  .unitLine b{color:#ffd76a}
+
+  /* ============ 新手指引 ============ */
+  .tourWrap{position:fixed;inset:0;z-index:130;display:none}
+  .tourWrap.show{display:block}
+  .tourHole{
+    position:fixed;border-radius:14px;pointer-events:none;
+    box-shadow:0 0 0 9999px rgba(4,8,16,.80), 0 0 0 2px rgba(245,196,81,.95),
+               0 0 22px 6px rgba(245,196,81,.55);
+    animation:tourPulse 1.4s ease-in-out infinite;
+  }
+  @keyframes tourPulse{
+    0%,100%{ box-shadow:0 0 0 9999px rgba(4,8,16,.80), 0 0 0 2px rgba(245,196,81,.85), 0 0 16px 4px rgba(245,196,81,.4) }
+    50%    { box-shadow:0 0 0 9999px rgba(4,8,16,.80), 0 0 0 3px rgba(245,196,81,1),   0 0 26px 8px rgba(245,196,81,.75) }
+  }
+  .tourTip{
+    position:fixed;width:min(300px,82vw);padding:13px 15px 12px;border-radius:15px;
+    background:linear-gradient(165deg,#1e2740,#0a1020);border:1px solid rgba(245,196,81,.6);
+    box-shadow:0 16px 44px rgba(0,0,0,.9);z-index:131;
+  }
+  .tourTip h4{margin:0 0 5px;font-size:14px;color:#f5c451;letter-spacing:1px}
+  .tourTip p{margin:0;font-size:12.5px;line-height:1.75;color:#cfe0ff}
+  .tourTip .tstep{font-size:10px;color:#6f86a8;font-family:Consolas,monospace}
+  .tourFoot{display:flex;align-items:center;justify-content:space-between;margin-top:11px;gap:8px}
+  .tourSkip{
+    background:none;border:0;color:#7c8fb0;font-size:11.5px;cursor:pointer;padding:4px 2px;
+  }
+  .tourNext{
+    padding:8px 20px;border:0;border-radius:10px;cursor:pointer;font-size:13px;font-weight:900;
+    color:#2b1a00;background:linear-gradient(180deg,#ffe08a,#f5c451 60%,#d99b1f);
+    box-shadow:0 0 14px rgba(245,196,81,.5);
+  }
+  .tourNext:active{transform:scale(.97)}
+  .tourArrowDown{
+    position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);
+    width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;
+    border-top:9px solid rgba(245,196,81,.6);
+  }
+  .tourArrowUp{
+    position:absolute;left:50%;top:-9px;transform:translateX(-50%);
+    width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;
+    border-bottom:9px solid rgba(245,196,81,.6);
+  }
+
+  /* ============ 说明里的存档高亮块 ============ */
+  .savehl{
+    margin:10px 0 12px;padding:12px 13px;border-radius:12px;
+    background:linear-gradient(165deg,rgba(245,196,81,.16),rgba(245,196,81,.05));
+    border:1.5px solid rgba(245,196,81,.85);
+    box-shadow:0 0 16px rgba(245,196,81,.35), inset 0 0 18px rgba(245,196,81,.10);
+    animation:savePulse 1.8s ease-in-out infinite;
+  }
+  @keyframes savePulse{
+    0%,100%{ box-shadow:0 0 10px rgba(245,196,81,.25), inset 0 0 14px rgba(245,196,81,.08) }
+    50%    { box-shadow:0 0 22px rgba(245,196,81,.65), inset 0 0 20px rgba(245,196,81,.16) }
+  }
+  .savehl .sh-top{
+    font-size:13.5px;font-weight:900;color:#ffd76a;letter-spacing:1px;margin-bottom:6px;
+    display:flex;align-items:center;gap:6px;
+  }
+  .savehl .sh-top .sh-ico{font-size:15px}
+  .savehl .sh-body{font-size:12.5px;line-height:1.85;color:#ffe9b8;font-weight:600}
+  .savehl .sh-body b{color:#fff6d8;font-weight:900}
+  .savehl .sh-body .hot{
+    color:#fff;background:rgba(226,69,63,.85);padding:1px 5px;border-radius:4px;font-weight:900;
+  }
+  .savehl .sh-go{
+    margin-top:10px;width:100%;padding:10px 0;border:0;border-radius:10px;cursor:pointer;
+    font-size:13.5px;font-weight:900;letter-spacing:1px;color:#2b1a00;
+    background:linear-gradient(180deg,#ffe08a,#f5c451 60%,#d99b1f);
+    box-shadow:0 0 14px rgba(245,196,81,.55);
+  }
+  .savehl .sh-go:active{transform:scale(.98)}
+
+  /* ============ 赛季限定标签（发亮） ============ */
+  .cxdrarity .seasontag{
+    display:inline-block;padding:3px 12px;border-radius:9px;font-weight:900;letter-spacing:2px;
+    font-size:12px;color:#2b1a00;
+    background:linear-gradient(180deg,#fff4c2,#f5c451 55%,#d99b1f);
+    box-shadow:0 0 16px rgba(245,196,81,.95), 0 0 32px rgba(245,196,81,.45);
+    animation:seasonPulse 1.3s ease-in-out infinite;
+  }
+  .cxdrarity .seasontag.s2{ background:linear-gradient(180deg,#e8d8ff,#b47cff 55%,#7a4fc0); color:#fff }
+  .cxdrarity .seasontag.s3{ background:linear-gradient(180deg,#c8f0ff,#4a9dff 55%,#1f5fa8); color:#fff }
+  @keyframes seasonPulse{
+    0%,100%{ transform:scale(1);   box-shadow:0 0 12px rgba(245,196,81,.7),  0 0 26px rgba(245,196,81,.3) }
+    50%    { transform:scale(1.04);box-shadow:0 0 22px rgba(245,196,81,1),   0 0 44px rgba(245,196,81,.6) }
+  }
+  .cxdrarity.hot{ margin-bottom:10px }
 </style>
 </head>
 <body>
@@ -1487,10 +1637,12 @@
 <div class="doorsWrap">
   <div class="rowBets" id="rowBets"></div>
   <div class="doors" id="doors"></div>
+  <div class="allBetV" id="allBetV"><span>全押</span><small>0/门</small></div>
 </div>
 <div class="colBets" id="colBets"></div>
-<div class="allbetBottom" id="allBetRow"></div>
+<div class="multRow" id="multRow"></div>
 <div class="chips" id="chips"></div>
+<div class="unitLine" id="unitLine">当前单注 5</div>
 
 <div class="controls">
   <button id="btnSkip">▶ 开始</button>
@@ -1544,6 +1696,50 @@
 <div class="comboBadge" id="comboBadge">🔥 2连 ×1.1</div>
 <div class="comboMini" id="comboMini" title="显示连击"></div>
 <button class="chestBtn" id="chestBtn">🎁 保底箱</button>
+
+<div class="tourWrap" id="tourWrap">
+  <div class="tourHole" id="tourHole"></div>
+  <div class="tourTip" id="tourTip">
+    <div class="tourArrowDown" id="tourArrowD"></div>
+    <div class="tourArrowUp" id="tourArrowU"></div>
+    <h4 id="tourTitle">新手引导</h4>
+    <p id="tourText"></p>
+    <div class="tourFoot">
+      <span class="tstep" id="tourStep">1 / 8</span>
+      <div style="display:flex;align-items:center;gap:10px">
+        <button class="tourSkip" id="tourSkip">跳过</button>
+        <button class="tourNext" id="tourNext">下一步</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="savemodal" id="saveModal">
+  <div class="savecard">
+    <h3>存 档 备 份</h3>
+    <div class="savesub">
+      导出这串码保存好，换手机、删图标、换浏览器都能恢复。<br>
+      <b>建议每次玩到重要进度就导出一次。</b>
+    </div>
+    <textarea class="saveta" id="saveCode" readonly placeholder="点下面「导出存档码」生成"></textarea>
+    <div class="savebtns">
+      <button class="primary" id="saveExport">导出存档码</button>
+      <button id="saveCopy">复制</button>
+    </div>
+    <div class="savesub" style="margin-top:2px">恢复：把之前导出的码贴到下面，点恢复</div>
+    <textarea class="saveta" id="saveInput" placeholder="把存档码粘贴到这里"></textarea>
+    <div class="savebtns">
+      <button class="danger" id="saveImport">恢复存档</button>
+    </div>
+    <div class="savetip" id="saveGuard" style="margin-bottom:6px"></div>
+    <div class="savetip" style="color:#6f86a8">
+      存档码带校验，改过就失效；同一设备两次导入间隔 10 分钟；<br>
+      低于历史最高分的存档算「回档」，每天 1 次、最多 3 次。
+    </div>
+    <div class="savetip" id="saveTip"></div>
+    <div class="tqclose" id="saveClose">×</div>
+  </div>
+</div>
 
 <div class="achmodal" id="achModal">
   <div class="achcard">
@@ -1694,7 +1890,13 @@
       <tr><td>大众</td><td class="g">×8</td><td class="g">×7</td><td class="g">×4</td></tr>
     </table>
     <p>押注时<b>立即扣除积分</b>，押中按倍率赔付；没押中不退。</p>
-    <p>筹码四档：<b>5 / 50 / 200 / 2000</b>；「全押」按钮也是这四档，一次押满 12 个门。</p>
+    <p><b>押注方式 = 基础 × 倍数</b>：</p>
+    <ul>
+      <li><b>基础行</b>（5 / 50 / 200 / 2000）：选一个基础注</li>
+      <li><b>倍数行</b>（5倍 / 50倍 / 200倍 / 2000倍）：点一下选中，<b>再点一下取消</b></li>
+    </ul>
+    <p>例如：基础选 5，倍数选 5 倍 → 不管押哪个门，每注都是 <b>25</b>。底部会实时显示「当前单注」。</p>
+    <p>右侧金色竖条是<b>全押</b>：一次把 12 个车标门都押上，每门按当前单注扣分。</p>
     <p>轨道上高倍门与低倍门<b>交替相邻</b>（例如 ×28 的奔驰红旁边就是 ×4 的大众绿），所以灯停在哪个位置，都不能预判赔率高低，不到最后一格不知道中大还是中小。</p>
 
     <h3>三、大 / 小 / 和</h3>
@@ -1717,10 +1919,12 @@
     </ul>
     <p>附加玩法开奖前有悬念动画，开奖后底部弹出<b>中奖明细</b>，逐门列出倍率、押注和金额，未押注的门会变暗显示「未押」。</p>
 
-    <h3>五、彩金池</h3>
-    <p>每局押注额的 <b>3%</b> 进入彩金池，初始 300 分，越攒越多。停在彩金格就全部拿走。彩金池会保存在本地，刷新不清零。</p>
+        <h3>五、彩金池</h3>
+    <p>每局押注额的 <b>8%</b> 会进彩金池，池子会一直累积。</p>
+    <p>踩到「彩金」格时，赔付 <b>彩金池全部金额</b>；如果池子太小，则按你<b>本局总注额 × 12</b> 兜底赔付，两者取大。</p>
+    <p>也就是说：押 10 万，彩金至少给 120 万；押 1000 万，彩金至少给 1.2 亿。押得越大，彩金越值钱。</p>
 
-    <h3>六、零花钱（虚拟）</h3>
+<h3>六、零花钱（虚拟）</h3>
     <p>零花钱是另一种虚拟货币，<b>不能提现、不能交易</b>，只能用来换积分。</p>
     <ul>
       <li><b>每日签到</b>　+100，连续 3 天额外 +330，连续 7 天额外 +550</li>
@@ -1754,6 +1958,7 @@
       <li>输一局连击归零</li>
     </ul>
     <p>注意：连击加成按你<b>最近 10 局的平均注额</b>计算。平时押 5 分、连击高了突然押 2000，加成只按平均注额算，不会爆赚——想拿满连击奖励，就得每把都押同样的量。</p>
+    <p>另外，<b>押的门越多，连击折减越多</b>：押 1-3 门全额生效；押 4-6 门生效 55%；押 7-9 门生效 30%；押 10 门以上只生效 8%。全押吃不到连击奖励，这是故意的。</p>
     <p><b>保底箱</b>：连续输掉 5 局（看过第一幕后只需 3 局），底部「🎁 保底」按钮亮起，进度条走满即可领取：</p>
     <ul>
       <li>第 1 次 +5000 积分，第 2、3 次 +10000</li>
@@ -1770,9 +1975,9 @@
     <h3>十二、收藏图鉴</h3>
     <p>底部「📔 图鉴」，每张图鉴是<b>一件港片道具</b>，共 42 件：</p>
     <ul>
-      <li><b>常驻 19 件</b>：现在就能收集，每件都写清楚解锁条件（点开卡片可见）</li>
-      <li><b>赛季特殊 3 件</b>：S1 / S2 / S3 各一件，属性待定，等赛季开启</li>
-      <li><b>暂未开放 20 件</b>：占位，后续赛季陆续放出</li>
+      <li><b>可解锁 29 件</b>：现在就能收集，每件都写清楚解锁条件（点开卡片可见）</li>
+      <li><b>赛季限定</b>：S1「朋友的酒」已开放；S2 / S3 各一件，等赛季开启</li>
+      <li><b>暂未开放 11 件</b>：占位，后续赛季陆续放出</li>
     </ul>
     <p>属性种类（不全是加钱）：</p>
     <ul>
@@ -1812,16 +2017,30 @@
     <h3>十六、口令兑换</h3>
     <p>点底部「积分兑换」输入口令即可兑换积分。每个口令有 <b>5 分钟冷却</b>，可重复使用。</p>
 
-    <h3>十七、数据存档</h3>
-    <ul>
-      <li>积分、零花钱、签到、任务、剧情进度都保存在<b>你自己手机</b>里</li>
-      <li>不会上传服务器，别人看不到你的数据</li>
-      <li><span class="red">删除桌面图标 / 清除浏览器数据 → 存档会丢失，无法找回</span></li>
-      <li>换手机、换浏览器不会同步</li>
-    </ul>
+    <h3>十七、数据存档（<span style="color:#ffd76a">重要，务必看</span>）</h3>
 
-    <div class="helpdis">
-      <h3>免责声明</h3>
+    <div class="savehl">
+      <div class="sh-top"><span class="sh-ico">⚠️</span> 进度只存在这台手机上</div>
+      <div class="sh-body">
+        积分、零花钱、图鉴、任务进度全部保存在本机浏览器里。<br>
+        <span class="hot">删掉主屏幕图标，数据会一起消失</span>，无法找回。<br>
+        换手机、清缓存、删图标之前，<b>一定要先导出存档码</b>。
+      </div>
+      <button class="sh-go" id="helpSaveGo">💾 现在就导出存档码</button>
+    </div>
+
+    <div class="savehl" style="animation:none">
+      <div class="sh-top"><span class="sh-ico">✅</span> 存档怎么用</div>
+      <div class="sh-body">
+        左侧黄点 →「💾 存档备份」<br>
+        · <b>导出存档码</b>：生成一串码，复制下来发给自己的微信或备忘录<br>
+        · <b>恢复存档</b>：把码贴回去，进度原样回来
+      </div>
+    </div>
+
+    <p style="color:#ffe9b8"><b>注意：更新版本不需要删图标</b>，正常打开游戏会自动更新到最新版。</p>
+
+    <h3>免责声明</h3>
       <ul>
         <li>本游戏为<b>个人娱乐作品</b>，全部内容均为虚拟数字，<b>不具备任何现实货币价值</b>。</li>
         <li>本游戏<b>不含任何充值、提现、兑换现金、代币交易</b>功能，禁止用于任何形式的赌博活动。</li>
@@ -1884,7 +2103,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v94</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v95</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -1949,7 +2168,7 @@ const TRACK = new Array(24).fill(null);
 const SPECIAL_POS = { 1:'x2', 4:'x3', 7:'small3', 9:'big3', 12:'fourSeas', 15:'train', 18:'jackpot', 21:'grandSlam', 23:'wipeOut' };
 const NORMAL_POS = [0,2,3,5,6,8,10,11,13,14,16,17,19,20,22];
 /* 固定的"大小交替"排布：高倍门和低倍门挨着，位置看不出赔率高低 */
-const RING_DOOR_ORDER = [0, 11, 3, 11, 1, 8, 4, 10, 6, 10, 2, 5, 7, 9, 9];
+const RING_DOOR_ORDER = [2, 0, 11, 3, 11, 5, 1, 10, 4, 10, 6, 9, 7, 9, 8];
 NORMAL_POS.forEach((pos,i)=>{ TRACK[pos] = { type:'door', door:RING_DOOR_ORDER[i] }; });
 for(const pos in SPECIAL_POS) TRACK[+pos] = { type:'special', special:SPECIAL_POS[pos] };
 
@@ -1971,7 +2190,7 @@ function recalcWeights(){
       /* 大奖（彩金/满贯）受调节影响更明显 */
       const heavy = (cell.special === 'jackpot' || cell.special === 'grandSlam') ? 1.8 : 1;
       const scale = Math.max(0.45, Math.min(1.6, 1 - bias * 0.55 * heavy));
-      WEIGHTS[i] = sp.w * scale;
+      WEIGHTS[i] = sp.w * 0.80 * scale;
     }
   });
   WEIGHT_SUM = WEIGHTS.reduce((a,b)=>a+b,0) || 1;
@@ -1989,6 +2208,8 @@ const state = {
   lastBets: new Array(12).fill(0),
   lastBs: { big:0, small:0, tie:0 },
   chip: 50,
+  base: (function(){ var v = parseInt(localStorage.getItem('car_base_v1'),10); return isNaN(v) ? 5 : v; })(),
+  mult: 1,
   pool: (function(){ try{ var v = parseInt(localStorage.getItem('car_pool_v1'),10); return isNaN(v) ? 300 : v; }catch(e){ return 300; } })(),
   phase: 'idle',
   history: [],
@@ -2113,6 +2334,8 @@ const SFX = {
   lock(){ tone(170,0.13,'sine',0.09); noise(0.08,0.05,400); },
   countdown(n){ tone(n===1?660:n===2?590:520,0.09,'square',0.07); },
   stop(){ tone(1200,0.5,'triangle',0.1); tone(1800,0.4,'sine',0.05,0.02); noise(0.2,0.05,700); },
+  hold(){ tone(110,0.10,'sine',0.10); tone(88,0.13,'sine',0.09,0.14); },
+  bsStop(){ tone(520,0.07,'square',0.06); tone(660,0.05,'sine',0.035,0.03); },
   win(lv){
     (lv>=2?[523,659,784,1047,1319]:[523,659,784]).forEach((f,i)=> tone(f,0.18,'triangle',0.08,i*0.075));
     for(let i=0;i<(lv>=2?14:7);i++) tone(1600+Math.random()*900,0.07,'sine',0.035,0.15+i*0.05);
@@ -2611,11 +2834,11 @@ DOOR_ORDER.forEach(i=>{
 /* 整行（颜色）/ 整列（品牌）押注 */
 function betGroup(ids){
   if(state.phase !== 'betting'){ setMsg('现在不能押注'); return; }
-  const need = state.chip * ids.length;
+  const need = betUnit() * ids.length;
   if(state.total < need){ setMsg('积分不足，需要 ' + fmtAmt(need) + '，现在只有 ' + fmtAmt(state.total)); SFX.lose(); return; }
   state.stats.groupBet++;
   saveStats();
-  ids.forEach(i=>{ state.bets[i] += state.chip; });
+  ids.forEach(i=>{ state.bets[i] += betUnit(); });
   state.total -= need;
   SFX.bet(2);
   render();
@@ -2653,19 +2876,60 @@ function betGroup(ids){
 })();
 
 /* 筹码 */
-const CHIPS=[5,50,200,2000], chipsEl=$('chips');
-if(CHIPS.indexOf(state.chip) < 0) state.chip = 50;
-CHIPS.forEach(v=>{
+/* 基础注额：单注 = 基础 × 倍数 */
+const BASES=[5,50,200,2000], chipsEl=$('chips');
+if(BASES.indexOf(Number(state.base)) < 0) state.base = 5;
+BASES.forEach(v=>{
   const el=document.createElement('div');
-  el.className='chip'+(v===50?' active':'');
+  el.className='chip'+(v===Number(state.base)?' active':'');
   el.textContent=v;
   el.addEventListener('click',()=>{
-    state.chip=v;
-    [...chipsEl.children].forEach((c,i)=> c.classList.toggle('active', CHIPS[i]===v));
+    state.base = v;
+    state.chip = betUnit();
+    try{ localStorage.setItem('car_base_v1', String(v)); }catch(e){}
+    [...chipsEl.children].forEach((c,i)=> c.classList.toggle('active', BASES[i]===v));
+    syncBetUI();
     SFX.chip();
   });
   chipsEl.appendChild(el);
 });
+
+/* 倍数行：点一下选中，再点取消 */
+const MULTS=[5,50,200,2000];
+function syncBetUI(){
+  const row = $('multRow');
+  if(row){
+    [...row.children].forEach((btn,i)=>{
+      btn.classList.toggle('active', Number(state.mult) === MULTS[i]);
+    });
+  }
+  const u = betUnit();
+  const line = $('unitLine');
+  if(line) line.textContent = '当前单注 ' + fmtAmt(u) + (state.mult > 1 ? ('（' + state.base + ' × ' + state.mult + '）') : '');
+  const vBtn = $('allBetV');
+  if(vBtn){
+    vBtn.querySelector('span').textContent = '全押';
+    vBtn.querySelector('small').textContent = fmtAmt(u) + '/门';
+  }
+  state.chip = u;
+}
+(function buildMults(){
+  const row = $('multRow');
+  if(!row) return;
+  MULTS.forEach(function(v){
+    const btn = document.createElement('button');
+    btn.innerHTML = v + ' 倍';
+    btn.addEventListener('click', function(){
+      state.mult = (Number(state.mult) === v) ? 1 : v;
+      syncBetUI();
+      SFX.chip();
+      setMsg(state.mult > 1
+        ? ('已选 ' + v + ' 倍，单注 ' + fmtAmt(betUnit()))
+        : ('已取消倍数，单注 ' + fmtAmt(betUnit())));
+    });
+    row.appendChild(btn);
+  });
+})();
 
 /* =======================================================================
    渲染
@@ -2678,6 +2942,7 @@ function render(){
   try{ localStorage.setItem('car_total_v1', String(state.total)); }catch(e){}
   try{ localStorage.setItem('car_pool_v1', String(Math.round(state.pool))); }catch(e){}
   try{ updateMenuDot(); }catch(e){}
+  touchBestTotal();
   setAmt($('vBet'), sumAllBets());
   setAmt($('vPool'), state.pool);
   $('barFill').style.width = (state.phase==='betting' ? Math.max(0,state.betTimeLeft/10*100) : 0) + '%';
@@ -2720,18 +2985,27 @@ function canBet(extra){
   if(state.total < extra) { setMsg('总分不足'); return false; }
   return true;
 }
+/* 当前单注 = 基础 × 倍数 */
+function betUnit(){
+  const b = Number(state.base) || 5;
+  const m = Number(state.mult) || 1;
+  return b * m;
+}
+
 function placeBet(i){
-  if(!canBet(state.chip)) return;
+  const u = betUnit();
+  if(!canBet(u)) return;
   /* 不设单门上限 */
-  state.total -= state.chip;          // 押分立即扣分
-  state.bets[i] += state.chip;
-  SFX.bet(state.bets[i]/state.chip);
+  state.total -= u;                   // 押分立即扣分
+  state.bets[i] += u;
+  SFX.bet(1);
   render();
 }
 function placeBsBet(id){
-  if(!canBet(state.chip)) return;
-  state.total -= state.chip;          // 押分立即扣分
-  state.bsBets[id] += state.chip;
+  const u = betUnit();
+  if(!canBet(u)) return;
+  state.total -= u;                   // 押分立即扣分
+  state.bsBets[id] += u;
   SFX.bet(1);
   render();
 }
@@ -3322,6 +3596,13 @@ $('helpClose').addEventListener('click', function(){
   state.paused = false;
   $('helpModal').classList.remove('show');
 });
+/* 说明里的存档按钮：关掉说明 → 打开存档面板 */
+document.addEventListener('click', function(e){
+  if(e.target && e.target.id === 'helpSaveGo'){
+    $('helpModal').classList.remove('show');
+    setTimeout(function(){ try{ openSaveModal(); }catch(err){} }, 220);
+  }
+});
 
 $('btnStory').addEventListener('click', openStory);
 $('storyNext').addEventListener('click', storyNext);
@@ -3495,95 +3776,143 @@ $('achClose').addEventListener('click', closeAch);
    combo 连击倍率(0.1/点)      wheel 每日转盘次数
    todo  属性待定 */
 const CODEX = [
-  /* ---- 常驻 19 件 ---- */
+  /* ============ 常驻 28 件 ============ */
   { id:'choco', name:'赌神的巧克力', emoji:'🍫', rarity:'金', state:'open',
-    desc:'传说赌神周润发在澳门慈善晚会上吃剩下的巧克力，据说还留着他身上的赌神气息。据说他吃完这块巧克力，连赢十七把。',
+    desc:'传说赌神在澳门慈善晚会散场后，把吃剩的半块巧克力留在了牌桌上。那不是甜食，那是封印——谁能咬下这一口，谁就继承了他的赌运。十七连胜的传说，从这一口开始。',
     attrs:[{k:'winrate', v:3}], unlock:{type:'door', door:1, need:99} },
+
   { id:'cigar', name:'赌神的雪茄', emoji:'🚬', rarity:'橙', state:'open',
-    desc:'抽一半就掐灭的雪茄，赌神说过：留着下一把再点。烟灰缸里堆了十七个这样的半截。',
+    desc:'他从来不抽完一支雪茄，永远留下半截。有人说那是分寸，有人说那是留给对手的最后一口气。烟灰缸里十七个半截，代表十七个倒在他面前的千王。',
     attrs:[{k:'points', v:2}], unlock:{type:'door', door:0, need:50} },
+
   { id:'shades', name:'龙五的墨镜', emoji:'🕶️', rarity:'紫', state:'open',
-    desc:'黑社会老大龙五的招牌墨镜。戴上它，别人看不到你在想什么，你也看不到牌。',
+    desc:'黑色的镜片下，没有任何情绪。戴上它的人会发现——看不见对手的眼睛，反而能听见他心跳的声音。这是黑道送来的礼物，也是警告。',
     attrs:[{k:'boss', v:10}], unlock:{type:'sp', sp:'train', need:20} },
+
   { id:'card', name:'陈小刀的扑克', emoji:'🃏', rarity:'紫', state:'open',
-    desc:'赌侠陈小刀随身带的那张黑桃A，边角已经磨得起毛，背面还有咖啡渍。',
+    desc:'一张被磨得起毛的黑桃A，背面还留着咖啡渍。它在主人的口袋里待了整整七年，替他挡过子弹，也替他赢过命。现在它认你为主。',
     attrs:[{k:'winrate', v:2}], unlock:{type:'sp', sp:'big3', need:10} },
+
   { id:'dice', name:'赌圣的骰子', emoji:'🎲', rarity:'金', state:'open',
-    desc:'赌圣用它连开十三把大，据说是从庙街一个瞎子手里买的，只用了一碗牛腩面的钱。',
+    desc:'庙街的瞎子用一碗牛腩面的价格把它卖了。买下它的人，从此再没输过。盲眼老人最后说了一句话：它不是骰子，它是一个愿望的容器。',
     attrs:[{k:'pool', v:2}], unlock:{type:'sp', sp:'jackpot', need:3} },
+
   { id:'talis', name:'阿星的特异功能符', emoji:'🧧', rarity:'橙', state:'open',
-    desc:'一张被揉皱的黄符，阿星说念三遍就能看穿骰盅。信不信由你，反正他赢了。',
+    desc:'一张被揉得皱巴巴的黄符，边缘已经烧焦。念三遍，你能看见骰盅里的点数；念第四遍，你会看见自己的死期。所以他从不念第四遍。',
     attrs:[{k:'combo', v:2}], unlock:{type:'combo', need:8} },
+
   { id:'slipper', name:'三叔的拖鞋', emoji:'🩴', rarity:'蓝', state:'open',
-    desc:'被拍过无数次的塑料拖鞋，三叔说：打醒你这个衰仔。鞋底已经磨得只剩一半。',
+    desc:'一只拍过无数次的塑料拖鞋，鞋底已经磨得只剩一半。三叔说这不叫拖鞋，这叫「醒魂」——被它拍过的人，要么醒过来，要么永远睡过去。',
     attrs:[{k:'chest', v:3000}], unlock:{type:'loseStreak', need:10} },
+
   { id:'glove', name:'大军的白手套', emoji:'🧤', rarity:'蓝', state:'open',
-    desc:'大军发牌从不摘手套，因为他手心里全是汗。据说这只手套洗过三次，还是白的。',
+    desc:'发牌十七年，从没摘过。有人问他为什么，他说：手心的汗会让牌记住你的恐惧。所以手套不是手套，是封印恐惧的符咒。',
     attrs:[{k:'points', v:1}], unlock:{type:'allBet', need:100} },
+
   { id:'watch', name:'龙七的怀表', emoji:'⌚', rarity:'紫', state:'open',
-    desc:'表盘停在凌晨三点——那是他人生最后一把牌的时间。秒针到现在都没再走过。',
+    desc:'秒针停在凌晨三点整——他人生最后一把牌的时间。诡异的是，每次你把它贴在耳边，都能听见筹码碰撞的声音，还有一句很轻的：再来一把。',
     attrs:[{k:'pool', v:1}], unlock:{type:'betTotal', need:10000000} },
+
   { id:'bowtie', name:'荷官的领结', emoji:'🎀', rarity:'绿', state:'open',
-    desc:'澳门赌场发的标准领结，洗过太多次已经起球。戴上它，你就成了赌场的一部分。',
+    desc:'澳门赌场发的标准领结，洗过太多次已经起球。可当你系上它的那一刻，会突然明白那些荷官为什么从不眨眼——他们看的不是牌，是人的欲望。',
     attrs:[{k:'wheel', v:1}], unlock:{type:'games', need:300} },
+
   { id:'tower', name:'澳门塔门票', emoji:'🎫', rarity:'绿', state:'open',
-    desc:'一张过期门票，票根上写着「赢了下辈子都不用买票」。他没能赢。',
+    desc:'一张过期的门票，票价早已褪色。票根背面用圆珠笔写着一行字：「赢了下辈子都不用买票」。写字的人最终没能赢，但这句话还在这里等你。',
     attrs:[{k:'winrate', v:1}], unlock:{type:'maxWin', need:100000} },
+
   { id:'rope', name:'幸运红绳', emoji:'🧵', rarity:'白', state:'open',
-    desc:'三块钱一条的红绳，庙里开过光。掉了就没了，他说掉的那天输了三十万。',
+    desc:'三块钱一条的红绳，庙里开过光。它不保佑你赢，只保佑你别输光。掉的那天他输了三十万，也从那一天起，他开始相信这种东西真的有用。',
     attrs:[{k:'chest', v:1000}], unlock:{type:'wheel', need:3} },
+
   { id:'chipbox', name:'赌场的筹码盒', emoji:'💰', rarity:'紫', state:'open',
-    desc:'沉甸甸的铁盒，边角压得变形，曾经装满过一整个包厢的筹码，现在只剩两枚。',
+    desc:'沉甸甸的铁盒，边角被压得变形。它曾经装满过一个包厢的筹码，现在只剩两枚。一枚是启动资金，另一枚——是留给自己的棺材本。',
     attrs:[{k:'points', v:2}], unlock:{type:'winTotal', need:5000000} },
+
   { id:'cuff', name:'发牌员的袖扣', emoji:'💎', rarity:'蓝', state:'open',
-    desc:'赌场里唯一不许穿短袖的岗位，袖扣是身份的象征，也是收小费的借口。',
+    desc:'赌场里唯一不许穿短袖的岗位，因为袖扣是身份的象征，也是收小费的暗号。亮一下袖扣，胜过说一百句话——这是赌桌上最贵的沉默。',
     attrs:[{k:'boss', v:5}], unlock:{type:'door', door:11, need:30} },
+
   { id:'ace', name:'千王的扑克牌', emoji:'♠️', rarity:'橙', state:'open',
-    desc:'一整副牌里少了一张黑桃A——那张在他口袋里。他说：牌桌上没有巧合。',
+    desc:'一整副牌里少了一张黑桃A。那张牌在千王的口袋里待了二十年，替他赢下七座赌场，也替他送走了三个兄弟。他说：牌桌上没有巧合，只有代价。',
     attrs:[{k:'winrate', v:3}], unlock:{type:'maxWin', need:1000000} },
+
   { id:'cup', name:'老千的骰盅', emoji:'🥃', rarity:'蓝', state:'open',
-    desc:'杯底夹层能藏两颗骰子，手感好到闭着眼也能摇出想要的点数。摇的时候声音很闷。',
+    desc:'杯底有夹层，能藏两颗骰子。摇动时的声音很闷，像有人在小声说话。据说真正的老千从不动手，他们只是和一个看不见的对手商量：这一局，让谁赢。',
     attrs:[{k:'combo', v:1}], unlock:{type:'sp', sp:'grandSlam', need:1} },
+
   { id:'teeth', name:'金牙的牙套', emoji:'🦷', rarity:'绿', state:'open',
-    desc:'赢钱的时候他笑得最大声，那颗金牙在灯下晃得人眼花。输了就用手捂着嘴。',
+    desc:'赢钱的时候他笑得最响，那颗金牙在灯下晃得人眼花。输的时候他就用手捂住嘴——不是因为难过，是怕别人看见牙上的裂纹，又多了三道。',
     attrs:[{k:'chest', v:1000}], unlock:{type:'sp', sp:'wipeOut', need:5} },
+
   { id:'glasses', name:'神算的眼镜', emoji:'👓', rarity:'紫', state:'open',
-    desc:'镜片上全是划痕，但他说透过它能看到下一张牌。医生诊断：只是有点老花。',
+    desc:'镜片上全是划痕，医生诊断为严重老花。但他说透过它能看到下一张牌。人们笑他疯，直到他把整座赌场赢走——然后当着所有人的面，把眼镜扔进了海里。',
     attrs:[{k:'winrate', v:2}], unlock:{type:'winTotal', need:10000000} },
+
   { id:'abacus', name:'赌档老板的算盘', emoji:'🧮', rarity:'蓝', state:'open',
-    desc:'噼里啪啦一响，抽水就进账。这声音老板最爱听，也最怕半夜听见别人拨。',
+    desc:'噼里啪啦一响，抽水就进账。老板说这是全世界最赚钱的声音，直到某个雨夜，他听见别人在隔壁拨算盘——那一晚，他的赌档易主了。',
     attrs:[{k:'points', v:1}], unlock:{type:'groupBet', need:100} },
 
-  /* ---- 赛季特殊道具：每季 1 件，属性待定 ---- */
+  /* ---- 新增 9 件 ---- */
+  { id:'note', name:'千术手抄本', emoji:'📓', rarity:'紫', state:'open',
+    desc:'祖师爷留下的手抄本，第七页有三滴干涸的血迹。翻开它的人只有两种结局——成为千王，或者疯掉。没有第三条路。',
+    attrs:[{k:'points', v:3}], unlock:{type:'betTotal', need:50000000} },
+
+  { id:'reaper', name:'死神牌', emoji:'🂡', rarity:'橙', state:'open',
+    desc:'它不属于任何一副牌，它属于赌局本身。抽到这张牌的那一刻，命运就已经写好了——只是没有人知道自己写的是哪一边。',
+    attrs:[{k:'winrate', v:5}], unlock:{type:'maxWin', need:5000000} },
+
+  { id:'earring', name:'骰魔的耳钉', emoji:'💠', rarity:'紫', state:'open',
+    desc:'戴上它的那一夜，他的瞳孔变成了琥珀色。从那以后，他再没输过任何一局——代价是，他再也记不起自己赢过什么。',
+    attrs:[{k:'combo', v:2}], unlock:{type:'sp', sp:'jackpot', need:10} },
+
+  { id:'ticket', name:'赌船船票', emoji:'🚢', rarity:'蓝', state:'open',
+    desc:'那艘船从不靠岸，只在雨夜出现。船票上只写了一句话：上船容易，下船难。据说坐过它的人，回到岸上都不会再碰一次骰子——因为他们已经赢了太多。',
+    attrs:[{k:'pool', v:2}], unlock:{type:'games', need:1000} },
+
+  { id:'pen', name:'荷官的金钢笔', emoji:'🖋️', rarity:'蓝', state:'open',
+    desc:'他签字的手从不发抖。传说这支笔签过的每一张欠条，最后都变成了别人的墓志铭。而笔尖的金粉，是用输家的筹码熔出来的。',
+    attrs:[{k:'boss', v:8}], unlock:{type:'groupBet', need:300} },
+
+  { id:'cutter', name:'黑帮的雪茄剪', emoji:'✂️', rarity:'绿', state:'open',
+    desc:'剪口利落得像一声枪响。老大说：雪茄要剪齐，命也要断齐。这把剪子剪断过十七支雪茄，也剪断过一个人的手指——那根手指，现在还在他的抽屉里。',
+    attrs:[{k:'chest', v:2000}], unlock:{type:'allBet', need:300} },
+
+  { id:'luckydice', name:'天王的幸运骰', emoji:'🎯', rarity:'橙', state:'open',
+    desc:'六面都是六。只有真正的主角才配拥有它——因为一旦你输了一次，就证明你不是主角。这条规则，从没有人活着打破过。',
+    attrs:[{k:'winrate', v:4}], unlock:{type:'combo', need:15} },
+
+  { id:'madchip', name:'疯子的筹码', emoji:'🪙', rarity:'紫', state:'open',
+    desc:'他把最后一枚筹码吞进了肚子里，然后开始大笑。所有人都以为他疯了。三个月后，他买下了整座赌场——从那以后，人们管这叫「投资」。',
+    attrs:[{k:'chest', v:5000}], unlock:{type:'loseStreak', need:20} },
+
+  { id:'fatedice', name:'命运的骰盅', emoji:'🏺', rarity:'金', state:'open',
+    desc:'揭开它的人，从此不再需要运气。因为运气已经跪在盅前，等他开口。传说这盅子里装的不是骰子，是每个人这一生剩下的所有可能。',
+    attrs:[{k:'winrate', v:5}, {k:'points', v:2}], unlock:{type:'winTotal', need:100000000} },
+
+  /* ============ 赛季限定 3 件 ============ */
   { id:'wine', name:'朋友的酒', emoji:'🍶', rarity:'金', state:'open', season:1, tag:'S1 赛季限定',
-    desc:'还曾记得那个和你喝酒，K 歌到深夜，主动让出自己公主给你的兄弟么？来吧，把酒倒满，干了这一杯。',
+    desc:'还曾记得那个和你喝酒，K 歌到深夜，主动让出自己公主给你的兄弟么？那晚他输光了所有，却把最后半瓶酒留给了你。来吧，把酒倒满，干了这一杯——这一杯敬兄弟，也算敬那个再也回不去的自己。',
     attrs:[{k:'cdk'}], bonusPts:0, unlock:{type:'wine', need:1} },
+
   { id:'s2item', name:'澳门赌场钥匙', emoji:'🗝️', rarity:'金', state:'season', season:2,
-    desc:'能打开顶楼包厢的那把钥匙，据说不止一把。拿到它的人，才有资格上桌。',
-    attrs:[{k:'todo'}], unlock:{type:'season', need:0} },
-  { id:'s3item', name:'天命之骰', emoji:'🎲', rarity:'金', state:'season', season:3,
-    desc:'每一面都是六，但别人看不见。传说这颗骰子只认一个主人。',
+    desc:'能打开顶楼包厢的那把钥匙，据说世界上只有三把。拥有它的人，有资格和这个城市真正的庄家坐在同一张桌子上——代价是，你永远不会知道自己是不是在给别人当筹码。',
     attrs:[{k:'todo'}], unlock:{type:'season', need:0} },
 
-  /* ---- 暂未开放 20 件 ---- */
-  { id:'n01', name:'？？？', emoji:'🎁', rarity:'紫', state:'closed', desc:'', attrs:[], unlock:{type:'none'} },
-  { id:'n02', name:'？？？', emoji:'🎁', rarity:'紫', state:'closed', desc:'', attrs:[], unlock:{type:'none'} },
-  { id:'n03', name:'？？？', emoji:'🎁', rarity:'橙', state:'closed', desc:'', attrs:[], unlock:{type:'none'} },
-  { id:'n04', name:'？？？', emoji:'🎁', rarity:'橙色', state:'closed', desc:'', attrs:[], unlock:{type:'none'} },
-  { id:'n05', name:'？？？', emoji:'🎁', rarity:'紫', state:'closed', desc:'', attrs:[], unlock:{type:'none'} },
-  { id:'n06', name:'？？？', emoji:'🎁', rarity:'蓝', state:'closed', desc:'', attrs:[], unlock:{type:'none'} },
-  { id:'n07', name:'？？？', emoji:'🎁', rarity:'蓝', state:'closed', desc:'', attrs:[], unlock:{type:'none'} },
-  { id:'n08', name:'？？？', emoji:'🎁', rarity:'绿', state:'closed', desc:'', attrs:[], unlock:{type:'none'} },
-  { id:'n09', name:'？？？', emoji:'🎁', rarity:'绿', state:'closed', desc:'', attrs:[], unlock:{type:'none'} },
-  { id:'n10', name:'？？？', emoji:'🎁', rarity:'紫', state:'closed', desc:'', attrs:[], unlock:{type:'none'} },
-  { id:'n11', name:'？？？', emoji:'🎁', rarity:'紫', state:'closed', desc:'', attrs:[], unlock:{type:'none'} },
-  { id:'n12', name:'？？？', emoji:'🎁', rarity:'橙', state:'closed', desc:'', attrs:[], unlock:{type:'none'} },
-  { id:'n13', name:'？？？', emoji:'🎁', rarity:'金', state:'closed', desc:'', attrs:[], unlock:{type:'none'} },
+  { id:'s3item', name:'天命之骰', emoji:'🎲', rarity:'金', state:'season', season:3,
+    desc:'每一面都是六，但别人看不见。传说这颗骰子只认一个主人——它会在你耳边低语：这一局，你要不要赌上你自己？',
+    attrs:[{k:'todo'}], unlock:{type:'season', need:0} },
+
+  /* ============ 暂未开放 11 件 ============ */
+    { id:'n10', name:'？？？', emoji:'🎁', rarity:'蓝', state:'closed', desc:'', attrs:[], unlock:{type:'none'} },
+  { id:'n11', name:'？？？', emoji:'🎁', rarity:'绿', state:'closed', desc:'', attrs:[], unlock:{type:'none'} },
+  { id:'n12', name:'？？？', emoji:'🎁', rarity:'紫', state:'closed', desc:'', attrs:[], unlock:{type:'none'} },
+  { id:'n13', name:'？？？', emoji:'🎁', rarity:'橙', state:'closed', desc:'', attrs:[], unlock:{type:'none'} },
   { id:'n14', name:'？？？', emoji:'🎁', rarity:'金', state:'closed', desc:'', attrs:[], unlock:{type:'none'} },
-  { id:'n15', name:'？？？', emoji:'🎁', rarity:'蓝', state:'closed', desc:'', attrs:[], unlock:{type:'none'} },
-  { id:'n16', name:'？？？', emoji:'🎁', rarity:'紫', state:'closed', desc:'', attrs:[], unlock:{type:'none'} },
+  { id:'n15', name:'？？？', emoji:'🎁', rarity:'紫', state:'closed', desc:'', attrs:[], unlock:{type:'none'} },
+  { id:'n16', name:'？？？', emoji:'🎁', rarity:'蓝', state:'closed', desc:'', attrs:[], unlock:{type:'none'} },
   { id:'n17', name:'？？？', emoji:'🎁', rarity:'绿', state:'closed', desc:'', attrs:[], unlock:{type:'none'} },
-  { id:'n18', name:'？？？', emoji:'🎁', rarity:'橙', state:'closed', desc:'', attrs:[], unlock:{type:'none'} },
+  { id:'n18', name:'？？？', emoji:'🎁', rarity:'紫', state:'closed', desc:'', attrs:[], unlock:{type:'none'} },
   { id:'n19', name:'？？？', emoji:'🎁', rarity:'金', state:'closed', desc:'', attrs:[], unlock:{type:'none'} },
   { id:'n20', name:'？？？', emoji:'🎁', rarity:'金', state:'closed', desc:'', attrs:[], unlock:{type:'none'} }
 ];
@@ -3751,7 +4080,10 @@ function renderCodex(){
   });
 
   const got = codexUnlockedCount();
-  $('codexSub').innerHTML = '已收集 <b>' + got + '</b> / ' + CODEX.length + '　（常驻 19 件 + 赛季 3 件）';
+  const openCnt = CODEX.filter(function(x){ return x.state==='open'; }).length;
+  const closedCnt = CODEX.filter(function(x){ return x.state==='closed'; }).length;
+  $('codexSub').innerHTML = '已收集 <b>' + got + '</b> / ' + CODEX.length +
+    '　（可解锁 ' + openCnt + ' 件 + 赛季 2 件 + 待开放 ' + closedCnt + ' 件）';
   $('cxPage').textContent = (codexPage + 1) + ' / ' + pages;
   $('cxPrev').disabled = codexPage <= 0;
   $('cxNext').disabled = codexPage >= pages - 1;
@@ -3779,8 +4111,18 @@ function showCodexDetail(item){
   $('cxdEmoji').style.color = col;
   $('cxdName').textContent = item.name;
   $('cxdName').style.color = col;
-  $('cxdRarity').textContent = item.rarity + '　' +
-    (item.tag ? item.tag : (item.state === 'season' ? 'S' + item.season + ' 赛季限定' : (item.state === 'closed' ? '暂未开放' : '常驻')));
+  const rarEl = $('cxdRarity');
+  if(item.tag || item.state === 'season'){
+    const s = item.season || 1;
+    const cls = s === 2 ? ' s2' : (s === 3 ? ' s3' : '');
+    const txt = item.tag || ('S' + s + ' 赛季限定');
+    rarEl.innerHTML = '<span style="color:#8fa3c4">' + item.rarity + '</span>　<span class="seasontag' + cls + '">' + txt + '</span>';
+    rarEl.classList.add('hot');
+  } else {
+    rarEl.innerHTML = '<span style="color:#8fa3c4">' + item.rarity + '　' +
+      (item.state === 'closed' ? '暂未开放' : '常驻') + '</span>';
+    rarEl.classList.remove('hot');
+  }
   $('cxdDesc').textContent = item.desc || '这个道具还没有开放，敬请期待。';
 
   const attrTxt = (item.attrs || []).map(attrText).filter(Boolean).join('　');
@@ -3952,21 +4294,375 @@ function renderQRoot(box){
   row4.addEventListener('click', ()=>{ qClose(); openWheel(); });
   box.appendChild(row4);
 
+  /* —— 新手引导 —— */
+  const rowT = document.createElement('div');
+  rowT.className = 'qitem';
+  rowT.innerHTML =
+    '<span class="qi">❓</span>' +
+    '<div class="qm"><div class="qn">新手引导</div>' +
+    '<div class="qs">再看一遍怎么玩</div></div>' +
+    '<span class="qarrow">›</span>';
+  rowT.addEventListener('click', ()=>{ qClose(); startTour(); });
+  box.appendChild(rowT);
+
+  /* —— 存档备份 —— */
+  const row5 = document.createElement('div');
+  row5.className = 'qitem';
+  row5.innerHTML =
+    '<span class="qi">💾</span>' +
+    '<div class="qm"><div class="qn">存档备份</div>' +
+    '<div class="qs">换手机 / 删图标前先导出</div></div>' +
+    '<span class="qarrow">›</span>';
+  row5.addEventListener('click', ()=>{ qClose(); openSaveModal(); });
+  box.appendChild(row5);
+
   /* —— 预留位置（后续更新） —— */
-  for(let i=0;i<2;i++){
-    const ph = document.createElement('div');
-    ph.className = 'qitem';
-    ph.style.opacity = '.35';
-    ph.innerHTML = '<span class="qi">＋</span><div class="qm"><div class="qn">待开放</div></div>';
-    box.appendChild(ph);
-  }
+  const ph = document.createElement('div');
+  ph.className = 'qitem';
+  ph.style.opacity = '.35';
+  ph.innerHTML = '<span class="qi">＋</span><div class="qm"><div class="qn">待开放</div></div>';
+  box.appendChild(ph);
 }
 
 bindComboHide();
+(function(){
+  var v = $('allBetV');
+  if(v) v.addEventListener('click', function(){ betAllDoors(); });
+  try{ syncBetUI(); }catch(e){}
+})();
 
 $('qdot').addEventListener('click', qOpen);
 $('qclose').addEventListener('click', qClose);
 $('qback').addEventListener('click', ()=>{ qLevel = 'root'; qRender(); });
+
+/* ==================== 新手指引 ==================== */
+const TOUR_STEPS = [
+  { sel:'#vTotal', pos:'bottom', title:'这里是你的积分',
+    text:'押注、中奖全靠它。右边「零花钱」是另一种货币，可以在老板那里换成积分。' },
+  { sel:'#doors .door', pos:'bottom', title:'点车标押注',
+    text:'点任意一个车标门，就按「当前单注」扣分押上。押中按门上的倍率赔付，押错不退。' },
+  { sel:'#multRow', pos:'top', title:'先选倍数',
+    text:'倍数点一下选中，再点一下取消。选 50 倍再加基础 5，就是每注 250。' },
+  { sel:'#chips', pos:'top', title:'再选基础',
+    text:'基础是每注的底数。基础 × 倍数 = 当前单注，底部会实时显示。' },
+  { sel:'#allBetV', pos:'left', title:'一键全押',
+    text:'金色竖条，一次把 12 个门全押上。适合想快速开局的时候。' },
+  { sel:'#btnSkip', pos:'top', title:'开始这一局',
+    text:'点「开始」马上开跑，不点就等 10 秒倒计时自动开始。' },
+  { sel:'#qdot', pos:'bottom', title:'左侧黄点',
+    text:'保底箱、每日任务、挑战、转盘、存档备份都在这里。有能领的东西时它会闪金光。' },
+  { sel:'#btnHelp', pos:'top', title:'随时看说明',
+    text:'规则、倍率表、图鉴、成就都在「说明」里。看完就可以开始了，祝你手气好！' }
+];
+
+let tourIdx = 0, tourOn = false;
+
+function tourDone(){ try{ return localStorage.getItem('car_tour_v1') === 'done'; }catch(e){ return true; } }
+function setTourDone(){ try{ localStorage.setItem('car_tour_v1','done'); }catch(e){} }
+
+function tourRect(sel){
+  let el = null;
+  try{ el = document.querySelector(sel); }catch(e){}
+  if(!el) return null;
+  const r = el.getBoundingClientRect();
+  if(r.width < 4 || r.height < 4) return null;
+  return r;
+}
+
+function tourShow(i){
+  if(!TOUR_STEPS.length) return;
+  if(i < 0) i = 0;
+  if(i >= TOUR_STEPS.length){ endTour(); return; }
+  tourIdx = i;
+
+  const st = TOUR_STEPS[i];
+  const r = tourRect(st.sel);
+  if(!r){ tourShow(i+1); return; }
+
+  tourOn = true;
+  $('tourWrap').classList.add('show');
+
+  const pad = 6;
+  const hole = $('tourHole');
+  hole.style.left = (r.left - pad) + 'px';
+  hole.style.top = (r.top - pad) + 'px';
+  hole.style.width = (r.width + pad*2) + 'px';
+  hole.style.height = (r.height + pad*2) + 'px';
+
+  $('tourTitle').textContent = st.title;
+  $('tourText').textContent = st.text;
+  $('tourStep').textContent = (i+1) + ' / ' + TOUR_STEPS.length;
+  $('tourNext').textContent = (i === TOUR_STEPS.length-1) ? '开始游戏' : '下一步';
+
+  const tip = $('tourTip');
+  const tw = Math.min(300, window.innerWidth * 0.82);
+  let left = r.left + r.width/2 - tw/2;
+  left = Math.max(10, Math.min(left, window.innerWidth - tw - 10));
+  tip.style.left = left + 'px';
+
+  const tipH = 150;
+  let top, arrow='D';
+  if(st.pos === 'top' && r.top > tipH + 24){
+    top = r.top - tipH - 14; arrow='D';
+  } else if(st.pos === 'bottom' && (r.bottom + tipH + 20) < window.innerHeight){
+    top = r.bottom + 14; arrow='U';
+  } else if(r.top > tipH + 24){
+    top = r.top - tipH - 14; arrow='D';
+  } else {
+    top = Math.min(r.bottom + 14, window.innerHeight - tipH - 10); arrow='U';
+  }
+  top = Math.max(10, top);
+  tip.style.top = top + 'px';
+
+  $('tourArrowD').style.display = (arrow === 'D') ? 'block' : 'none';
+  $('tourArrowU').style.display = (arrow === 'U') ? 'block' : 'none';
+  $('tourArrowD').style.left = (r.left + r.width/2 - left) + 'px';
+  $('tourArrowU').style.left = (r.left + r.width/2 - left) + 'px';
+}
+
+function startTour(){
+  tourIdx = 0;
+  state.paused = true;              /* 看引导时暂停开局，避免边看边输钱 */
+  tourShow(0);
+}
+function endTour(){
+  tourOn = false;
+  $('tourWrap').classList.remove('show');
+  setTourDone();
+  state.paused = false;             /* 引导结束继续游戏 */
+}
+
+$('tourNext').addEventListener('click', function(){ tourShow(tourIdx + 1); });
+$('tourSkip').addEventListener('click', endTour);
+window.addEventListener('resize', function(){ if(tourOn) tourShow(tourIdx); });
+
+/* 一键写入测试存档（全图鉴 + 99 亿） */
+function applyTestSave(){
+  const CODEX_IDS = ['choco','cigar','shades','card','dice','talis','slipper','glove','watch','bowtie',
+    'tower','rope','chipbox','cuff','ace','cup','teeth','glasses','abacus',
+    'note','reaper','earring','ticket','pen','cutter','luckydice','madchip','fatedice',
+    'wine','s2item','s3item','n10','n11','n12','n13','n14','n15','n16','n17','n18','n19','n20'];
+  const ACH_IDS = ['g10','g100','g500','b1w','b10w','b100w','b1000w','w1w','w10w','w100w','w1000w',
+    'm1w','m5w','m20w','m100w','c3','c5','c8','c12','sx2','sx2b','sbig3','strain','ssea','sj1','sj5',
+    'sg','sw','ab50','gb100','cx5','cx10','cx19','story1','chest10','wheel5'];
+  const hits = {}, claimed = {};
+  CODEX_IDS.forEach(id=>{ hits[id] = 999; claimed[id] = true; });
+  const ach = {}; ACH_IDS.forEach(id=> ach[id] = true);
+
+  localStorage.setItem('car_total_v1', '9900000000');
+  localStorage.setItem('car_pocket_v2', '999999');
+  localStorage.setItem('car_pool_v1', '888888888');
+  localStorage.setItem('car_ticket_v1', '50');
+  localStorage.setItem('car_base_v1', '5');
+  localStorage.setItem('car_tour_v1', 'done');
+  localStorage.setItem('car_codex_v1', JSON.stringify({ hits:hits, claimed:claimed, season:{1:true,2:true,3:true}, wineDone:true }));
+  localStorage.setItem('car_ach_v1', JSON.stringify(ach));
+  localStorage.setItem('car_perk_v1', JSON.stringify({ act1:true }));
+  localStorage.setItem('car_stats_v1', JSON.stringify({
+    games:3000, betTotal:900000000, winTotal:880000000, maxWin:50000000,
+    maxCombo:20, maxLoseStreak:20, allBet:500, groupBet:500, chest:20, wheel:30,
+    door:new Array(12).fill(999),
+    sp:{ x2:999, x3:999, small3:999, big3:999, fourSeas:999, train:999, jackpot:99, grandSlam:99, wipeOut:99 }
+  }));
+  localStorage.setItem('car_story_v1', JSON.stringify({ ch:1, idx:-1, taskActive:false, taskDone:false, best:0, claimed:false, done1:true }));
+  localStorage.removeItem('car_guard_v1');
+  setTimeout(function(){ location.reload(); }, 700);
+}
+
+/* ==================== 存档备份 ==================== */
+const SAVE_PREFIX = 'car_';
+const SAVE_SALT = 'carle_v3_9f2a';
+
+/* 设备指纹：第一次运行时生成，不随存档导出 */
+function deviceId(){
+  let d = '';
+  try{ d = localStorage.getItem('car_dev_v1') || ''; }catch(e){}
+  if(!d){
+    d = 'd' + Math.random().toString(36).slice(2,10) + Date.now().toString(36);
+    try{ localStorage.setItem('car_dev_v1', d); }catch(e){}
+  }
+  return d;
+}
+/* 简单签名：防止手改存档码刷积分 */
+function saveSig(t, total, pocket, dev){
+  const s = [t, total, pocket, dev, SAVE_SALT].join('|');
+  let h = 0;
+  for(let i=0;i<s.length;i++){ h = (h * 31 + s.charCodeAt(i)) >>> 0; }
+  return h.toString(36) + '_' + s.length.toString(36);
+}
+/* 防御状态：不进存档，本机独立保存 */
+function loadGuard(){
+  let g = { bestTotal:0, imports:0, lastImport:0, lastDev:'', rollbacks:0, lastRollbackDay:'' };
+  try{
+    const s = localStorage.getItem('car_guard_v1');
+    if(s) g = Object.assign(g, JSON.parse(s));
+  }catch(e){}
+  return g;
+}
+function saveGuard(g){ try{ localStorage.setItem('car_guard_v1', JSON.stringify(g)); }catch(e){} }
+
+/* 记录本机历史最高分（水印，不会被导入覆盖） */
+function touchBestTotal(){
+  try{
+    const g = loadGuard();
+    if((state.total || 0) > (g.bestTotal || 0)){
+      g.bestTotal = Math.round(state.total);
+      saveGuard(g);
+    }
+  }catch(e){}
+}
+
+function collectSave(){
+  const o = {};
+  try{
+    for(let i = 0; i < localStorage.length; i++){
+      const k = localStorage.key(i);
+      if(k && k.indexOf(SAVE_PREFIX) === 0 && k !== 'car_save_auto') o[k] = localStorage.getItem(k);
+    }
+  }catch(e){}
+  return o;
+}
+function exportSave(){
+  const d = collectSave();
+  const t = Date.now();
+  const dev = deviceId();
+  const total = parseInt(d['car_total_v1'] || '0', 10) || 0;
+  const pocket = parseInt(d['car_pocket_v2'] || '0', 10) || 0;
+  const payload = { v: 3, t: t, dev: dev, sig: saveSig(t, total, pocket, dev), d: d };
+  return btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+}
+/* 导入前检查，返回 { ok, msg } 或 { ok:true, legacy } */
+function checkImport(code){
+  let data = null;
+  try{
+    const raw = decodeURIComponent(escape(atob(String(code).replace(/\s+/g,''))));
+    data = JSON.parse(raw);
+  }catch(e){
+    return { ok:false, msg:'存档码已损坏或复制不完整' };
+  }
+  if(!data || !data.d) return { ok:false, msg:'存档码格式不对' };
+
+  const g = loadGuard();
+  const now = Date.now();
+  const thisDev = deviceId();
+  const newTotal = parseInt(data.d['car_total_v1'] || '0', 10) || 0;
+  const newPocket = parseInt(data.d['car_pocket_v2'] || '0', 10) || 0;
+
+  /* 测试存档码：dev = TEST，跳过验签与限制（自己发给自己用的） */
+  if(data.dev === 'TEST'){
+    return { ok:true, data, test:true };
+  }
+
+  /* 旧版码：没有签名，按"来历不明"处理，只允许在本机几乎没进度时导入 */
+  if(data.v !== 3 || !data.sig){
+    if((g.bestTotal || 0) > 50000) return { ok:false, msg:'这是旧版存档码，本机已有较高进度，不能导入' };
+    return { ok:true, data, legacy:true };
+  }
+
+  /* 签名校验 */
+  const want = saveSig(data.t, newTotal, newPocket, data.dev);
+  if(want !== data.sig) return { ok:false, msg:'存档码校验失败（可能被修改过）' };
+
+  /* 冷却：两次导入至少间隔 10 分钟 */
+  if(g.lastImport && (now - g.lastImport) < 10*60*1000){
+    const left = Math.ceil((10*60*1000 - (now - g.lastImport)) / 60000);
+    return { ok:false, msg:'导入太频繁，请 ' + left + ' 分钟后再试' };
+  }
+
+  /* 跨设备：本机已有进度就不许导入别人的档 */
+  if(data.dev !== thisDev){
+    if((g.bestTotal || 0) > 50000){
+      return { ok:false, msg:'本机已有较高进度，不能导入其他设备的存档' };
+    }
+    if(g.lastDev && g.lastDev === data.dev && (now - (g.lastImport||0)) < 30*24*3600*1000){
+      return { ok:false, msg:'这个设备的存档 30 天内只能导入一次' };
+    }
+  }
+
+  /* 同设备回档：低于本机历史最高分太多，算"回档"，每天限 1 次、共 3 次 */
+  if(data.dev === thisDev && (g.bestTotal || 0) > 0 && newTotal < (g.bestTotal * 0.85)){
+    const today = todayStr();
+    if(g.lastRollbackDay === today) return { ok:false, msg:'今天已经回档过一次了，明天再来' };
+    if((g.rollbacks || 0) >= 3) return { ok:false, msg:'回档次数已用完（最多 3 次）' };
+    return { ok:true, data, rollback:true };
+  }
+
+  return { ok:true, data };
+}
+
+function doImport(data, opts){
+  let n = 0;
+  Object.keys(data.d).forEach(k=>{
+    if(k.indexOf(SAVE_PREFIX) === 0){
+      localStorage.setItem(k, data.d[k]);
+      n++;
+    }
+  });
+  const g = loadGuard();
+  const now = Date.now();
+  g.imports = (g.imports || 0) + 1;
+  g.lastImport = now;
+  g.lastDev = data.dev || '';
+  if(opts && opts.rollback){
+    g.rollbacks = (g.rollbacks || 0) + 1;
+    g.lastRollbackDay = todayStr();
+  }
+  saveGuard(g);
+  return n;
+}
+function openSaveModal(){
+  $('saveTip').textContent = '';
+  $('saveInput').value = '';
+  $('saveCode').value = '';
+  try{ touchBestTotal(); }catch(e){}
+  try{
+    const g = loadGuard();
+    const left = Math.max(0, 3 - (g.rollbacks || 0));
+    $('saveGuard').innerHTML =
+      '本机历史最高 <b>' + fmtAmt(g.bestTotal || 0) + '</b>　' +
+      '已导入 <b>' + (g.imports || 0) + '</b> 次　' +
+      '回档剩余 <b>' + left + '</b> 次';
+  }catch(e){}
+  $('saveModal').classList.add('show');
+}
+function closeSaveModal(){ $('saveModal').classList.remove('show'); }
+
+$('saveExport').addEventListener('click', function(){
+  try{
+    const code = exportSave();
+    $('saveCode').value = code;
+    const keys = Object.keys(collectSave()).length;
+    $('saveTip').textContent = '已生成（' + keys + ' 项数据，' + code.length + ' 字符），记得复制保存';
+  }catch(e){ $('saveTip').textContent = '导出失败：' + e.message; }
+});
+$('saveCopy').addEventListener('click', function(){
+  const ta = $('saveCode');
+  if(!ta.value){ $('saveTip').textContent = '先点「导出存档码」'; return; }
+  ta.select();
+  try{
+    document.execCommand('copy');
+    $('saveTip').textContent = '已复制到剪贴板 ✅';
+  }catch(e){
+    $('saveTip').textContent = '请长按上面的框手动复制';
+  }
+});
+$('saveImport').addEventListener('click', function(){
+  const code = $('saveInput').value.trim();
+  if(!code){ $('saveTip').textContent = '先粘贴存档码'; return; }
+  try{
+    const chk = checkImport(code);
+    if(!chk.ok){ $('saveTip').textContent = '❌ ' + chk.msg; return; }
+    if(chk.test && !confirm('这是 TEST 测试存档（全图鉴 + 99 亿积分）。\n导入会覆盖当前进度，确定吗？')) return;
+    if(chk.rollback && !confirm('这个存档比你的历史最高分低。\n导入算一次「回档」，每天只能 1 次、总共 3 次。\n确定要回档吗？')) return;
+    if(!confirm('恢复存档会覆盖当前进度，确定吗？')) return;
+    const n = doImport(chk.data, chk);
+    $('saveTip').textContent = '恢复成功，共 ' + n + ' 项，正在重新加载…';
+    setTimeout(function(){ location.reload(); }, 900);
+  }catch(e){
+    $('saveTip').textContent = '❌ 恢复失败：' + e.message;
+  }
+});
+$('saveClose').addEventListener('click', closeSaveModal);
 
 /* ==================== 可领取统计（入口高亮） ==================== */
 function countReady(){
@@ -4029,6 +4725,11 @@ function bindComboHide(){
    · 最近赢得太多 → 高倍门、彩金、满贯出现概率降低
    · 最近输得太惨 → 高倍门出现概率回升
    · 开局前 8 局给一点甜头（高倍门略高） */
+/* 本局押了几个门（全押=12） */
+function betCoverage(){
+  try{ return state.bets.filter(v=> v > 0).length; }catch(e){ return 0; }
+}
+
 function updateBalance(){
   if(!state.bal) state.bal = { s: [], w: [], bias: 0 };
   if(!state.bal.s) state.bal.s = [];
@@ -4044,14 +4745,27 @@ function updateBalance(){
     want = -0.07;
   } else if(sumS >= 20000){
     const rtp = sumW / sumS;
-    if(rtp > 1.00)      want =  Math.min(0.40, (rtp - 1.00) * 1.10);
+    if(rtp > 0.98)      want =  Math.min(0.50, (rtp - 0.98) * 2.60);
     else if(rtp < 0.90) want = -Math.min(0.18, (0.90 - rtp) * 0.55);
   } else if(n < 25){
     want = -0.04;
   }
 
+  /* 覆盖面越广，高倍格越难出（全押不再稳赚） */
+  const cov = betCoverage();
+  let covBias = 0;
+  if(cov >= 12)      covBias =  0.18;
+  else if(cov >= 10) covBias =  0.14;
+  else if(cov >= 8)  covBias =  0.10;
+  else if(cov >= 6)  covBias =  0.05;
+  else if(cov > 0 && cov <= 3) covBias = -0.04;   /* 只押少数门：给一点优质格 */
+  state.bal.cov = cov;
+  want += covBias;
+
   const prev = state.bal.bias || 0;
   state.bal.bias = prev * 0.65 + want * 0.35;
+  if(state.bal.bias > 0.60) state.bal.bias = 0.60;
+  if(state.bal.bias < -0.25) state.bal.bias = -0.25;
   recalcWeights();
 }
 
@@ -4639,7 +5353,8 @@ async function gameLoop(){
     state.stats.betTotal += stake;
     saveStats();
     if(stake > 0){
-      let poolRate = 0.03;
+      /* 进池率 3% → 8%，大注也能把池子喂饱 */
+      let poolRate = 0.08;
       try{ poolRate += codexBonus().pool / 1000; }catch(e){}
       state.pool += stake * poolRate;
       addTaskProgress('bet', stake);       // 任务：下注额
@@ -4710,39 +5425,48 @@ async function runRound(){
     paintTrail(pos);
     SFX.tick(1 - delay/100);
     await sleep(delay);
-    const p = s/steps;
-    if(p<0.15) delay = 100 - p/0.15*55;
-    else if(p<0.85) delay = 45;
-    else delay = 45 + (p-0.85)/0.15*55;
+    const left = steps - 1 - s;
+    if(left <= 8)      delay = 45 + (8 - left) * 20;   /* 逐渐减速：45 → 205 */
+    else if(s < 6)     delay = 100 - s * 9;            /* 起步加速 */
+    else               delay = 45;
   }
 
-  /* 最后三格减速停顿（走完正好落在中奖格） */
-  const tail = [300, 450, 700];
-  const fakeStop = Math.random() < 0.45;      // 45% 概率来一次"差点就中"
+  /* 最后三格减速：300 → 480 → 620，中间那格做"假停" */
+  const tail = [300, 480, 620];
+  const fakeStop = Math.random() < 0.5;       // 50% 概率来一次"差点就中"
   for(let k=0;k<3;k++){
     clearTrail();
     pos = (pos+1)%24;
     runPos = pos;
     litOn(pos);
-    SFX.stop();
-    await sleep(tail[k]);
-    if(fakeStop && k === 1){
-      /* 停在倒数第二格，抖一下再继续 → 制造反转 */
+
+    if(k === 2){
+      /* 最后一格：这一下才是真正的"停"，只响一次 */
+      SFX.stop();
+      cellEls[pos].classList.add('hit');
+      await sleep(520);
+      cellEls[pos].classList.remove('hit');
+    } else {
       SFX.tick(1);
-      await sleep(260);
-      SFX.tick(1);
-      await sleep(320);
+      await sleep(tail[k]);
+      if(fakeStop && k === 1){
+        /* 倒数第二格假停：心跳 + 抖动，然后突然再走一格 */
+        SFX.hold();
+        cellEls[pos].classList.add('fake');
+        await sleep(560);
+        cellEls[pos].classList.remove('fake');
+      }
     }
   }
   clearTrail();
-  /* 兜底：万一因为边界情况没对齐，这里也不会露馅 */
+  /* 最后停在的那一格必须常亮（这里之前被清掉了） */
   if(pos !== targetCell){
-    cellEls[pos].classList.remove('on');
+    cellEls[pos].classList.remove('on','hit');
     pos = targetCell;
-    runPos = pos;
   }
-  litOn(targetCell);
-  SFX.stop();
+  runPos = pos;
+  litOn(pos);
+  cellEls[pos].classList.add('win');
 
   /* 大/小/和的转盘 */
   await animateBs(bsResult);
@@ -4841,7 +5565,11 @@ async function runRound(){
       while(state.recentStakes.length > 10) state.recentStakes.shift();
       const avgStake = state.recentStakes.reduce((a,b)=>a+b,0) / state.recentStakes.length;
       const ratio = Math.min(1, avgStake / Math.max(stake, 1));
-      comboBonus = Math.round(win * (m - 1) * ratio);
+      /* 押得越广，连击越不值钱：全押基本吃不到连击 */
+      const cov = state.bets.filter(v=> v > 0).length;
+      const covFactor = cov >= 10 ? 0.08 : (cov >= 7 ? 0.30 : (cov >= 4 ? 0.55 : 1));
+      state.lastCovFactor = covFactor;
+      comboBonus = Math.round(win * (m - 1) * ratio * covFactor);
       win += comboBonus;
     }
     state.loseStreak = 0;
@@ -4877,7 +5605,15 @@ async function runRound(){
     const parts = [
       { kind:'base', name: cell.type === 'door' ? ('车门赔付 ' + (COLORS[DOORS[cell.door].c].name + BRANDS[DOORS[cell.door].b].name)) : '彩蛋赔付', amt: baseWin }
     ];
-    if(comboBonus > 0) parts.push({ kind:'combo', name: '连击奖励 ' + state.combo + '连 ×' + multNow, amt: comboBonus });
+    if(comboBonus > 0){
+      const cf = state.lastCovFactor || 1;
+      const covN = state.bets.filter(v=> v > 0).length;
+      parts.push({
+        kind:'combo',
+        name: '连击奖励 ' + state.combo + '连 ×' + multNow + (cf < 1 ? ('（押' + covN + '门 · 折减' + Math.round((1-cf)*100) + '%）') : ''),
+        amt: comboBonus
+      });
+    }
     if(codexGain > 0)  parts.push({ kind:'codex', name: '图鉴加成 +' + codexPct + '%', amt: codexGain });
     showSettlePanel(win, parts);
   }
@@ -4975,7 +5711,7 @@ async function animateBs(result){
   }
   BS.forEach(b=> bsEls[b.id].classList.remove('on'));
   bsEls[result.id].classList.add('on');
-  SFX.stop();
+  SFX.bsStop();
   await sleep(260);
 }
 
@@ -5398,7 +6134,13 @@ async function handleSpecial(id, betsSnapshot, stake){
 
   /* 彩金 */
   if(id === 'jackpot'){
-    const amount = Math.floor(state.pool);
+    /* 彩金 = 池子金额，或者 注额×18 的地板价，取大者 */
+    const floorAmt = Math.floor(stake * 12);
+    const amount = Math.max(Math.floor(state.pool), floorAmt);
+    if(amount > state.pool){
+      /* 池子不够的部分由系统补足，池子清零 */
+      state.pool = 0;
+    }
     SFX.jackpot();
     clearDim();
     await suspense(1400, '彩 金', 'JACKPOT ' + amount + ' 分');
@@ -5410,7 +6152,10 @@ async function handleSpecial(id, betsSnapshot, stake){
       SFX.tick(i2/25);
       await sleep(65);
     }
-    state.pool = 0;
+    /* 池子清零（保底赔付时已清零，这里兜底） */
+    if(state.pool !== 0){
+      state.pool = 0;
+    }
     try{ localStorage.setItem('car_pool_v1', '0'); }catch(e){}
     hideBanner();
     lastSpecial = { name:'彩 金', sub:'JACKPOT', doors:[] };
@@ -5477,6 +6222,15 @@ function redeem(){
   const input = $('cdkInput'), st = $('cdkSt');
   const raw = (input.value||'').trim();
   if(!raw){ st.innerHTML = '<span style="color:#ff9b9b">请输入口令</span>'; return; }
+
+  /* —— 预览版调试口令（正式版无效）—— */
+  if(window.__PREVIEW && (raw === '测试99亿' || raw === '测试档' || raw === 'TEST99')){
+    try{ applyTestSave(); }catch(e){}
+    st.innerHTML = '<span style="color:#39b54a">测试存档已写入，正在重载…</span>';
+    input.value = '';
+    return;
+  }
+
   const key = encCode(raw);
   if(!(key in CDK_DATA)){
     st.innerHTML = '<span style="color:#ff9b9b">口令无效</span>';
@@ -5587,7 +6341,11 @@ function addHistory(item){
 
 
 /* 一键全部押注：12 个车标门各押一份 */
-function betAllDoors(amount){
+function betAllDoors(){ 
+  const amount = betUnit();
+  return betAllDoorsAt(amount);
+}
+function betAllDoorsAt(amount){
   if(state.phase !== 'betting'){ setMsg('现在不能押注'); return; }
   const need = amount * 12;
   if(state.total < need){
@@ -5604,16 +6362,7 @@ function betAllDoors(amount){
   render();
 }
 
-(function buildAllBet(){
-  const row = $('allBetRow');
-  if(!row) return;
-  [5, 50, 200, 2000].forEach(function(v){
-    const btn = document.createElement('button');
-    btn.innerHTML = '全押 ' + v + '<span>12 门各押 ' + v + '</span>';
-    btn.addEventListener('click', function(){ betAllDoors(v); });
-    row.appendChild(btn);
-  });
-})();
+
 
 $('btnSkip').addEventListener('click', ()=>{
   if(state.phase === 'betting') skipFlag = true;
@@ -5689,6 +6438,7 @@ document.addEventListener('click', ()=>{
 render();
 renderWins();
 refreshStoryBtn();
+setTimeout(function(){ if(!tourDone()){ try{ startTour(); }catch(e){} } }, 1600);
 checkDebt();
 updateBaoDiUI();
 renderCombo();
@@ -5711,6 +6461,7 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
 
 
 
