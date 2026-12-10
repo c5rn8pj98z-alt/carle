@@ -1073,7 +1073,7 @@
   .comboBadge.show{display:block;animation:comboPulse 1.1s ease-in-out infinite}
   @keyframes comboPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 
-  .chestBtn{
+  .chestBtn{display:none !important;
     position:fixed;right:8px;top:calc(108px + env(safe-area-inset-top));z-index:62;display:none;
     padding:6px 12px;border-radius:12px;cursor:pointer;border:1px solid #d8a13a;
     background:linear-gradient(180deg,#4a3308,#241804);color:#ffd98a;font-size:12px;font-weight:800;
@@ -1213,6 +1213,18 @@
   }
   .achbtn:disabled{background:#243350;color:#5b6f8f;cursor:not-allowed}
   .achbtn.claimed{background:#1c2a44;color:#8fd060;cursor:default}
+
+  /* ============ 保底入口 ============ */
+  #btnBaoDi{position:relative;overflow:hidden}
+  #btnBaoDi #bdTxt{position:relative;z-index:2}
+  #btnBaoDi #bdBar{
+    position:absolute;left:0;bottom:0;height:3px;width:0;display:block;
+    background:linear-gradient(90deg,#f5c451,#ff9f43);border-radius:2px;z-index:1;transition:width .3s;
+  }
+  #btnBaoDi.ready{
+    background:linear-gradient(180deg,#4a3308,#241804);border-color:#d8a13a;color:#ffd98a;
+    box-shadow:0 0 14px rgba(255,200,80,.5);
+  }
 </style>
 </head>
 <body>
@@ -1255,6 +1267,7 @@
   <button id="btnCheckin">📅 签到</button>
   <button id="btnCodex">📔 图鉴</button>
   <button id="btnAch">🏆 成就</button>
+  <button id="btnBaoDi"><span id="bdTxt">🎁 保底 0/5</span><i id="bdBar"></i></button>
   <button id="btnWheel">🎁 转盘</button>
   <button id="btnTasks">📋 任务</button>
   <button id="btnImp">⭐ 挑战</button>
@@ -1425,6 +1438,7 @@
       <tr><td>大众</td><td class="g">×8</td><td class="g">×7</td><td class="g">×4</td></tr>
     </table>
     <p>押注时<b>立即扣除积分</b>，押中按倍率赔付；没押中不退。</p>
+    <p>轨道上高倍门与低倍门<b>交替相邻</b>（例如 ×28 的奔驰红旁边就是 ×4 的大众绿），所以灯停在哪个位置，都不能预判赔率高低，不到最后一格不知道中大还是中小。</p>
 
     <h3>三、大 / 小 / 和</h3>
     <ul>
@@ -1465,7 +1479,39 @@
       <li>500 元 → 50000 分</li>
     </ul>
 
-    <h3>八、不可思议的任务</h3>
+    <h3>八、连击与保底</h3>
+    <p>连续中奖会累积<b>连击</b>，右上角显示徽章：</p>
+    <ul>
+      <li>连中 2 局 ×1.1　连中 3 局 ×1.25</li>
+      <li>连中 5 局 ×1.5　连中 8 局 ×2.0</li>
+      <li>输一局连击归零</li>
+    </ul>
+    <p><b>保底箱</b>：连续输掉 5 局（看过第一幕后只需 3 局），底部「🎁 保底」按钮亮起，进度条走满即可领取：</p>
+    <ul>
+      <li>第 1 次 +5000 积分，第 2、3 次 +10000</li>
+      <li>每天最多领 3 次，0 点重置</li>
+      <li><b>没押注的局不算连败</b></li>
+    </ul>
+
+    <h3>九、每日转盘</h3>
+    <p>底部「🎁 转盘」，每天免费转一次（0 点重置）。奖励含积分、零花钱、免押注券、彩金池加成。</p>
+
+    <h3>十、老板借钱</h3>
+    <p>老板对话里可以借 <b>5 万积分</b>，三天内还 <b>6 万</b>。逾期不还，会从零花钱里扣欠款的 1%。</p>
+
+    <h3>十一、收藏图鉴</h3>
+    <p>底部「📔 图鉴」，共 <b>42 张</b>：</p>
+    <ul>
+      <li><b>常驻 19 张</b>：12 个车标（开到 3 次解锁）+ 7 个彩蛋（开出 1 次解锁）</li>
+      <li><b>赛季 23 张</b>：S1 / S2 / S3 赛季限定，目前显示「待赛季开启」</li>
+      <li>每解锁一张送积分；集齐 12 车标 → 保底箱 +2000；集齐 7 彩蛋 → 彩金池进池 +0.5%</li>
+      <li>4 列 × 8 行分页显示，边框颜色代表稀有度：白 / 绿 / 蓝 / 紫 / 橙 / 金</li>
+    </ul>
+
+    <h3>十二、成就</h3>
+    <p>底部「🏆 成就」，共 36 个，覆盖局数、押注、中奖、单局、连击、彩蛋、图鉴、剧情等。达成后可领 20~600 元零花钱。</p>
+
+    <h3>十三、不可思议的任务</h3>
     <p>点底部「⭐ 挑战」，每天 <b>18:00 重置</b>，共 5 关，必须按顺序领取：</p>
     <ul>
       <li><b>三连必中</b>　连续 3 局中奖（输一局归零）→ 200 元</li>
@@ -1476,7 +1522,7 @@
     </ul>
     <p>全部完成共 <b>2500 元</b>零花钱。进度当天有效，18:00 未领取的作废。</p>
 
-    <h3>九、剧情</h3>
+    <h3>十四、剧情</h3>
     <p>点底部「🎬 剧情」进入剧情回顾，共四幕（第一幕已开放，其余敬请期待）。</p>
     <ul>
       <li>每张画面停留 8 秒，也可点右下角 → 手动跳过</li>
@@ -1485,10 +1531,10 @@
       <li>净赢进度<b>赢了加、输了扣</b>，最低 0，不会变负</li>
     </ul>
 
-    <h3>十、口令兑换</h3>
+    <h3>十五、口令兑换</h3>
     <p>点底部「积分兑换」输入口令即可兑换积分。每个口令有 <b>5 分钟冷却</b>，可重复使用。</p>
 
-    <h3>十一、数据存档</h3>
+    <h3>十六、数据存档</h3>
     <ul>
       <li>积分、零花钱、签到、任务、剧情进度都保存在<b>你自己手机</b>里</li>
       <li>不会上传服务器，别人看不到你的数据</li>
@@ -1560,7 +1606,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v74</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v75</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -1624,9 +1670,9 @@ const BS = [
 const TRACK = new Array(24).fill(null);
 const SPECIAL_POS = { 1:'x2', 4:'x3', 7:'small3', 9:'big3', 12:'fourSeas', 15:'train', 18:'jackpot', 21:'grandSlam', 23:'wipeOut' };
 const NORMAL_POS = [0,2,3,5,6,8,10,11,13,14,16,17,19,20,22];
-const doorCells = [];
-DOORS.forEach((d,i)=>{ for(let k=0;k<d.cells;k++) doorCells.push(i); });
-NORMAL_POS.forEach((pos,i)=>{ TRACK[pos] = { type:'door', door:doorCells[i] }; });
+/* 固定的"大小交替"排布：高倍门和低倍门挨着，位置看不出赔率高低 */
+const RING_DOOR_ORDER = [0, 11, 3, 11, 1, 8, 4, 10, 6, 10, 2, 5, 7, 9, 9];
+NORMAL_POS.forEach((pos,i)=>{ TRACK[pos] = { type:'door', door:RING_DOOR_ORDER[i] }; });
 for(const pos in SPECIAL_POS) TRACK[+pos] = { type:'special', special:SPECIAL_POS[pos] };
 
 const WEIGHTS = new Array(24).fill(0);
@@ -3114,6 +3160,7 @@ function openAch(){
 function closeAch(){ $('achModal').classList.remove('show'); }
 
 $('btnAch').addEventListener('click', openAch);
+$('btnBaoDi').addEventListener('click', openChest);
 $('achClose').addEventListener('click', closeAch);
 
 /* ==================== 收藏图鉴 ==================== */
@@ -3307,23 +3354,48 @@ function renderCombo(){
 
 /* ==================== 保底箱 ==================== */
 function baoDiThreshold(){
-  /* 完成第一幕：3 连败就出箱子；否则 5 连败 */
+  /* 完成第一幕：3 连败就够；否则 5 连败 */
   return (state.perks && state.perks.act1) ? 3 : 5;
 }
-function checkBaoDi(){
-  const need = baoDiThreshold();
-  const btn = $('chestBtn');
-  if(!btn) return;
-  if(state.loseStreak >= need && state.chestUsed < 3){
-    btn.textContent = '🎁 保底箱 +' + (state.chestUsed === 0 ? 5000 : 10000);
-    btn.classList.add('show');
-  } else {
-    btn.classList.remove('show');
+/* 每天重置保底次数 */
+function ensureBaoDiDay(){
+  const t = todayStr();
+  if(state.chestDay !== t){
+    state.chestDay = t;
+    state.chestUsed = 0;
+    saveJson('car_chest_day_v1', { day: t, used: 0 });
   }
 }
+/* 刷新入口按钮的进度条 */
+function updateBaoDiUI(){
+  ensureBaoDiDay();
+  const btn = $('btnBaoDi');
+  if(!btn) return;
+  const need = baoDiThreshold();
+  const cur = Math.min(state.loseStreak, need);
+  const left = 3 - state.chestUsed;
+  const ready = (cur >= need && left > 0);
+
+  const txt = $('bdTxt'), bar = $('bdBar');
+  if(txt){
+    if(left <= 0) txt.textContent = '🎁 保底（今日已满）';
+    else if(ready) txt.textContent = '🎁 领保底箱';
+    else txt.textContent = '🎁 保底 ' + cur + '/' + need;
+  }
+  if(bar) bar.style.width = Math.round(cur / need * 100) + '%';
+  btn.classList.toggle('ready', ready);
+}
+function checkBaoDi(){ updateBaoDiUI(); }
+
 function openChest(){
-  const btn = $('chestBtn');
-  if(!btn || state.loseStreak < baoDiThreshold() || state.chestUsed >= 3) return;
+  ensureBaoDiDay();
+  const need = baoDiThreshold();
+  if(state.chestUsed >= 3){ setMsg('今天的保底箱已经领完了'); return; }
+  if(state.loseStreak < need){
+    setMsg('再输 ' + (need - state.loseStreak) + ' 局就能开保底箱');
+    SFX.lose();
+    return;
+  }
   const allDoors = CODEX.filter(x=> x.kind === 'door').every(x=> codexIsUnlocked(x));
   const reward = (state.chestUsed === 0 ? 5000 : 10000) + (allDoors ? 2000 : 0);
   state.chestUsed++;
@@ -3334,11 +3406,12 @@ function openChest(){
   saveNum('car_total_v1', state.total);
   SFX.win(2);
   setMsg('保底箱开出 +' + fmtAmt(reward) + ' 积分');
-  btn.classList.remove('show');
   render();
   bigWinEffect();
+  updateBaoDiUI();
 }
-$('chestBtn').addEventListener('click', openChest);
+
+
 
 /* ==================== 每日幸运转盘 ==================== */
 const WHEEL_REWARDS = [
@@ -3774,7 +3847,7 @@ async function gameLoop(){
   while(true){
     await waitPaused();
     state.roundNo++;
-    shuffleTrack();                      /* 每局重排车标位置，防止提前预判 */
+
     state.phase = 'betting';
     state.betTimeLeft = 10;
     skipFlag = false;
@@ -3990,8 +4063,8 @@ async function runRound(){
     state.loseStreak = 0;
   } else {
     state.combo = 0;
-    state.loseStreak++;
   }
+  updateBaoDiUI();
 
   const _hrec = state.history[state.history.length - 1];
   if(_hrec) _hrec.win = win;
@@ -4026,9 +4099,10 @@ async function runRound(){
   } else {
     SFX.lose();
     setMsg('未押中');
-    await sleep(400);
-    checkBaoDi();
-    await sleep(300);
+    /* 没押注的局不算连败 */
+    if(stake > 0) state.loseStreak++; else state.loseStreak = state.loseStreak;
+    updateBaoDiUI();
+    await sleep(700);
   }
   render();
   await sleep(300);
@@ -4761,7 +4835,7 @@ render();
 renderWins();
 refreshStoryBtn();
 checkDebt();
-checkBaoDi();
+updateBaoDiUI();
 renderCombo();
 renderHud();
 gameLoop();
@@ -4782,6 +4856,7 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
 
 
 
