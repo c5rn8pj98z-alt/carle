@@ -1062,6 +1062,68 @@
   .impbtn.claimed{background:#1c2a44;color:#5be07a;cursor:default}
   .impall{margin-top:10px;padding-top:10px;border-top:1px dashed #3a2f5e;text-align:center;font-size:11.5px;color:#8fa3c4}
   .impall b{color:#f5c451}
+
+  /* ============ 连击 / 保底 / 转盘 ============ */
+  .comboBadge{
+    position:fixed;right:8px;top:calc(72px + env(safe-area-inset-top));z-index:62;display:none;
+    padding:4px 10px;border-radius:10px;font-size:12px;font-weight:800;letter-spacing:.5px;
+    background:linear-gradient(180deg,#5a2a08,#2a1204);border:1px solid #b8721f;color:#ffce85;
+    box-shadow:0 0 14px rgba(255,150,40,.45);white-space:nowrap;
+  }
+  .comboBadge.show{display:block;animation:comboPulse 1.1s ease-in-out infinite}
+  @keyframes comboPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+
+  .chestBtn{
+    position:fixed;right:8px;top:calc(108px + env(safe-area-inset-top));z-index:62;display:none;
+    padding:6px 12px;border-radius:12px;cursor:pointer;border:1px solid #d8a13a;
+    background:linear-gradient(180deg,#4a3308,#241804);color:#ffd98a;font-size:12px;font-weight:800;
+    box-shadow:0 0 18px rgba(255,200,80,.55);animation:chestGlow 1.3s ease-in-out infinite;
+  }
+  .chestBtn.show{display:block}
+  @keyframes chestGlow{0%,100%{box-shadow:0 0 10px rgba(255,200,80,.4)}50%{box-shadow:0 0 24px rgba(255,200,80,.9)}}
+
+  .wheelmodal{
+    position:fixed;inset:0;z-index:96;display:none;align-items:center;justify-content:center;
+    background:rgba(4,8,16,.88);backdrop-filter:blur(3px);padding:14px;
+  }
+  .wheelmodal.show{display:flex}
+  .wheelcard{
+    position:relative;width:min(400px,94vw);border-radius:20px;padding:18px 16px 16px;
+    background:linear-gradient(165deg,#1d2440,#0b1220);border:1px solid #7a5bd0;
+    box-shadow:0 24px 70px rgba(0,0,0,.85);text-align:center;
+  }
+  .wheelcard h3{margin:0 0 4px;font-size:17px;letter-spacing:4px;
+    background:linear-gradient(180deg,#fff3c4,#f5c451 60%,#c88a12);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .wheelsub{font-size:11.5px;color:#8fa3c4;margin-bottom:12px}
+  .wheelWrap{position:relative;width:230px;height:230px;margin:0 auto 14px}
+  .wheelDisc{
+    width:100%;height:100%;border-radius:50%;position:relative;
+    border:4px solid #f5c451;box-shadow:0 0 26px rgba(245,196,81,.4);
+    transition:transform 4.2s cubic-bezier(.15,.85,.2,1);
+    background:conic-gradient(
+      #e2453f 0deg 45deg, #f0b429 45deg 90deg,
+      #2fa85a 90deg 135deg, #2f7de0 135deg 180deg,
+      #8b5cf6 180deg 225deg, #e2453f 225deg 270deg,
+      #f0b429 270deg 315deg, #2fa85a 315deg 360deg);
+  }
+  .wheelDisc span{
+    position:absolute;left:50%;top:50%;font-size:11px;font-weight:800;color:#fff;
+    text-shadow:0 1px 3px rgba(0,0,0,.7);white-space:nowrap;
+    transform-origin:0 0;
+  }
+  .wheelNeedle{
+    position:absolute;left:50%;top:-6px;transform:translateX(-50%);
+    width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;
+    border-top:20px solid #ffd76a;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6));z-index:3;
+  }
+  .wheelGo{
+    padding:11px 34px;border:0;border-radius:12px;cursor:pointer;font-size:15px;font-weight:900;
+    color:#2b1a00;background:linear-gradient(180deg,#ffd766,#d99b1f);
+  }
+  .wheelGo:disabled{background:#243350;color:#5b6f8f;cursor:not-allowed}
+  .wheelRes{margin-top:10px;font-size:13px;color:#7be08f;min-height:20px;font-weight:700}
+
 </style>
 </head>
 <body>
@@ -1102,6 +1164,7 @@
   <button id="btnBgm">🎵 音乐</button>
   <button id="btnCdk">积分兑换</button>
   <button id="btnCheckin">📅 签到</button>
+  <button id="btnWheel">🎁 转盘</button>
   <button id="btnTasks">📋 任务</button>
   <button id="btnImp">⭐ 挑战</button>
   <button id="btnStory" class="storybtn">🎬 剧情</button>
@@ -1141,6 +1204,23 @@
 
 
 
+
+<div class="comboBadge" id="comboBadge">🔥 2连 ×1.1</div>
+<button class="chestBtn" id="chestBtn">🎁 保底箱</button>
+
+<div class="wheelmodal" id="wheelModal">
+  <div class="wheelcard">
+    <h3>每日转盘</h3>
+    <div class="wheelsub">每天免费转一次 · 次日 0 点重置</div>
+    <div class="wheelWrap">
+      <div class="wheelNeedle"></div>
+      <div class="wheelDisc" id="wheelDisc"></div>
+    </div>
+    <button class="wheelGo" id="wheelGo">转 一 次</button>
+    <div class="wheelRes" id="wheelRes"></div>
+    <div class="tqclose" id="wheelClose">×</div>
+  </div>
+</div>
 
 <div class="hudrestore" id="hudRestore"></div>
 <div class="storyhud" id="storyHud">
@@ -1365,7 +1445,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v71</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v72</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -1435,14 +1515,17 @@ NORMAL_POS.forEach((pos,i)=>{ TRACK[pos] = { type:'door', door:doorCells[i] }; }
 for(const pos in SPECIAL_POS) TRACK[+pos] = { type:'special', special:SPECIAL_POS[pos] };
 
 const WEIGHTS = new Array(24).fill(0);
-TRACK.forEach((cell,i)=>{
-  if(!cell) return;
-  if(cell.type === 'door'){
-    WEIGHTS[i] = DOOR_WEIGHT[cell.door];                 // 每格权重，同一门多格各自计
-  } else {
-    WEIGHTS[i] = SPECIALS.find(s=> s.id === cell.special).w;
-  }
-});
+function recalcWeights(){
+  TRACK.forEach((cell,i)=>{
+    if(!cell){ WEIGHTS[i] = 0; return; }
+    if(cell.type === 'door'){
+      WEIGHTS[i] = DOOR_WEIGHT[cell.door];
+    } else {
+      WEIGHTS[i] = SPECIALS.find(s=> s.id === cell.special).w;
+    }
+  });
+}
+recalcWeights();
 const WEIGHT_SUM = WEIGHTS.reduce((a,b)=>a+b,0);
 const BS_SUM = BS.reduce((a,b)=>a+b.w,0);
 
@@ -1469,8 +1552,41 @@ const state = {
   checkin: (function(){ try{ var s = localStorage.getItem('car_checkin_v1'); return s ? JSON.parse(s) : { last:'', streak:0, days:{} }; }catch(e){ return { last:'', streak:0, days:{} }; } })(),
   tasks: (function(){ try{ var s = localStorage.getItem('car_tasks_v1'); return s ? JSON.parse(s) : null; }catch(e){ return null; } })(),
   story: (function(){ try{ var s = localStorage.getItem('car_story_v1'); return s ? JSON.parse(s) : { ch:1, idx:-1, taskActive:false, taskDone:false, best:0, claimed:false }; }catch(e){ return { ch:1, idx:-1, taskActive:false, taskDone:false, best:0, claimed:false }; } })(),
-  imp: (function(){ try{ var s = localStorage.getItem('car_imp_v1'); return s ? JSON.parse(s) : null; }catch(e){ return null; } })()
+  imp: (function(){ try{ var s = localStorage.getItem('car_imp_v1'); return s ? JSON.parse(s) : null; }catch(e){ return null; } })(),
+  combo: 0,                    /* 连击数 */
+  loseStreak: 0,               /* 连败数 */
+  chestUsed: 0,                /* 本周期已领保底次数 */
+  tickets: (function(){ try{ var v = parseInt(localStorage.getItem('car_ticket_v1'),10); return isNaN(v) ? 0 : v; }catch(e){ return 0; } })(),
+  debt: (function(){ try{ var s = localStorage.getItem('car_debt_v1'); return s ? JSON.parse(s) : null; }catch(e){ return null; } })(),
+  wheelDay: (function(){ try{ return localStorage.getItem('car_wheel_v1') || ''; }catch(e){ return ''; } })(),
+  perks: (function(){ try{ var s = localStorage.getItem('car_perk_v1'); return s ? JSON.parse(s) : {}; }catch(e){ return {}; } })()
 };
+
+/* ---------- 存档工具 ---------- */
+function saveNum(k, v){ try{ localStorage.setItem(k, String(v)); }catch(e){} }
+function saveJson(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+
+/* ---------- 连击倍率 ---------- */
+const COMBO_TIERS = [
+  { n:8, mult:2.0,  name:'超神' },
+  { n:5, mult:1.5,  name:'火热' },
+  { n:3, mult:1.25, name:'连中' },
+  { n:2, mult:1.1,  name:'起步' }
+];
+function comboMult(){
+  for(const t of COMBO_TIERS){ if(state.combo >= t.n) return t.mult; }
+  return 1;
+}
+function comboLabel(){
+  for(const t of COMBO_TIERS){ if(state.combo >= t.n) return t.name; }
+  return '';
+}
+
+/* ---------- 当天标记（0 点重置） ---------- */
+function todayStr(){
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
 const BET_DOOR_MAX = Infinity, BET_TOTAL_MAX = Infinity;   // 无上限
 
 const $ = id=>document.getElementById(id);
@@ -1935,6 +2051,36 @@ const cellEls = [];
   ringEl.appendChild(center);
 })();
 
+/* ===== 轨道洗牌：位置随机，权重跟着格子走（返奖率不变） ===== */
+function renderRingCells(){
+  for(let i=0;i<24;i++){
+    const el = cellEls[i];
+    if(!el) continue;
+    el.className = 'cell';
+    el.classList.remove('on','t1','t2','t3','win','run','hit','pop','traincar','dim');
+    const cell = TRACK[i];
+    if(cell.type === 'door'){
+      el.classList.add('door-cell');
+      el.innerHTML = doorIconHTML(cell.door);
+    } else {
+      const sp = SPECIALS.find(s=> s.id === cell.special);
+      el.classList.add('sp');
+      el.innerHTML = spIconHTML(cell.special) || ('<div class="label">' + sp.label + '</div><div class="sub">' + sp.sub + '</div>');
+    }
+  }
+}
+function shuffleTrack(){
+  const cells = TRACK.slice();
+  for(let i=cells.length-1;i>0;i--){
+    const j = (Math.random()*(i+1))|0;
+    const t = cells[i]; cells[i] = cells[j]; cells[j] = t;
+  }
+  for(let i=0;i<24;i++) TRACK[i] = cells[i];
+  recalcWeights();
+  renderRingCells();
+  litSet = [];
+}
+
 /* 大 / 小 / 和 按钮 */
 const bsEls = {};
 (function buildBs(){
@@ -2224,16 +2370,69 @@ function renderBoss(){
     bossOpt(opts, '没事，老板，瞎喊的。', '', function(){ bossStep = 3; renderBoss(); });
   } else if(bossStep === 2){
     img.style.backgroundImage = 'url("' + BOSS_SCENES.s1 + '")';
-    text.textContent = '老板：上多少？最少 100 的。（你现在零花钱 ' + state.pocket + '）';
+    var debtTxt = state.debt
+      ? '（欠我 ' + fmtAmt(state.debt.owed) + '，' + new Date(state.debt.due).toLocaleDateString() + ' 前还）'
+      : '';
+    text.textContent = '老板：上多少？最少 100 的。（你现在零花钱 ' + state.pocket + '）' + debtTxt;
     bossOpt(opts, '给我 100 的', '（100 零花钱 → 10000 积分）', function(){ giveBoss(100, 10000); });
     bossOpt(opts, '给我上 200 的', '（200 零花钱 → 20000 积分）', function(){ giveBoss(200, 20000); });
     bossOpt(opts, '给我上 500 的', '（500 零花钱 → 50000 积分）', function(){ giveBoss(500, 50000); });
+    if(state.debt && state.debt.owed > 0){
+      bossOpt(opts, '还钱（' + fmtAmt(state.debt.owed) + '）', '（用积分还）', function(){ repayDebt(); });
+    } else {
+      bossOpt(opts, '老板，借我 5 万分', '（三天后还 6 万，不还扣零花钱）', function(){ borrowFromBoss(); });
+    }
   } else if(bossStep === 3){
     img.style.backgroundImage = 'url("' + BOSS_SCENES.leave + '")';
     text.textContent = '老板：……行，玩你的去。';
     setTimeout(closeBoss, 1400);
   }
 }
+function borrowFromBoss(){
+  if(state.debt && state.debt.owed > 0){
+    $('bossText').textContent = '老板：先把上次的还了再说。';
+    return;
+  }
+  state.total += 50000;
+  state.debt = { owed: 60000, due: Date.now() + 3*24*3600*1000 };
+  saveNum('car_total_v1', state.total);
+  saveJson('car_debt_v1', state.debt);
+  bossStep = 4;
+  $('bossImg').style.backgroundImage = 'url("' + BOSS_SCENES.give + '")';
+  $('bossText').textContent = '老板：5 万分拿去，三天内还我 6 万。不还？那别怪我扣你零花钱。';
+  $('bossOpts').innerHTML = '';
+  render();
+  bigWinEffect();
+  setTimeout(closeBoss, 1600);
+}
+function repayDebt(){
+  if(!state.debt || state.debt.owed <= 0) return;
+  if(state.total < state.debt.owed){
+    $('bossText').textContent = '老板：积分不够啊，你现在只有 ' + fmtAmt(state.total) + '。';
+    return;
+  }
+  state.total -= state.debt.owed;
+  state.debt = null;
+  saveNum('car_total_v1', state.total);
+  try{ localStorage.removeItem('car_debt_v1'); }catch(e){}
+  bossStep = 4;
+  $('bossText').textContent = '老板：不错，讲信用。';
+  $('bossOpts').innerHTML = '';
+  render();
+  setTimeout(closeBoss, 1200);
+}
+/* 每天检查欠债是否逾期 */
+function checkDebt(){
+  if(!state.debt || !state.debt.due) return;
+  if(Date.now() > state.debt.due){
+    const fine = Math.min(state.pocket, Math.ceil(state.debt.owed / 100));
+    if(fine > 0) addPocket(-fine);
+    setMsg('老板：欠债逾期，扣了你 ' + fine + ' 元零花钱。');
+    state.debt = null;
+    try{ localStorage.removeItem('car_debt_v1'); }catch(e){}
+  }
+}
+
 function giveBoss(cost, pts){
   /* 零花钱不足 → 提示并结束对话 */
   if(state.pocket < cost){
@@ -2669,6 +2868,14 @@ $('stClaimBtn').addEventListener('click', ()=>{
     st.done1 = true;
     st.mode = 'list';
     saveStory();
+    /* 第一幕通关奖励：保底更快 + 一次性 5 万积分 */
+    if(!state.perks.act1){
+      state.perks.act1 = true;
+      saveJson('car_perk_v1', state.perks);
+      state.total += 50000;
+      saveNum('car_total_v1', state.total);
+      setTimeout(function(){ setMsg('第一幕通关：保底箱门槛降到 3 连败，并奖励 5 万积分！'); }, 600);
+    }
     addPocket(T2_REWARD);
     setMsg('领取成功，零花钱 +' + T2_REWARD + ' 元');
     renderHud(); refreshStoryBtn(); renderStory();
@@ -2676,6 +2883,127 @@ $('stClaimBtn').addEventListener('click', ()=>{
   }
 });
 
+
+
+/* ==================== 连击显示 ==================== */
+function renderCombo(){
+  const el = $('comboBadge');
+  if(!el) return;
+  if(state.combo >= 2){
+    const m = comboMult();
+    el.textContent = '🔥 ' + state.combo + ' 连击 ×' + m + (comboLabel() ? ' ' + comboLabel() : '');
+    el.classList.add('show');
+  } else {
+    el.classList.remove('show');
+  }
+}
+
+/* ==================== 保底箱 ==================== */
+function baoDiThreshold(){
+  /* 完成第一幕：3 连败就出箱子；否则 5 连败 */
+  return (state.perks && state.perks.act1) ? 3 : 5;
+}
+function checkBaoDi(){
+  const need = baoDiThreshold();
+  const btn = $('chestBtn');
+  if(!btn) return;
+  if(state.loseStreak >= need && state.chestUsed < 3){
+    btn.textContent = '🎁 保底箱 +' + (state.chestUsed === 0 ? 5000 : 10000);
+    btn.classList.add('show');
+  } else {
+    btn.classList.remove('show');
+  }
+}
+function openChest(){
+  const btn = $('chestBtn');
+  if(!btn || state.loseStreak < baoDiThreshold() || state.chestUsed >= 3) return;
+  const reward = state.chestUsed === 0 ? 5000 : 10000;
+  state.chestUsed++;
+  state.loseStreak = 0;
+  state.total += reward;
+  saveNum('car_total_v1', state.total);
+  SFX.win(2);
+  setMsg('保底箱开出 +' + fmtAmt(reward) + ' 积分');
+  btn.classList.remove('show');
+  render();
+  bigWinEffect();
+}
+$('chestBtn').addEventListener('click', openChest);
+
+/* ==================== 每日幸运转盘 ==================== */
+const WHEEL_REWARDS = [
+  { id:'p2000',  label:'2000分',  w:22, run(){ state.total += 2000;  return '积分 +2000'; } },
+  { id:'p10000', label:'1万分',   w:10, run(){ state.total += 10000; return '积分 +1万'; } },
+  { id:'k20',    label:'零花20',  w:20, run(){ addPocket(20);        return '零花钱 +20'; } },
+  { id:'k50',    label:'零花50',  w:12, run(){ addPocket(50);        return '零花钱 +50'; } },
+  { id:'ticket', label:'免押券',  w:14, run(){ state.tickets++; saveNum('car_ticket_v1', state.tickets); return '免押注券 ×1'; } },
+  { id:'pool',   label:'池+5%',   w:12, run(){ state.pool = Math.round(state.pool * 1.05); return '彩金池 +5%'; } },
+  { id:'p50000', label:'5万分',   w:7,  run(){ state.total += 50000; return '积分 +5万'; } },
+  { id:'k200',   label:'零花200', w:3,  run(){ addPocket(200);       return '零花钱 +200'; } }
+];
+let wheelSpinning = false;
+function renderWheelLabels(){
+  const disc = $('wheelDisc');
+  if(!disc || disc.dataset.ready) return;
+  disc.dataset.ready = '1';
+  const n = WHEEL_REWARDS.length;
+  WHEEL_REWARDS.forEach((r, i)=>{
+    const span = document.createElement('span');
+    const deg = i * (360/n) + (360/n)/2;
+    span.textContent = r.label;
+    span.style.transform = 'rotate(' + (deg - 90) + 'deg) translate(78px) rotate(' + (90 - deg) + 'deg) translate(-50%,-50%)';
+    disc.appendChild(span);
+  });
+}
+function wheelAvailable(){ return state.wheelDay !== todayStr(); }
+function openWheel(){
+  renderWheelLabels();
+  const go = $('wheelGo');
+  go.disabled = !wheelAvailable();
+  go.textContent = state.wheelDay === todayStr() ? '今天已转' : '转 一 次';
+  $('wheelRes').textContent = '';
+  $('wheelModal').classList.add('show');
+  impCountdown && null;
+}
+function closeWheel(){ $('wheelModal').classList.remove('show'); }
+function spinWheel(){
+  if(wheelSpinning || !wheelAvailable()) return;
+  wheelSpinning = true;
+  const go = $('wheelGo');
+  go.disabled = true;
+  go.textContent = '转动中…';
+
+  /* 按权重抽一个 */
+  const sum = WHEEL_REWARDS.reduce((a, r)=> a + r.w, 0);
+  let r = Math.random() * sum, idx = 0;
+  for(let i=0;i<WHEEL_REWARDS.length;i++){
+    r -= WHEEL_REWARDS[i].w;
+    if(r <= 0){ idx = i; break; }
+  }
+  const n = WHEEL_REWARDS.length;
+  const per = 360 / n;
+  /* 指针在正上方，转盘逆时针？这里让目标扇区中点对准正上方 */
+  const targetDeg = 360 * 5 + (360 - (idx * per + per/2));
+  const disc = $('wheelDisc');
+  disc.style.transition = 'transform 4.2s cubic-bezier(.15,.85,.2,1)';
+  disc.style.transform = 'rotate(' + targetDeg + 'deg)';
+
+  const tick = setInterval(()=> SFX.tick(0.5), 120);
+  setTimeout(()=>{
+    clearInterval(tick);
+    const res = WHEEL_REWARDS[idx].run();
+    state.wheelDay = todayStr();
+    try{ localStorage.setItem('car_wheel_v1', state.wheelDay); }catch(e){}
+    $('wheelRes').textContent = '🎉 ' + res;
+    go.textContent = '今天已转';
+    SFX.win(2);
+    wheelSpinning = false;
+    render();
+  }, 4300);
+}
+$('btnWheel').addEventListener('click', openWheel);
+$('wheelClose').addEventListener('click', closeWheel);
+$('wheelGo').addEventListener('click', spinWheel);
 
 /* ==================== 不可思议的任务 ==================== */
 const IMP_DEFS = [
@@ -3034,6 +3362,7 @@ async function gameLoop(){
   while(true){
     await waitPaused();
     state.roundNo++;
+    shuffleTrack();                      /* 每局重排车标位置，防止提前预判 */
     state.phase = 'betting';
     state.betTimeLeft = 10;
     skipFlag = false;
@@ -3140,6 +3469,7 @@ async function runRound(){
 
   /* 最后三格减速停顿（走完正好落在中奖格） */
   const tail = [300, 450, 700];
+  const fakeStop = Math.random() < 0.45;      // 45% 概率来一次"差点就中"
   for(let k=0;k<3;k++){
     clearTrail();
     pos = (pos+1)%24;
@@ -3147,6 +3477,13 @@ async function runRound(){
     litOn(pos);
     SFX.stop();
     await sleep(tail[k]);
+    if(fakeStop && k === 1){
+      /* 停在倒数第二格，抖一下再继续 → 制造反转 */
+      SFX.tick(1);
+      await sleep(260);
+      SFX.tick(1);
+      await sleep(320);
+    }
   }
   clearTrail();
   /* 兜底：万一因为边界情况没对齐，这里也不会露馅 */
@@ -3213,9 +3550,25 @@ async function runRound(){
     if(cell.special === 'big3'   && spWin > 0) addTaskProgress('big3', 1);
   }
 
+  /* ---- 连击倍率 ---- */
+  let comboBonus = 0;
+  if(win > 0){
+    state.combo++;
+    const m = comboMult();
+    if(m > 1){
+      comboBonus = Math.round(win * (m - 1));
+      win += comboBonus;
+    }
+    state.loseStreak = 0;
+  } else {
+    state.combo = 0;
+    state.loseStreak++;
+  }
+
   const _hrec = state.history[state.history.length - 1];
   if(_hrec) _hrec.win = win;
   renderWins();
+  renderCombo();
 
   /* 不可思议的任务统计 */
   try{
@@ -3235,7 +3588,9 @@ async function runRound(){
     storyOnRound(win, stake);              // 剧情任务
     SFX.win(win >= stake*8 ? 2 : 1);
     addWin(win, { sp: cell.type==='door'?null:cell.special, door: cell.type==='door'?cell.door:null, bs: bsResult.id });
-    setMsg(`中奖 +${win}`);
+    setMsg(comboBonus > 0
+      ? `中奖 +${win}（${comboLabel()} ${state.combo}连击 ×${comboMult()}）`
+      : `中奖 +${win}`);
     await addWinAnimated(win);
     speak('中奖 ' + win);
     render();
@@ -3243,7 +3598,9 @@ async function runRound(){
   } else {
     SFX.lose();
     setMsg('未押中');
-    await sleep(700);
+    await sleep(400);
+    checkBaoDi();
+    await sleep(300);
   }
   render();
   await sleep(300);
@@ -3973,6 +4330,9 @@ document.addEventListener('click', ()=>{
 render();
 renderWins();
 refreshStoryBtn();
+checkDebt();
+checkBaoDi();
+renderCombo();
 renderHud();
 gameLoop();
 </script>
@@ -3992,6 +4352,7 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
 
 
 
