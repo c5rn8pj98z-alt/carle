@@ -411,6 +411,14 @@
   }
 
   /* ================= 手机横屏（左右布局） ================= */
+  /* 横屏：新加的两排按钮隐藏，保持原来的左右布局 */
+  @media (orientation: landscape) and (max-height: 560px){
+    .doorsWrap{grid-area:d; width:100%; display:block}
+    .doorsWrap .doors{width:100%}
+    .rowBets{display:none}
+    .colBets,.allbetBottom{display:none}
+  }
+
   @media (orientation: landscape) and (max-height: 560px){
     body{
       display:grid;
@@ -988,15 +996,14 @@
   }
   .cell.dim{opacity:.22; filter:saturate(.35) brightness(.8)}
 
-  .allbet{display:flex;gap:3px;width:100%;flex:0 0 auto;margin-top:1px}
-  .allbet button{
-    flex:1;padding:3px 0;border-radius:6px;cursor:pointer;white-space:nowrap;
-    font-size:clamp(8px,2vw,10.5px);font-weight:700;color:#bcd9ff;
-    background:linear-gradient(180deg,#1a2942,#121c2f);border:1px solid #2a3d5e;
+  .allbetBottom{width:min(95vw,80vh,780px);display:flex;gap:5px;margin:0 0 4px}
+  .allbetBottom button{
+    flex:1;padding:7px 0;border-radius:8px;cursor:pointer;white-space:nowrap;
+    font-size:clamp(9px,1.2vw,11px);font-weight:800;color:#ffd9a8;
+    background:linear-gradient(180deg,#3a2a12,#241a0c);border:1px solid #6b4f22;
   }
-  .allbet button:hover{background:linear-gradient(180deg,#233a5c,#17253d);border-color:#3f5f92}
-  .allbet button:active{transform:scale(.95)}
-  .allbet button:disabled{opacity:.4;cursor:not-allowed}
+  .allbetBottom button:active{transform:scale(.96)}
+  .allbetBottom button span{display:block;font-size:8px;color:#b8915a;font-weight:400}
 
   .hcol.miss{opacity:.52}
   .hcol.miss .hicon{border-color:#2a3d5e;box-shadow:none;background:#0d1626}
@@ -1083,6 +1090,7 @@
   <div class="doors" id="doors"></div>
 </div>
 <div class="colBets" id="colBets"></div>
+<div class="allbetBottom" id="allBetRow"></div>
 <div class="chips" id="chips"></div>
 
 <div class="controls">
@@ -1357,7 +1365,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v70</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v71</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -1922,12 +1930,6 @@ const cellEls = [];
       <div class="stat"><div class="k">彩金池</div><div class="v pool" id="vPool">0</div></div>
     </div>
     <div class="bs" id="bsRow"></div>
-    <div class="allbet" id="allBetRow">
-      <button data-all="1">全压 1</button>
-      <button data-all="10">全压 10</button>
-      <button data-all="100">全压 100</button>
-      <button data-all="1000">全压 1000</button>
-    </div>
     <div class="bar"><i id="barFill"></i></div>
     <div class="msg" id="msg">准备中…</div>`;
   ringEl.appendChild(center);
@@ -3886,13 +3888,14 @@ function betAllDoors(amount){
   render();
 }
 
-(function bindAllBet(){
+(function buildAllBet(){
   const row = $('allBetRow');
   if(!row) return;
-  row.addEventListener('click', function(e){
-    const btn = e.target.closest('button');
-    if(!btn) return;
-    betAllDoors(parseInt(btn.dataset.all, 10) || 1);
+  [1, 100, 1000].forEach(function(v){
+    const btn = document.createElement('button');
+    btn.innerHTML = '全押 ' + v + '<span>12 门各押 ' + v + '</span>';
+    btn.addEventListener('click', function(){ betAllDoors(v); });
+    row.appendChild(btn);
   });
 })();
 
@@ -3989,6 +3992,7 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
 
 
 
