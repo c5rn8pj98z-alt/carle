@@ -1541,6 +1541,7 @@
       <tr><td>大众</td><td class="g">×8</td><td class="g">×7</td><td class="g">×4</td></tr>
     </table>
     <p>押注时<b>立即扣除积分</b>，押中按倍率赔付；没押中不退。</p>
+    <p>筹码四档：<b>5 / 50 / 200 / 2000</b>；「全押」按钮也是这四档，一次押满 12 个门。</p>
     <p>轨道上高倍门与低倍门<b>交替相邻</b>（例如 ×28 的奔驰红旁边就是 ×4 的大众绿），所以灯停在哪个位置，都不能预判赔率高低，不到最后一格不知道中大还是中小。</p>
 
     <h3>三、大 / 小 / 和</h3>
@@ -1729,7 +1730,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v81</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v82</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -1822,7 +1823,7 @@ const state = {
   bsBets: { big:0, small:0, tie:0 },
   lastBets: new Array(12).fill(0),
   lastBs: { big:0, small:0, tie:0 },
-  chip: 10,
+  chip: 50,
   pool: (function(){ try{ var v = parseInt(localStorage.getItem('car_pool_v1'),10); return isNaN(v) ? 300 : v; }catch(e){ return 300; } })(),
   phase: 'idle',
   history: [],
@@ -2465,10 +2466,11 @@ function betGroup(ids){
 })();
 
 /* 筹码 */
-const CHIPS=[1,10,100,1000], chipsEl=$('chips');
+const CHIPS=[5,50,200,2000], chipsEl=$('chips');
+if(CHIPS.indexOf(state.chip) < 0) state.chip = 50;
 CHIPS.forEach(v=>{
   const el=document.createElement('div');
-  el.className='chip'+(v===10?' active':'');
+  el.className='chip'+(v===50?' active':'');
   el.textContent=v;
   el.addEventListener('click',()=>{
     state.chip=v;
@@ -5195,7 +5197,7 @@ function betAllDoors(amount){
 (function buildAllBet(){
   const row = $('allBetRow');
   if(!row) return;
-  [1, 100, 1000].forEach(function(v){
+  [5, 50, 200, 2000].forEach(function(v){
     const btn = document.createElement('button');
     btn.innerHTML = '全押 ' + v + '<span>12 门各押 ' + v + '</span>';
     btn.addEventListener('click', function(){ betAllDoors(v); });
@@ -5299,6 +5301,7 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
 
 
 
