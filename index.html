@@ -707,7 +707,8 @@
   .storyshade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.06) 35%,rgba(0,0,0,.55))}
 
   /* 章节卡片 */
-  .storytitle{position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;padding:0 7%}
+  .storytitle{position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;
+    padding:calc(env(safe-area-inset-top) + 26px) 7% calc(env(safe-area-inset-bottom) + 14px)}
   .storytitle.on{display:flex}
   .stbar{
     width:min(78%,520px);padding:16px 30px;border-radius:14px;
@@ -722,7 +723,8 @@
 
   /* 任务卡 / 领取卡 */
   .storytask,.storyclaim{
-    position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;padding:0 6%;
+    position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;
+    padding:calc(env(safe-area-inset-top) + 14vh) 6% calc(env(safe-area-inset-bottom) + 10px);
   }
   .storytask.on,.storyclaim.on{display:flex}
   .stcard{
@@ -755,7 +757,7 @@
 
   /* 按钮 */
   .storynext,.storyprev{
-    position:absolute;bottom:18px;width:46px;height:46px;border-radius:50%;cursor:pointer;
+    position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));width:48px;height:48px;border-radius:50%;cursor:pointer;
     display:flex;align-items:center;justify-content:center;font-size:22px;
     background:rgba(8,14,26,.6);border:1px solid rgba(255,255,255,.3);color:#e8f1ff;
     backdrop-filter:blur(3px);z-index:6;
@@ -764,7 +766,7 @@
   .storyprev{left:18px}
   .storynext:active,.storyprev:active{transform:scale(.92)}
   .storyclose{
-    position:absolute;right:14px;top:14px;width:34px;height:34px;border-radius:50%;cursor:pointer;
+    position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top));width:36px;height:36px;border-radius:50%;cursor:pointer;
     display:flex;align-items:center;justify-content:center;font-size:19px;
     background:rgba(8,14,26,.6);border:1px solid rgba(255,255,255,.25);color:#cfd9ea;z-index:6;
   }
@@ -825,7 +827,7 @@
   .acttag.done{color:#5be07a;border-color:rgba(91,224,122,.5)}
   .acttag.doing{color:#f5c451;border-color:rgba(245,196,81,.5)}
   .storyback{
-    position:absolute;left:14px;top:14px;padding:5px 12px;border-radius:9px;cursor:pointer;
+    position:absolute;left:14px;top:calc(14px + env(safe-area-inset-top));padding:7px 14px;border-radius:9px;cursor:pointer;
     font-size:12px;background:rgba(8,14,26,.62);border:1px solid rgba(255,255,255,.25);color:#cfd9ea;z-index:6;
   }
   .storyback.hide{display:none}
@@ -836,8 +838,8 @@
   }
   .acttoast.on{opacity:1}
 
-  .storylist{padding-top:56px;justify-content:flex-start}
-  .acthead{position:absolute;top:18px;left:0;right:0;text-align:center;font-size:15px;
+  .storylist{padding-top:calc(56px + env(safe-area-inset-top));justify-content:flex-start}
+  .acthead{position:absolute;top:calc(18px + env(safe-area-inset-top));left:0;right:0;text-align:center;font-size:15px;
     color:#9fb4d6;letter-spacing:10px;z-index:7}
   img:not([src]), img[src=""]{display:none !important}
 
@@ -936,7 +938,7 @@
 
   /* 剧情字幕 */
   .storycap{
-    position:absolute;left:0;right:0;bottom:86px;z-index:6;display:none;
+    position:absolute;left:0;right:0;bottom:calc(86px + env(safe-area-inset-bottom));z-index:6;display:none;
     justify-content:center;padding:0 18px;pointer-events:none;
   }
   .storycap.on{display:flex}
@@ -948,7 +950,7 @@
     backdrop-filter:blur(2px);
   }
   .storyskip{
-    position:absolute;right:56px;top:14px;padding:5px 13px;border-radius:9px;cursor:pointer;
+    position:absolute;right:58px;top:calc(14px + env(safe-area-inset-top));padding:7px 14px;border-radius:9px;cursor:pointer;
     font-size:12px;background:rgba(8,14,26,.62);border:1px solid rgba(255,255,255,.25);
     color:#cfd9ea;z-index:7;
   }
@@ -1333,7 +1335,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v66</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v67</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -3899,6 +3901,7 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
 
 
 
