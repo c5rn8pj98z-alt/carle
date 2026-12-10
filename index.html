@@ -896,14 +896,23 @@
   .spSub{font-size:clamp(11px,2.8vw,14px);color:#9fb4d6;letter-spacing:3px}
 
   .winpanel{
-    position:fixed;left:50%;top:calc(6px + env(safe-area-inset-top));
-    transform:translate(-50%,-120%);z-index:78;
-    width:min(92vw,420px);max-height:46vh;overflow:auto;padding:10px 12px 9px;
+    position:fixed;
+    left:50%;transform:translateX(-50%);
+    top:calc(4px + env(safe-area-inset-top));
+    margin-top:0;z-index:78;
+    width:min(92vw,420px);max-height:44vh;overflow:auto;padding:10px 12px 9px;
     border-radius:0 0 16px 16px;background:rgba(7,11,20,.975);
     border:1px solid rgba(245,196,81,.5);border-top:0;box-shadow:0 18px 44px rgba(0,0,0,.8);
-    opacity:0;pointer-events:none;transition:opacity .26s ease,transform .32s cubic-bezier(.2,.9,.3,1);
+    opacity:0;pointer-events:none;visibility:hidden;
   }
-  .winpanel.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+  .winpanel.on{
+    opacity:1;pointer-events:auto;visibility:visible;
+    animation:wpDrop .3s cubic-bezier(.2,.9,.3,1);
+  }
+  @keyframes wpDrop{
+    from{ transform:translate(-50%,-115%); opacity:0 }
+    to  { transform:translate(-50%,0);     opacity:1 }
+  }
   .wpHead{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:9px}
   .wpHead b{font-size:clamp(14px,3.4vw,17px);color:#f5c451;letter-spacing:3px}
   .wpHead span{font-size:11px;color:#8fa3c4}
@@ -1875,7 +1884,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v92</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v93</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -3461,6 +3470,7 @@ function claimAch(id){
   state.achClaimed[id] = true;
   saveJson('car_ach_v1', state.achClaimed);
   playClaimFx('🏆', a.name + '　+' + a.rw + ' 零花钱');
+  try{ updateMenuDot(); }catch(e){}
   addPocket(a.rw);
   setMsg('成就达成：' + a.name + '，零花钱 +' + a.rw + ' 元');
   SFX.win(2);
@@ -3844,6 +3854,7 @@ $('cxNext').addEventListener('click', ()=>{
 let qLevel = 'root';
 
 function qOpen(){
+  try{ updateMenuDot(); }catch(e){}
   $('qpanel').classList.add('show');
   $('qdot').classList.add('hide');
   qRender();
@@ -3858,6 +3869,7 @@ function qToggle(){
 }
 
 function qRender(){
+  try{ updateMenuDot(); }catch(e){}
   const body = $('qbody');
   if(body) body.innerHTML = '';
   $('qback').style.display = (qLevel === 'root') ? 'none' : 'block';
@@ -4135,6 +4147,7 @@ function openChest(){
   render();
   bigWinEffect();
   updateBaoDiUI();
+  try{ updateMenuDot(); }catch(e){}
 }
 
 
@@ -4376,6 +4389,7 @@ function claimImp(id){
   if(nextDef){ im.p[nextDef.id] = 0; saveImp(); }
   try{ playClaimFx('⭐', d.name + '　+' + d.reward + ' 零花钱'); }catch(e){}
   addPocket(d.reward);
+  try{ updateMenuDot(); }catch(e){}
   setMsg('不可思议的成就达成，零花钱 +' + d.reward + ' 元');
   SFX.win(2);
   renderImp();
@@ -4462,6 +4476,7 @@ function claimTask(id){
   saveTasks();
   try{ playClaimFx('📋', def.name + '　+' + def.reward + ' 零花钱'); }catch(e){}
   addPocket(def.reward);
+  try{ updateMenuDot(); }catch(e){}
   setMsg('任务完成，零花钱 +' + def.reward + ' 元');
   renderTasks();
 }
@@ -5696,6 +5711,7 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
 
 
 
