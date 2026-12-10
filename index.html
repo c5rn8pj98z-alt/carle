@@ -1318,7 +1318,12 @@
   @media (orientation: portrait){
     .histbar,.wins{gap:4px;padding:4px 6px}
     .histbar .hlabel,.wins .wlabel{width:24px;flex:0 0 24px;text-align:center;padding-top:8px;font-size:8px;line-height:1.1}
-    .hist,.wlist{gap:2px !important;overflow:hidden !important;flex:1}
+    .hist,.wlist{
+      gap:2px !important;flex:1;
+      overflow-x:auto !important;overflow-y:hidden !important;
+      -webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x;
+    }
+    .hist::-webkit-scrollbar,.wlist::-webkit-scrollbar{display:none;height:0}
     .hist .hcol,.wlist .hcol{
       flex:0 0 40px !important;width:40px !important;min-width:40px !important;max-width:40px !important;
       padding:0 !important;gap:3px;overflow:hidden;
@@ -1828,7 +1833,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v85</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v86</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -5450,6 +5455,7 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
 
 
 
