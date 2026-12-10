@@ -1412,6 +1412,22 @@
     box-shadow:0 0 18px rgba(245,196,81,.6);animation:claimGlow 1.25s ease-in-out infinite;
   }
   .cxdclaim:active{transform:scale(.97)}
+
+  /* ============ 结算明细 ============ */
+  .wpRow.settle{grid-template-columns:24px 1fr auto !important;align-items:center}
+  .wpRow.settle .icon{display:flex;align-items:center;justify-content:center}
+  .wpRow.settle .dot{width:9px;height:9px;border-radius:50%;display:block;background:#7be08f;box-shadow:0 0 8px rgba(123,224,143,.7)}
+  .wpRow.settle .dot.combo{background:#ff9f43;box-shadow:0 0 8px rgba(255,159,67,.8)}
+  .wpRow.settle .dot.codex{background:#7cc4ff;box-shadow:0 0 8px rgba(124,196,255,.8)}
+  .wpRow.settle .dot.bal{background:#ff8e8e;box-shadow:0 0 8px rgba(255,142,142,.8)}
+  .wpRow.settle .nm{font-size:11.5px;color:#cfe0ff}
+  .wpRow.settle .am{font-size:13px;font-weight:900;color:#7be08f}
+  .wpRow.settle.cmb{border-left:3px solid #ff9f43}
+  .wpRow.settle.cmb .am{color:#ffb968}
+  .wpRow.settle.cdx{border-left:3px solid #7cc4ff}
+  .wpRow.settle.cdx .am{color:#8fd0ff}
+  .wpRow.settle.bal{border-left:3px solid #8fa3c4}
+  .wpRow.settle.bal .am{color:#ff8e8e}
 </style>
 </head>
 <body>
@@ -1834,7 +1850,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v87</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v88</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -4632,6 +4648,9 @@ async function runRound(){
     if(cell.special === 'big3'   && spWin > 0) addTaskProgress('big3', 1);
   }
 
+  /* ---- 结算明细：基础赔付 ---- */
+  const baseWin = win;
+
   /* ---- 连击倍率 ---- */
   let comboBonus = 0;
   if(win > 0){
@@ -4658,12 +4677,13 @@ async function runRound(){
   updateBaoDiUI();
 
   /* 图鉴属性加成 */
+  let codexGain = 0, codexPct = 0;
   if(win > 0){
     try{
       const cb = codexBonus();
-      const cbPct = Math.min(cb.winrate + cb.points, 6);
-      const extra = Math.round(win * (cbPct / 100));
-      if(extra > 0) win += extra;
+      codexPct = Math.min(cb.winrate + cb.points, 6);
+      const extra = Math.round(win * (codexPct / 100));
+      if(extra > 0){ win += extra; codexGain = extra; }
     }catch(e){}
   }
 
@@ -4685,11 +4705,27 @@ async function runRound(){
         if(state.bal.k > 1) state.bal.k = 1;
       }
       if(win > 0 && state.bal.k < 1){
+        const _beforeBal = win;
         win = Math.round(win * state.bal.k);
+        window.__balDelta = win - _beforeBal;
+      } else {
+        window.__balDelta = 0;
       }
       saveJson('car_bal_v1', { k: state.bal.k });
     }
   }catch(e){}
+
+  /* ---- 结算明细面板 ---- */
+  if(win > 0){
+    const multNow = comboMult();
+    const parts = [
+      { kind:'base', name: cell.type === 'door' ? ('车门赔付 ' + doorName(cell.door)) : '彩蛋赔付', amt: baseWin }
+    ];
+    if(comboBonus > 0) parts.push({ kind:'combo', name: '连击奖励 ' + state.combo + '连 ×' + multNow, amt: comboBonus });
+    if(codexGain > 0)  parts.push({ kind:'codex', name: '图鉴加成 +' + codexPct + '%', amt: codexGain });
+    if(window.__balDelta < 0) parts.push({ kind:'bal', name: '返奖平衡调节', amt: window.__balDelta });
+    showSettlePanel(win, parts);
+  }
 
   const _hrec = state.history[state.history.length - 1];
   if(_hrec) _hrec.win = win;
@@ -5043,6 +5079,32 @@ function showWinPanel(info, betsSnapshot, total){
   clearTimeout(winPanelTimer);
   const life = Math.max(3000, 1800 + info.doors.length * 260);
   winPanelTimer = setTimeout(()=> panel.classList.remove('on'), life);
+}
+
+/* 本局结算明细 */
+let settleTimer = null;
+function showSettlePanel(total, parts){
+  const panel = $('winPanel');
+  if(!panel) return;
+  $('wpTitle').textContent = '本 局 结 算';
+  $('wpSub').textContent = state.combo >= 2 ? ('连击 ' + state.combo) : '';
+  const list = $('wpList');
+  list.innerHTML = '';
+  parts.forEach(p=>{
+    const row = document.createElement('div');
+    row.className = 'wpRow settle' + (p.kind === 'combo' ? ' cmb' : '') + (p.kind === 'codex' ? ' cdx' : '') + (p.kind === 'bal' ? ' bal' : '');
+    const sign = p.amt >= 0 ? '+' : '';
+    row.innerHTML =
+      '<span class="icon"><i class="dot ' + p.kind + '"></i></span>' +
+      '<span class="nm">' + p.name + '</span>' +
+      '<span class="am">' + sign + fmtAmt(p.amt) + '</span>';
+    list.appendChild(row);
+  });
+  $('wpTotal').textContent = '+' + fmtAmt(total);
+  panel.classList.add('on');
+  clearTimeout(winPanelTimer);
+  clearTimeout(settleTimer);
+  settleTimer = setTimeout(()=> panel.classList.remove('on'), 2600);
 }
 
 function hideWinPanel(){
