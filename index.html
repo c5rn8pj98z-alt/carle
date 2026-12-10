@@ -1255,6 +1255,15 @@
   }
   .cxdprog{font-size:12px;color:#8fa3c4}
   .cxdprog b{color:#7cc4ff}
+
+  .cxdcond{
+    font-size:12.5px;color:#cfe0ff;margin-bottom:8px;line-height:1.6;
+    background:rgba(124,196,255,.07);border:1px solid rgba(124,196,255,.22);
+    border-radius:9px;padding:7px 10px;text-align:left;
+  }
+  .cxdcond b{color:#fff}
+  .cxdbar{height:7px;border-radius:5px;background:#0a1220;border:1px solid #2a3d5e;overflow:hidden;margin-top:4px}
+  .cxdbar i{display:block;height:100%;background:linear-gradient(90deg,#3d7ec9,#7cc4ff);border-radius:5px}
 </style>
 </head>
 <body>
@@ -1356,6 +1365,7 @@
     <div class="cxdemoji" id="cxdEmoji">🍫</div>
     <div class="cxdname" id="cxdName">道具</div>
     <div class="cxdrarity" id="cxdRarity">常驻</div>
+    <div class="cxdcond" id="cxdCond"></div>
     <div class="cxddesc" id="cxdDesc"></div>
     <div class="cxdattr" id="cxdAttr"></div>
     <div class="cxdprog" id="cxdProg"></div>
@@ -1544,12 +1554,21 @@
     <h3>十一、收藏图鉴</h3>
     <p>底部「📔 图鉴」，每张图鉴是<b>一件港片道具</b>，共 42 件：</p>
     <ul>
-      <li><b>常驻 19 件</b>：现在就能收集，解锁条件都写在卡片上（例如「赌神的巧克力」需要中奖 99 次宝马）</li>
-      <li><b>赛季 23 件</b>：S1 / S2 / S3 赛季限定，目前显示「待赛季开启」</li>
-      <li>点击卡片可以看到道具介绍和属性</li>
+      <li><b>常驻 19 件</b>：现在就能收集，每件都写清楚解锁条件（点开卡片可见）</li>
+      <li><b>赛季特殊 3 件</b>：S1 / S2 / S3 各一件，属性待定，等赛季开启</li>
+      <li><b>暂未开放 20 件</b>：占位，后续赛季陆续放出</li>
     </ul>
-    <p>道具属性（中奖率 / 积分收益 / 保底额度）会<b>实时叠加生效</b>，顶部会显示当前总加成。为避免破坏平衡，中奖率与积分加成各自封顶 <b>+12%</b>。</p>
-    <p>示例：<b>赌神的巧克力</b>（金）— 传说赌神周润发在澳门慈善晚会上吃剩下的巧克力，拥有赌神的气息。属性：中奖率 +3%</p>
+    <p>属性种类（不全是加钱）：</p>
+    <ul>
+      <li>中奖率 +%　积分收益 +%</li>
+      <li>保底箱额度 +积分</li>
+      <li>彩金池进池率 +%</li>
+      <li>老板上分汇率 +%（换分更划算）</li>
+      <li>连击倍率 +×（连击更高倍）</li>
+      <li>每日转盘次数 +次</li>
+    </ul>
+    <p>所有属性自动叠加生效，顶部显示当前总加成；中奖率与积分收益各封顶 <b>+12%</b>，连击 +0.4×，转盘 +2 次。</p>
+    <p>示例：<b>赌神的巧克力</b>（金）— 解锁条件「中奖 99 次黄宝马」；属性 中奖率 +3%。</p>
 
     <h3>十二、成就</h3>
     <p>底部「🏆 成就」，共 36 个，覆盖局数、押注、中奖、单局、连击、彩蛋、图鉴、剧情等。达成后可领 20~600 元零花钱。</p>
@@ -1649,7 +1668,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v77</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v78</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -1791,8 +1810,12 @@ const COMBO_TIERS = [
   { n:2, mult:1.1,  name:'起步' }
 ];
 function comboMult(){
-  for(const t of COMBO_TIERS){ if(state.combo >= t.n) return t.mult; }
-  return 1;
+  let base = 1;
+  for(const t of COMBO_TIERS){ if(state.combo >= t.n){ base = t.mult; break; } }
+  if(base <= 1) return 1;
+  let extra = 0;
+  try{ extra = codexBonus().combo / 10; }catch(e){}
+  return Math.round((base + extra) * 100) / 100;
 }
 function comboLabel(){
   for(const t of COMBO_TIERS){ if(state.combo >= t.n) return t.name; }
@@ -2653,6 +2676,11 @@ function checkDebt(){
 }
 
 function giveBoss(cost, pts){
+  try{
+    const b = codexBonus().boss;
+    if(b > 0) pts = Math.round(pts * (1 + b / 100));
+  }catch(e){}
+
   /* 零花钱不足 → 提示并结束对话 */
   if(state.pocket < cost){
     bossStep = 5;
@@ -3207,167 +3235,141 @@ $('btnBaoDi').addEventListener('click', openChest);
 $('achClose').addEventListener('click', closeAch);
 
 /* ==================== 收藏图鉴（港片道具） ==================== */
-/* 属性： winrate=中奖率加成%  points=积分加成%  chest=保底箱额度 */
+/* 属性种类：
+   winrate 中奖率%   points 积分收益%   chest 保底箱额度
+   pool 彩金池进池(0.1%/点)   boss 老板上分汇率%
+   combo 连击倍率(0.1/点)      wheel 每日转盘次数
+   todo  属性待定 */
 const CODEX = [
   /* ---- 常驻 19 件 ---- */
-  { id:'choco', name:'赌神的巧克力', emoji:'🍫', rarity:'金', season:0,
-    desc:'传说赌神周润发在澳门慈善晚会上吃剩下的巧克力，据说还留着他身上的赌神气息。',
-    attrs:[{k:'winrate', v:3}],
-    unlock:{type:'door', door:1, need:99} },
-  { id:'cigar', name:'赌神的雪茄', emoji:'🚬', rarity:'橙', season:0,
-    desc:'抽一半就掐灭的雪茄，赌神说过：留着下一把再点。',
-    attrs:[{k:'winrate', v:2}],
-    unlock:{type:'door', door:0, need:50} },
-  { id:'shades', name:'龙五的墨镜', emoji:'🕶️', rarity:'紫', season:0,
-    desc:'黑社会老大龙五的招牌墨镜，戴上它，别人看不到你在想什么。',
-    attrs:[{k:'points', v:2}],
-    unlock:{type:'sp', sp:'train', need:20} },
-  { id:'card', name:'陈小刀的扑克', emoji:'🃏', rarity:'紫', season:0,
-    desc:'赌侠陈小刀随身带的那张黑桃A，边角已经磨得起毛。',
-    attrs:[{k:'winrate', v:2}],
-    unlock:{type:'sp', sp:'big3', need:10} },
-  { id:'dice', name:'赌圣的骰子', emoji:'🎲', rarity:'金', season:0,
-    desc:'赌圣用它连开十三把大，据说是从庙街一个瞎子手里买的。',
-    attrs:[{k:'winrate', v:4}],
-    unlock:{type:'sp', sp:'jackpot', need:3} },
-  { id:'talis', name:'阿星的特异功能符', emoji:'🧧', rarity:'橙', season:0,
-    desc:'一张被揉皱的黄符，阿星说念三遍就能看穿骰盅。信不信由你。',
-    attrs:[{k:'points', v:3}],
-    unlock:{type:'combo', need:8} },
-  { id:'slipper', name:'三叔的拖鞋', emoji:'🩴', rarity:'蓝', season:0,
-    desc:'被拍过无数次的塑料拖鞋，三叔说：打醒你这个衰仔。',
-    attrs:[{k:'chest', v:3000}],
-    unlock:{type:'loseStreak', need:10} },
-  { id:'glove', name:'大军的白手套', emoji:'🧤', rarity:'蓝', season:0,
-    desc:'大军发牌从不摘手套，因为他手心全是汗。',
-    attrs:[{k:'winrate', v:1}],
-    unlock:{type:'allBet', need:100} },
-  { id:'watch', name:'龙七的怀表', emoji:'⌚', rarity:'紫', season:0,
-    desc:'表盘停在凌晨三点——那是他人生最后一把牌的时间。',
-    attrs:[{k:'points', v:2}],
-    unlock:{type:'betTotal', need:10000000} },
-  { id:'bowtie', name:'荷官的领结', emoji:'🎀', rarity:'绿', season:0,
-    desc:'澳门赌场发的标准领结，洗过太多次已经起球。',
-    attrs:[{k:'points', v:1}],
-    unlock:{type:'games', need:300} },
-  { id:'tower', name:'澳门塔门票', emoji:'🎫', rarity:'绿', season:0,
-    desc:'一张过期门票，票根上写着「赢了下辈子都不用买票」。',
-    attrs:[{k:'winrate', v:1}],
-    unlock:{type:'maxWin', need:100000} },
-  { id:'rope', name:'幸运红绳', emoji:'🧵', rarity:'白', season:0,
-    desc:'三块钱一条的红绳，庙里开过光。掉了就没了。',
-    attrs:[{k:'winrate', v:1}],
-    unlock:{type:'wheel', need:3} },
-  { id:'chipbox', name:'赌场的筹码盒', emoji:'💰', rarity:'紫', season:0,
-    desc:'沉甸甸的铁盒，边角压得变形，曾经装满过一整个包厢的筹码。',
-    attrs:[{k:'points', v:2}],
-    unlock:{type:'winTotal', need:5000000} },
-  { id:'cuff', name:'发牌员的袖扣', emoji:'💎', rarity:'蓝', season:0,
-    desc:'赌场里唯一不许穿短袖的岗位，袖扣是身份的象征。',
-    attrs:[{k:'points', v:1}],
-    unlock:{type:'door', door:11, need:30} },
-  { id:'ace', name:'千王的扑克牌', emoji:'♠️', rarity:'橙', season:0,
-    desc:'一整副牌里少了一张黑桃A——那张在他口袋里。',
-    attrs:[{k:'winrate', v:3}],
-    unlock:{type:'maxWin', need:1000000} },
-  { id:'cup', name:'老千的骰盅', emoji:'🥃', rarity:'蓝', season:0,
-    desc:'杯底夹层能藏两颗骰子，手感好到闭着眼也能摇出想要的点数。',
-    attrs:[{k:'winrate', v:2}],
-    unlock:{type:'sp', sp:'grandSlam', need:1} },
-  { id:'teeth', name:'金牙的牙套', emoji:'🦷', rarity:'绿', season:0,
-    desc:'赢钱的时候他笑得最大声，那颗金牙在灯下晃得人眼花。',
-    attrs:[{k:'chest', v:1000}],
-    unlock:{type:'sp', sp:'wipeOut', need:5} },
-  { id:'glasses', name:'神算的眼镜', emoji:'👓', rarity:'紫', season:0,
-    desc:'镜片上全是划痕，但他说透过它能看到下一张牌。',
-    attrs:[{k:'winrate', v:2}],
-    unlock:{type:'winTotal', need:10000000} },
-  { id:'abacus', name:'赌档老板的算盘', emoji:'🧮', rarity:'蓝', season:0,
-    desc:'噼里啪啦一响，抽水就进账。这声音老板最爱听。',
-    attrs:[{k:'points', v:1}],
-    unlock:{type:'groupBet', need:100} },
+  { id:'choco', name:'赌神的巧克力', emoji:'🍫', rarity:'金', state:'open',
+    desc:'传说赌神周润发在澳门慈善晚会上吃剩下的巧克力，据说还留着他身上的赌神气息。据说他吃完这块巧克力，连赢十七把。',
+    attrs:[{k:'winrate', v:3}], unlock:{type:'door', door:1, need:99} },
+  { id:'cigar', name:'赌神的雪茄', emoji:'🚬', rarity:'橙', state:'open',
+    desc:'抽一半就掐灭的雪茄，赌神说过：留着下一把再点。烟灰缸里堆了十七个这样的半截。',
+    attrs:[{k:'points', v:2}], unlock:{type:'door', door:0, need:50} },
+  { id:'shades', name:'龙五的墨镜', emoji:'🕶️', rarity:'紫', state:'open',
+    desc:'黑社会老大龙五的招牌墨镜。戴上它，别人看不到你在想什么，你也看不到牌。',
+    attrs:[{k:'boss', v:10}], unlock:{type:'sp', sp:'train', need:20} },
+  { id:'card', name:'陈小刀的扑克', emoji:'🃏', rarity:'紫', state:'open',
+    desc:'赌侠陈小刀随身带的那张黑桃A，边角已经磨得起毛，背面还有咖啡渍。',
+    attrs:[{k:'winrate', v:2}], unlock:{type:'sp', sp:'big3', need:10} },
+  { id:'dice', name:'赌圣的骰子', emoji:'🎲', rarity:'金', state:'open',
+    desc:'赌圣用它连开十三把大，据说是从庙街一个瞎子手里买的，只用了一碗牛腩面的钱。',
+    attrs:[{k:'pool', v:2}], unlock:{type:'sp', sp:'jackpot', need:3} },
+  { id:'talis', name:'阿星的特异功能符', emoji:'🧧', rarity:'橙', state:'open',
+    desc:'一张被揉皱的黄符，阿星说念三遍就能看穿骰盅。信不信由你，反正他赢了。',
+    attrs:[{k:'combo', v:2}], unlock:{type:'combo', need:8} },
+  { id:'slipper', name:'三叔的拖鞋', emoji:'🩴', rarity:'蓝', state:'open',
+    desc:'被拍过无数次的塑料拖鞋，三叔说：打醒你这个衰仔。鞋底已经磨得只剩一半。',
+    attrs:[{k:'chest', v:3000}], unlock:{type:'loseStreak', need:10} },
+  { id:'glove', name:'大军的白手套', emoji:'🧤', rarity:'蓝', state:'open',
+    desc:'大军发牌从不摘手套，因为他手心里全是汗。据说这只手套洗过三次，还是白的。',
+    attrs:[{k:'points', v:1}], unlock:{type:'allBet', need:100} },
+  { id:'watch', name:'龙七的怀表', emoji:'⌚', rarity:'紫', state:'open',
+    desc:'表盘停在凌晨三点——那是他人生最后一把牌的时间。秒针到现在都没再走过。',
+    attrs:[{k:'pool', v:1}], unlock:{type:'betTotal', need:10000000} },
+  { id:'bowtie', name:'荷官的领结', emoji:'🎀', rarity:'绿', state:'open',
+    desc:'澳门赌场发的标准领结，洗过太多次已经起球。戴上它，你就成了赌场的一部分。',
+    attrs:[{k:'wheel', v:1}], unlock:{type:'games', need:300} },
+  { id:'tower', name:'澳门塔门票', emoji:'🎫', rarity:'绿', state:'open',
+    desc:'一张过期门票，票根上写着「赢了下辈子都不用买票」。他没能赢。',
+    attrs:[{k:'winrate', v:1}], unlock:{type:'maxWin', need:100000} },
+  { id:'rope', name:'幸运红绳', emoji:'🧵', rarity:'白', state:'open',
+    desc:'三块钱一条的红绳，庙里开过光。掉了就没了，他说掉的那天输了三十万。',
+    attrs:[{k:'chest', v:1000}], unlock:{type:'wheel', need:3} },
+  { id:'chipbox', name:'赌场的筹码盒', emoji:'💰', rarity:'紫', state:'open',
+    desc:'沉甸甸的铁盒，边角压得变形，曾经装满过一整个包厢的筹码，现在只剩两枚。',
+    attrs:[{k:'points', v:2}], unlock:{type:'winTotal', need:5000000} },
+  { id:'cuff', name:'发牌员的袖扣', emoji:'💎', rarity:'蓝', state:'open',
+    desc:'赌场里唯一不许穿短袖的岗位，袖扣是身份的象征，也是收小费的借口。',
+    attrs:[{k:'boss', v:5}], unlock:{type:'door', door:11, need:30} },
+  { id:'ace', name:'千王的扑克牌', emoji:'♠️', rarity:'橙', state:'open',
+    desc:'一整副牌里少了一张黑桃A——那张在他口袋里。他说：牌桌上没有巧合。',
+    attrs:[{k:'winrate', v:3}], unlock:{type:'maxWin', need:1000000} },
+  { id:'cup', name:'老千的骰盅', emoji:'🥃', rarity:'蓝', state:'open',
+    desc:'杯底夹层能藏两颗骰子，手感好到闭着眼也能摇出想要的点数。摇的时候声音很闷。',
+    attrs:[{k:'combo', v:1}], unlock:{type:'sp', sp:'grandSlam', need:1} },
+  { id:'teeth', name:'金牙的牙套', emoji:'🦷', rarity:'绿', state:'open',
+    desc:'赢钱的时候他笑得最大声，那颗金牙在灯下晃得人眼花。输了就用手捂着嘴。',
+    attrs:[{k:'chest', v:1000}], unlock:{type:'sp', sp:'wipeOut', need:5} },
+  { id:'glasses', name:'神算的眼镜', emoji:'👓', rarity:'紫', state:'open',
+    desc:'镜片上全是划痕，但他说透过它能看到下一张牌。医生诊断：只是有点老花。',
+    attrs:[{k:'winrate', v:2}], unlock:{type:'winTotal', need:10000000} },
+  { id:'abacus', name:'赌档老板的算盘', emoji:'🧮', rarity:'蓝', state:'open',
+    desc:'噼里啪啦一响，抽水就进账。这声音老板最爱听，也最怕半夜听见别人拨。',
+    attrs:[{k:'points', v:1}], unlock:{type:'groupBet', need:100} },
 
-  /* ---- S1 赛季 8 件 ---- */
-  { id:'ring', name:'赌神的戒指', emoji:'💍', rarity:'金', season:1,
-    desc:'鸽子蛋大的戒面，据说里面刻着一整副牌。',
-    attrs:[{k:'winrate', v:5}], unlock:{type:'season', need:0} },
-  { id:'suit', name:'高进的西装', emoji:'🤵', rarity:'橙', season:1,
-    desc:'穿了三部电影都没换过的白西装，一点褶子都没有。',
-    attrs:[{k:'points', v:4}], unlock:{type:'season', need:0} },
-  { id:'gun', name:'龙五的手枪', emoji:'🔫', rarity:'紫', season:1,
-    desc:'从不离身，但整部戏里只开过一次。',
-    attrs:[{k:'winrate', v:3}], unlock:{type:'season', need:0} },
-  { id:'lighter', name:'陈小刀的打火机', emoji:'🔥', rarity:'蓝', season:1,
-    desc:'Zippo 开盖那一声响，多少人都学过。',
-    attrs:[{k:'points', v:2}], unlock:{type:'season', need:0} },
-  { id:'cape', name:'赌侠的披风', emoji:'🧥', rarity:'紫', season:1,
-    desc:'赢牌之后甩起来的那件，帅是帅，就是有点热。',
-    attrs:[{k:'winrate', v:3}], unlock:{type:'season', need:0} },
-  { id:'mahjong', name:'三叔的麻将', emoji:'🀄', rarity:'蓝', season:1,
-    desc:'缺了一角的白板，他说缺角的那张最旺。',
-    attrs:[{k:'chest', v:2000}], unlock:{type:'season', need:0} },
-  { id:'acespade', name:'阿星的扑克', emoji:'🂡', rarity:'绿', season:1,
-    desc:'用念力变出来的那张A，摸上去还是热的。',
-    attrs:[{k:'points', v:1}], unlock:{type:'season', need:0} },
-  { id:'goldtooth', name:'赌圣的金牙', emoji:'😁', rarity:'橙', season:1,
-    desc:'笑起来金光闪闪，输了也笑。',
-    attrs:[{k:'winrate', v:4}], unlock:{type:'season', need:0} },
+  /* ---- 赛季特殊道具：每季 1 件，属性待定 ---- */
+  { id:'s1item', name:'赌神的金戒指', emoji:'💍', rarity:'金', state:'season', season:1,
+    desc:'鸽子蛋大的戒面，据说里面刻着一整副牌。赌神摘下它的那一刻，就是通杀的信号。',
+    attrs:[{k:'todo'}], unlock:{type:'season', need:0} },
+  { id:'s2item', name:'澳门赌场钥匙', emoji:'🗝️', rarity:'金', state:'season', season:2,
+    desc:'能打开顶楼包厢的那把钥匙，据说不止一把。拿到它的人，才有资格上桌。',
+    attrs:[{k:'todo'}], unlock:{type:'season', need:0} },
+  { id:'s3item', name:'天命之骰', emoji:'🎲', rarity:'金', state:'season', season:3,
+    desc:'每一面都是六，但别人看不见。传说这颗骰子只认一个主人。',
+    attrs:[{k:'todo'}], unlock:{type:'season', need:0} },
 
-  /* ---- S2 赛季 7 件 ---- */
-  { id:'key', name:'澳门赌场钥匙', emoji:'🗝️', rarity:'金', season:2,
-    desc:'能打开顶楼包厢的那把，据说不止一把。',
-    attrs:[{k:'winrate', v:5}], unlock:{type:'season', need:0} },
-  { id:'g2', name:'千王的丝手套', emoji:'🧤', rarity:'紫', season:2,
-    desc:'薄得能看清指纹，换牌的时候一点声音都没有。',
-    attrs:[{k:'points', v:3}], unlock:{type:'season', need:0} },
-  { id:'patch', name:'老千的眼罩', emoji:'🕶', rarity:'蓝', season:2,
-    desc:'其实那只眼是好的，纯粹为了装。',
-    attrs:[{k:'winrate', v:2}], unlock:{type:'season', need:0} },
-  { id:'tray', name:'荷官的筹码盘', emoji:'🎰', rarity:'橙', season:2,
-    desc:'一晚上要端上百次，手腕早就废了。',
-    attrs:[{k:'points', v:3}], unlock:{type:'season', need:0} },
-  { id:'amulet', name:'大军的护身符', emoji:'🧿', rarity:'蓝', season:2,
-    desc:'挂在脖子上十几年，从来没摘过。',
-    attrs:[{k:'chest', v:3000}], unlock:{type:'season', need:0} },
-  { id:'cutter', name:'龙七的雪茄剪', emoji:'✂️', rarity:'绿', season:2,
-    desc:'银制的，剪口特别利落。人没了，剪子还在。',
-    attrs:[{k:'points', v:1}], unlock:{type:'season', need:0} },
-  { id:'watch2', name:'赌神的金怀表', emoji:'⏱', rarity:'金', season:2,
-    desc:'秒针一直在走，但他从不看时间。',
-    attrs:[{k:'winrate', v:4}], unlock:{type:'season', need:0} },
-
-  /* ---- S3 赛季 8 件 ---- */
-  { id:'hat', name:'赌神降临', emoji:'🎩', rarity:'金', season:3,
-    desc:'他推门进来，所有人都安静了。',
-    attrs:[{k:'winrate', v:6}], unlock:{type:'season', need:0} },
-  { id:'luckydice', name:'天命之骰', emoji:'🎲', rarity:'金', season:3,
-    desc:'每一面都是六，但别人看不见。',
-    attrs:[{k:'winrate', v:5}], unlock:{type:'season', need:0} },
-  { id:'song', name:'四面楚歌', emoji:'🀄', rarity:'橙', season:3,
-    desc:'四面都是他的人，你只剩最后一张牌。',
-    attrs:[{k:'points', v:4}], unlock:{type:'season', need:0} },
-  { id:'nightcar', name:'暗夜飞车', emoji:'🚗', rarity:'紫', season:3,
-    desc:'一路漂移冲进赌场大门，门卫都不敢拦。',
-    attrs:[{k:'winrate', v:3}], unlock:{type:'season', need:0} },
-  { id:'ironchip', name:'铁血筹码', emoji:'🪙', rarity:'蓝', season:3,
-    desc:'纯铁打造，压得桌面都凹了。',
-    attrs:[{k:'points', v:2}], unlock:{type:'season', need:0} },
-  { id:'splash', name:'一掷千金', emoji:'💸', rarity:'紫', season:3,
-    desc:'钱不是钱了，是纸。',
-    attrs:[{k:'chest', v:5000}], unlock:{type:'season', need:0} },
-  { id:'smile', name:'笑到最后', emoji:'😎', rarity:'橙', season:3,
-    desc:'全场都输光了，只有他还在笑。',
-    attrs:[{k:'winrate', v:4}], unlock:{type:'season', need:0} },
-  { id:'trophy', name:'完美收官', emoji:'🏆', rarity:'金', season:3,
-    desc:'最后一局，最后一手，通杀。',
-    attrs:[{k:'points', v:5}], unlock:{type:'season', need:0} }
+  /* ---- 暂未开放 20 件 ---- */
+  { id:'n01', name:'？？？', emoji:'🎁', rarity:'紫', state:'closed', desc:'', attrs:[], unlock:{type:'none'} },
+  { id:'n02', name:'？？？', emoji:'🎁', rarity:'紫', state:'closed', desc:'', attrs:[], unlock:{type:'none'} },
+  { id:'n03', name:'？？？', emoji:'🎁', rarity:'橙', state:'closed', desc:'', attrs:[], unlock:{type:'none'} },
+  { id:'n04', name:'？？？', emoji:'🎁', rarity:'橙色', state:'closed', desc:'', attrs:[], unlock:{type:'none'} },
+  { id:'n05', name:'？？？', emoji:'🎁', rarity:'紫', state:'closed', desc:'', attrs:[], unlock:{type:'none'} },
+  { id:'n06', name:'？？？', emoji:'🎁', rarity:'蓝', state:'closed', desc:'', attrs:[], unlock:{type:'none'} },
+  { id:'n07', name:'？？？', emoji:'🎁', rarity:'蓝', state:'closed', desc:'', attrs:[], unlock:{type:'none'} },
+  { id:'n08', name:'？？？', emoji:'🎁', rarity:'绿', state:'closed', desc:'', attrs:[], unlock:{type:'none'} },
+  { id:'n09', name:'？？？', emoji:'🎁', rarity:'绿', state:'closed', desc:'', attrs:[], unlock:{type:'none'} },
+  { id:'n10', name:'？？？', emoji:'🎁', rarity:'紫', state:'closed', desc:'', attrs:[], unlock:{type:'none'} },
+  { id:'n11', name:'？？？', emoji:'🎁', rarity:'紫', state:'closed', desc:'', attrs:[], unlock:{type:'none'} },
+  { id:'n12', name:'？？？', emoji:'🎁', rarity:'橙', state:'closed', desc:'', attrs:[], unlock:{type:'none'} },
+  { id:'n13', name:'？？？', emoji:'🎁', rarity:'金', state:'closed', desc:'', attrs:[], unlock:{type:'none'} },
+  { id:'n14', name:'？？？', emoji:'🎁', rarity:'金', state:'closed', desc:'', attrs:[], unlock:{type:'none'} },
+  { id:'n15', name:'？？？', emoji:'🎁', rarity:'蓝', state:'closed', desc:'', attrs:[], unlock:{type:'none'} },
+  { id:'n16', name:'？？？', emoji:'🎁', rarity:'紫', state:'closed', desc:'', attrs:[], unlock:{type:'none'} },
+  { id:'n17', name:'？？？', emoji:'🎁', rarity:'绿', state:'closed', desc:'', attrs:[], unlock:{type:'none'} },
+  { id:'n18', name:'？？？', emoji:'🎁', rarity:'橙', state:'closed', desc:'', attrs:[], unlock:{type:'none'} },
+  { id:'n19', name:'？？？', emoji:'🎁', rarity:'金', state:'closed', desc:'', attrs:[], unlock:{type:'none'} },
+  { id:'n20', name:'？？？', emoji:'🎁', rarity:'金', state:'closed', desc:'', attrs:[], unlock:{type:'none'} }
 ];
 
-const CODEX_OPEN_SEASON = 0;   /* 开新赛季改这里：1 = 开 S1，2 = 开 S1+S2 … */
+const CODEX_OPEN_SEASON = 0;   /* 开新赛季改这里：1 = 开 S1 … */
 const RARITY_COLOR = { '白':'#e8eef8', '绿':'#4fd47a', '蓝':'#4a9dff', '紫':'#b47cff', '橙':'#ff9f43', '金':'#f5c451' };
 
+const RARITY_NAME = { 0:'白', 1:'绿', 2:'蓝', 3:'紫', 4:'橙', 5:'金' };
+
+/* ---------- 解锁条件文字 ---------- */
+function codexUnlockText(item){
+  if(item.state === 'closed') return '暂未开放';
+  if(item.unlock.type === 'season') return '待 S' + item.season + ' 赛季开启';
+  const u = item.unlock;
+  const N = fmtAmt(u.need);
+  switch(u.type){
+    case 'door':{
+      const d = DOORS[u.door];
+      const nm = COLORS[d.c].name + BRANDS[d.b].name;
+      return '中奖 ' + N + ' 次「' + nm + '」';
+    }
+    case 'sp':{
+      const sp = SPECIALS.find(s=> s.id === u.sp);
+      return '开出「' + (sp ? sp.label : u.sp) + '」' + N + ' 次';
+    }
+    case 'combo':      return '连中 ' + N + ' 局';
+    case 'games':      return '累计玩 ' + N + ' 局';
+    case 'betTotal':   return '累计押注 ' + N;
+    case 'winTotal':   return '累计中奖 ' + N;
+    case 'maxWin':     return '单局中奖 ' + N;
+    case 'allBet':     return '使用「全押」' + N + ' 次';
+    case 'groupBet':   return '使用单行/单列押注 ' + N + ' 次';
+    case 'wheel':      return '转幸运转盘 ' + N + ' 次';
+    case 'loseStreak': return '连续输掉 ' + N + ' 局';
+    default: return '暂未开放';
+  }
+}
+
 function codexProgress(item){
-  if(item.kind === 'season' || item.unlock.type === 'season') return 0;
+  if(item.state !== 'open') return 0;
   const u = item.unlock, s = state.stats;
   switch(u.type){
     case 'door':       return (s.door && s.door[u.door]) || 0;
@@ -3381,12 +3383,12 @@ function codexProgress(item){
     case 'groupBet':   return s.groupBet || 0;
     case 'wheel':      return s.wheel || 0;
     case 'loseStreak': return s.maxLoseStreak || 0;
-    case 'codexCount': return codexUnlockedCount();
     default: return 0;
   }
 }
 function codexIsUnlocked(item){
-  if(item.unlock.type === 'season'){
+  if(item.state === 'closed') return false;
+  if(item.state === 'season'){
     return item.season <= CODEX_OPEN_SEASON && !!(state.codex.season && state.codex.season[item.season]);
   }
   return codexProgress(item) >= item.unlock.need;
@@ -3394,32 +3396,39 @@ function codexIsUnlocked(item){
 function codexUnlockedCount(){
   return CODEX.filter(x=> codexIsUnlocked(x)).length;
 }
-function codexIsSeason(item){ return item.unlock.type === 'season'; }
 
-/* 图鉴属性合计（封顶，避免破坏平衡） */
+/* ---------- 属性文字 ---------- */
+function attrText(a){
+  if(a.k === 'todo')    return '属性待定';
+  if(a.k === 'winrate') return '中奖率 +' + a.v + '%';
+  if(a.k === 'points')  return '积分收益 +' + a.v + '%';
+  if(a.k === 'chest')   return '保底箱 +' + fmtAmt(a.v);
+  if(a.k === 'pool')    return '彩金池进池 +' + (a.v / 10) + '%';
+  if(a.k === 'boss')    return '老板上分汇率 +' + a.v + '%';
+  if(a.k === 'combo')   return '连击倍率 +' + (a.v / 10) + '×';
+  if(a.k === 'wheel')   return '每日转盘 +' + a.v + ' 次';
+  return '';
+}
+
+/* ---------- 属性合计 ---------- */
 function codexBonus(){
-  let winrate = 0, points = 0, chest = 0;
+  let b = { winrate:0, points:0, chest:0, pool:0, boss:0, combo:0, wheel:0 };
   CODEX.forEach(it=>{
     if(!codexIsUnlocked(it)) return;
-    (it.attrs || []).forEach(a=>{
-      if(a.k === 'winrate') winrate += a.v;
-      else if(a.k === 'points') points += a.v;
-      else if(a.k === 'chest') chest += a.v;
-    });
+    (it.attrs || []).forEach(a=>{ if(b[a.k] !== undefined) b[a.k] += a.v; });
   });
-  return { winrate: Math.min(winrate, 12), points: Math.min(points, 12), chest: chest };
+  b.winrate = Math.min(b.winrate, 12);
+  b.points  = Math.min(b.points, 12);
+  b.combo   = Math.min(b.combo, 4);
+  b.wheel   = Math.min(b.wheel, 2);
+  return b;
 }
 
-/* 命中记录（车标/彩蛋只用于统计） */
-function codexRecord(kind, ref){
-  if(!state.codex) state.codex = { season:{} };
-  if(!state.stats.door) state.stats.door = new Array(12).fill(0);
-}
+function codexRecord(){ /* 保留接口 */ }
 
 /* ---------- 图鉴界面 ---------- */
 let codexPage = 0;
 const CODEX_PER_PAGE = 32;
-let codexSel = null;
 
 function renderCodex(){
   const grid = $('codexGrid');
@@ -3442,9 +3451,9 @@ function renderCodex(){
     if(!unlocked){
       const lock = document.createElement('div');
       lock.className = 'cxlock';
-      if(codexIsSeason(item)){
-        lock.innerHTML = '<div class="q">🔒</div>待 S' + item.season + ' 赛季';
-      } else {
+      if(item.state === 'closed')       lock.innerHTML = '<div class="q">🔒</div>暂未开放';
+      else if(item.state === 'season')  lock.innerHTML = '<div class="q">🔒</div>待 S' + item.season + ' 赛季';
+      else {
         const cur = Math.min(codexProgress(item), item.unlock.need);
         lock.innerHTML = '<div class="q">🔒</div>' + fmtAmt(cur) + ' / ' + fmtAmt(item.unlock.need);
       }
@@ -3455,43 +3464,61 @@ function renderCodex(){
   });
 
   const got = codexUnlockedCount();
-  $('codexSub').innerHTML = '已收集 <b>' + got + '</b> / ' + CODEX.length + '　（本季开放 19 件）';
+  $('codexSub').innerHTML = '已收集 <b>' + got + '</b> / ' + CODEX.length + '　（常驻 19 件 + 赛季 3 件）';
   $('cxPage').textContent = (codexPage + 1) + ' / ' + pages;
   $('cxPrev').disabled = codexPage <= 0;
   $('cxNext').disabled = codexPage >= pages - 1;
 
   const b = codexBonus();
-  $('codexStat').innerHTML = '图鉴加成：中奖率 <b>+' + b.winrate + '%</b>　积分 <b>+' + b.points + '%</b>' + (b.chest ? '　保底 <b>+' + fmtAmt(b.chest) + '</b>' : '');
+  let parts = [];
+  if(b.winrate) parts.push('中奖率 <b>+' + b.winrate + '%</b>');
+  if(b.points)  parts.push('积分 <b>+' + b.points + '%</b>');
+  if(b.chest)   parts.push('保底 <b>+' + fmtAmt(b.chest) + '</b>');
+  if(b.pool)    parts.push('进池 <b>+' + (b.pool/10) + '%</b>');
+  if(b.boss)    parts.push('汇率 <b>+' + b.boss + '%</b>');
+  if(b.combo)   parts.push('连击 <b>+' + (b.combo/10) + '×</b>');
+  if(b.wheel)   parts.push('转盘 <b>+' + b.wheel + '次</b>');
+  $('codexStat').innerHTML = '图鉴加成：' + (parts.length ? parts.join('　') : '暂无');
 }
 
-/* 详情弹层 */
+/* ---------- 详情 ---------- */
 function showCodexDetail(item){
   const box = $('cxdModal');
   if(!box) return;
   const col = RARITY_COLOR[item.rarity] || '#e8eef8';
   const unlocked = codexIsUnlocked(item);
+
   $('cxdEmoji').textContent = item.emoji;
   $('cxdEmoji').style.color = col;
   $('cxdName').textContent = item.name;
   $('cxdName').style.color = col;
-  $('cxdRarity').textContent = item.rarity + (codexIsSeason(item) ? '　S' + item.season + ' 赛季限定' : '　常驻');
-  $('cxdDesc').textContent = item.desc;
+  $('cxdRarity').textContent = item.rarity + '　' +
+    (item.state === 'season' ? 'S' + item.season + ' 赛季限定' : (item.state === 'closed' ? '暂未开放' : '常驻'));
+  $('cxdDesc').textContent = item.desc || '这个道具还没有开放，敬请期待。';
 
-  const attrTxt = (item.attrs || []).map(a=>{
-    if(a.k === 'winrate') return '中奖率 +' + a.v + '%';
-    if(a.k === 'points')  return '积分收益 +' + a.v + '%';
-    if(a.k === 'chest')   return '保底箱 +' + fmtAmt(a.v);
-    return '';
-  }).filter(Boolean).join('　');
-  $('cxdAttr').textContent = attrTxt || '无属性';
+  const attrTxt = (item.attrs || []).map(attrText).filter(Boolean).join('　');
+  $('cxdAttr').textContent = attrTxt || '暂未开放';
+
+  /* 解锁条件 + 进度 */
+  const condEl = $('cxdCond');
+  if(item.state === 'closed'){
+    condEl.innerHTML = '解锁条件：<span style="color:#8fa3c4">暂未开放</span>';
+  } else if(item.state === 'season'){
+    condEl.innerHTML = '解锁条件：<span style="color:#8fa3c4">待 S' + item.season + ' 赛季开启</span>';
+  } else {
+    condEl.innerHTML = '解锁条件：<b style="color:#cfe0ff">' + codexUnlockText(item) + '</b>';
+  }
 
   if(unlocked){
     $('cxdProg').innerHTML = '<span style="color:#7be08f">✅ 已解锁</span>';
-  } else if(codexIsSeason(item)){
-    $('cxdProg').innerHTML = '<span style="color:#8fa3c4">🔒 待 S' + item.season + ' 赛季开启</span>';
-  } else {
+  } else if(item.state === 'open'){
     const cur = Math.min(codexProgress(item), item.unlock.need);
-    $('cxdProg').innerHTML = '解锁进度　<b style="color:#7cc4ff">' + fmtAmt(cur) + ' / ' + fmtAmt(item.unlock.need) + '</b>';
+    const pct = Math.round(cur / item.unlock.need * 100);
+    $('cxdProg').innerHTML =
+      '<div class="cxdbar"><i style="width:' + pct + '%"></i></div>' +
+      '<div style="margin-top:4px">' + fmtAmt(cur) + ' / ' + fmtAmt(item.unlock.need) + '　(' + pct + '%)</div>';
+  } else {
+    $('cxdProg').innerHTML = '<span style="color:#8fa3c4">🔒 未解锁</span>';
   }
   box.classList.add('show');
 }
@@ -3613,12 +3640,24 @@ function renderWheelLabels(){
     disc.appendChild(span);
   });
 }
-function wheelAvailable(){ return state.wheelDay !== todayStr(); }
+function wheelTotalSpins(){
+  const t = todayStr();
+  let extra = 0;
+  try{ extra = codexBonus().wheel; }catch(e){}
+  return 1 + extra;
+}
+function wheelUsedToday(){
+  if(state.wheelDay !== todayStr()) return 0;
+  return state.wheelCount || 0;
+}
+function wheelAvailable(){ return wheelUsedToday() < wheelTotalSpins(); }
 function openWheel(){
   renderWheelLabels();
   const go = $('wheelGo');
   go.disabled = !wheelAvailable();
-  go.textContent = state.wheelDay === todayStr() ? '今天已转' : '转 一 次';
+  go.textContent = wheelAvailable()
+    ? ('转 一 次（剩 ' + (wheelTotalSpins() - wheelUsedToday()) + ' 次）')
+    : '今天已转完';
   $('wheelRes').textContent = '';
   $('wheelModal').classList.add('show');
   impCountdown && null;
@@ -3652,7 +3691,8 @@ function spinWheel(){
     const res = WHEEL_REWARDS[idx].run();
     state.stats.wheel++;
     saveStats();
-    state.wheelDay = todayStr();
+    if(state.wheelDay !== todayStr()){ state.wheelDay = todayStr(); state.wheelCount = 0; }
+    state.wheelCount = (state.wheelCount || 0) + 1;
     try{ localStorage.setItem('car_wheel_v1', state.wheelDay); }catch(e){}
     $('wheelRes').textContent = '🎉 ' + res;
     go.textContent = '今天已转';
@@ -4058,8 +4098,9 @@ async function gameLoop(){
     state.stats.betTotal += stake;
     saveStats();
     if(stake > 0){
-      const allSp = CODEX.filter(x=> x.kind === 'special').every(x=> codexIsUnlocked(x));
-      state.pool += stake * (allSp ? 0.035 : 0.03);
+      let poolRate = 0.03;
+      try{ poolRate += codexBonus().pool / 1000; }catch(e){}
+      state.pool += stake * poolRate;
       addTaskProgress('bet', stake);       // 任务：下注额
     }
 
@@ -5050,6 +5091,7 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
 
 
 
