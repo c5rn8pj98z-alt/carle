@@ -1314,17 +1314,22 @@
   /* ============ 控制按钮字号加粗 ============ */
   .controls button{font-weight:800;letter-spacing:.5px}
 
-  /* ============ 开奖/中奖记录图标对齐 ============ */
+  /* ============ 开奖/中奖记录：列宽与间距完全一致 ============ */
   @media (orientation: portrait){
     .histbar,.wins{gap:4px;padding:4px 6px}
     .histbar .hlabel,.wins .wlabel{width:24px;flex:0 0 24px;text-align:center;padding-top:8px;font-size:8px;line-height:1.1}
-    .hcol,.wcol{width:42px;min-width:42px;flex:0 0 42px;padding:0;gap:3px}
+    .hist,.wlist{gap:2px !important;overflow:hidden !important;flex:1}
+    .hist .hcol,.wlist .hcol{
+      flex:0 0 40px !important;width:40px !important;min-width:40px !important;max-width:40px !important;
+      padding:0 !important;gap:3px;overflow:hidden;
+    }
     .hicon,.wicon{width:26px;height:26px}
+    .hbs{font-size:8px !important;max-width:40px;overflow:hidden;text-overflow:ellipsis}
   }
 
   /* ============ 押车标行 / 全押行：同宽对齐 + 变矮 ============ */
   .colBets,.allbetBottom{
-    width:min(86vw,64vh,620px) !important;
+    width:min(95vw,80vh,780px) !important;
     margin-left:auto !important; margin-right:auto !important;
     gap:4px !important;
   }
@@ -1753,7 +1758,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v83</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v84</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -5324,6 +5329,7 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
 
 
 
