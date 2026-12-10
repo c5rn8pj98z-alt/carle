@@ -1850,7 +1850,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v89</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v90</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -1920,18 +1920,29 @@ NORMAL_POS.forEach((pos,i)=>{ TRACK[pos] = { type:'door', door:RING_DOOR_ORDER[i
 for(const pos in SPECIAL_POS) TRACK[+pos] = { type:'special', special:SPECIAL_POS[pos] };
 
 const WEIGHTS = new Array(24).fill(0);
+let WEIGHT_SUM = 1;
+
+/* bias > 0：高倍门更难出（玩家赢得太多）
+   bias < 0：高倍门更容易出（玩家输得太惨） */
 function recalcWeights(){
+  let bias = 0;
+  try{ if(state && state.bal && state.bal.bias) bias = state.bal.bias; }catch(e){ bias = 0; }
   TRACK.forEach((cell,i)=>{
     if(!cell){ WEIGHTS[i] = 0; return; }
     if(cell.type === 'door'){
-      WEIGHTS[i] = DOOR_WEIGHT[cell.door];
+      const m = DOORS[cell.door].mult;
+      WEIGHTS[i] = DOOR_WEIGHT[cell.door] * Math.pow(m / 12, -bias);
     } else {
-      WEIGHTS[i] = SPECIALS.find(s=> s.id === cell.special).w;
+      const sp = SPECIALS.find(s=> s.id === cell.special);
+      /* 大奖（彩金/满贯）受调节影响更明显 */
+      const heavy = (cell.special === 'jackpot' || cell.special === 'grandSlam') ? 1.8 : 1;
+      const scale = Math.max(0.45, Math.min(1.6, 1 - bias * 0.55 * heavy));
+      WEIGHTS[i] = sp.w * scale;
     }
   });
+  WEIGHT_SUM = WEIGHTS.reduce((a,b)=>a+b,0) || 1;
 }
 recalcWeights();
-const WEIGHT_SUM = WEIGHTS.reduce((a,b)=>a+b,0);
 const BS_SUM = BS.reduce((a,b)=>a+b.w,0);
 
 /* =======================================================================
@@ -3916,6 +3927,37 @@ $('qdot').addEventListener('click', qOpen);
 $('qclose').addEventListener('click', qClose);
 $('qback').addEventListener('click', ()=>{ qLevel = 'root'; qRender(); });
 
+/* ==================== 概率平衡 ==================== */
+/* 不修改任何赔付金额，只调整"哪一格更容易出现"：
+   · 最近赢得太多 → 高倍门、彩金、满贯出现概率降低
+   · 最近输得太惨 → 高倍门出现概率回升
+   · 开局前 8 局给一点甜头（高倍门略高） */
+function updateBalance(){
+  if(!state.bal) state.bal = { s: [], w: [], bias: 0 };
+  if(!state.bal.s) state.bal.s = [];
+  if(!state.bal.w) state.bal.w = [];
+  while(state.bal.s.length > 60){ state.bal.s.shift(); state.bal.w.shift(); }
+
+  const n = state.bal.s.length;
+  const sumS = state.bal.s.reduce((a,b)=>a+b,0);
+  const sumW = state.bal.w.reduce((a,b)=>a+b,0);
+
+  let want = 0;
+  if(n < 8){
+    want = -0.07;
+  } else if(sumS >= 20000){
+    const rtp = sumW / sumS;
+    if(rtp > 1.00)      want =  Math.min(0.40, (rtp - 1.00) * 1.10);
+    else if(rtp < 0.90) want = -Math.min(0.18, (0.90 - rtp) * 0.55);
+  } else if(n < 25){
+    want = -0.04;
+  }
+
+  const prev = state.bal.bias || 0;
+  state.bal.bias = prev * 0.65 + want * 0.35;
+  recalcWeights();
+}
+
 /* ==================== 领取动画 ==================== */
 function playClaimFx(symbol, text){
   try{
@@ -4533,6 +4575,9 @@ async function runRound(){
   if(typeof clearRunMarks === 'function') clearRunMarks();
   state.phase = 'spin';
 
+  /* 按最近表现微调各格出现概率（玩家看不见） */
+  updateBalance();
+
   /* 先定结果 */
   const targetCell = pickCell();
   const bsResult = pickBs();
@@ -4708,31 +4753,13 @@ async function runRound(){
     }catch(e){}
   }
 
-  /* ---- 动态平衡：按最近 60 局的实际返奖率微调赔付 ---- */
+  /* ---- 记录本局赔付，供下一局调概率 ---- */
   try{
-    if(!state.bal) state.bal = { s: [], w: [], k: 1 };
+    if(!state.bal) state.bal = { s: [], w: [], bias: 0 };
     if(stake > 0){
       state.bal.s.push(stake);
       state.bal.w.push(win);
       while(state.bal.s.length > 60){ state.bal.s.shift(); state.bal.w.shift(); }
-
-      const sumS = state.bal.s.reduce((a,b)=>a+b,0);
-      const sumW = state.bal.w.reduce((a,b)=>a+b,0);
-      if(sumS >= 50000){
-        const rtp = sumW / sumS;
-        let want = 1.0;
-        if(rtp > 1.02) want = Math.max(0.6, 1.0 / rtp);
-        state.bal.k = state.bal.k * 0.6 + want * 0.4;
-        if(state.bal.k > 1) state.bal.k = 1;
-      }
-      if(win > 0 && state.bal.k < 1){
-        const _beforeBal = win;
-        win = Math.round(win * state.bal.k);
-        window.__balDelta = win - _beforeBal;
-      } else {
-        window.__balDelta = 0;
-      }
-      saveJson('car_bal_v1', { k: state.bal.k });
     }
   }catch(e){}
 
@@ -4744,7 +4771,6 @@ async function runRound(){
     ];
     if(comboBonus > 0) parts.push({ kind:'combo', name: '连击奖励 ' + state.combo + '连 ×' + multNow, amt: comboBonus });
     if(codexGain > 0)  parts.push({ kind:'codex', name: '图鉴加成 +' + codexPct + '%', amt: codexGain });
-    if(window.__balDelta < 0) parts.push({ kind:'bal', name: '返奖平衡调节', amt: window.__balDelta });
     showSettlePanel(win, parts);
   }
 
@@ -5571,6 +5597,7 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
 
 
 
