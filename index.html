@@ -1310,6 +1310,29 @@
     border-top:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);
   }
   .qlist .taskrow,.qlist .improw{margin-bottom:7px}
+
+  /* ============ 控制按钮字号加粗 ============ */
+  .controls button{font-weight:800;letter-spacing:.5px}
+
+  /* ============ 开奖/中奖记录图标对齐 ============ */
+  @media (orientation: portrait){
+    .histbar,.wins{gap:4px;padding:4px 6px}
+    .histbar .hlabel,.wins .wlabel{width:24px;flex:0 0 24px;text-align:center;padding-top:8px;font-size:8px;line-height:1.1}
+    .hcol,.wcol{width:42px;min-width:42px;flex:0 0 42px;padding:0;gap:3px}
+    .hicon,.wicon{width:26px;height:26px}
+  }
+
+  /* ============ 押车标行 / 全押行：同宽对齐 + 变矮 ============ */
+  .colBets,.allbetBottom{
+    width:min(86vw,64vh,620px) !important;
+    margin-left:auto !important; margin-right:auto !important;
+    gap:4px !important;
+  }
+  .colBets{margin-top:5px !important;margin-bottom:3px !important}
+  .allbetBottom{margin-top:0 !important;margin-bottom:4px !important}
+  .colBets button{padding:4px 0 !important;line-height:1.15 !important}
+  .allbetBottom button{padding:3px 0 !important;line-height:1.1 !important}
+  .colBets button span,.allbetBottom button span{font-size:7.5px !important;line-height:1.1}
 </style>
 </head>
 <body>
@@ -1342,13 +1365,13 @@
 <div class="chips" id="chips"></div>
 
 <div class="controls">
-  <button id="btnSkip">立即开跑</button>
-  <button id="btnRepeat">重复上把</button>
-  <button id="btnAuto">自动押分</button>
+  <button id="btnSkip">▶ 开始</button>
+  <button id="btnRepeat">🔁 复押</button>
+  <button id="btnAuto">⚙ 自动</button>
   <button id="btnVoice">🔈 报播</button>
   <button id="btnSfx">🔊 音效</button>
   <button id="btnBgm">🎵 音乐</button>
-  <button id="btnCdk">积分兑换</button>
+  <button id="btnCdk">🔑 口令</button>
   <button id="btnCheckin">📅 签到</button>
   <button id="btnCodex">📔 图鉴</button>
   <button id="btnAch">🏆 成就</button>
@@ -1730,7 +1753,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v82</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v83</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -5217,7 +5240,7 @@ $('btnRepeat').addEventListener('click', ()=>{
 $('btnAuto').addEventListener('click', ()=>{
   state.autoBet = !state.autoBet;
   $('btnAuto').classList.toggle('on', state.autoBet);
-  $('btnAuto').textContent = state.autoBet ? '自动中…' : '自动押分';
+  $('btnAuto').textContent = state.autoBet ? '⚙ 自动中' : '⚙ 自动';
   if(state.autoBet && state.phase === 'betting'){
     refundAll();
     placeLastBets();
@@ -5301,6 +5324,7 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
 
 
 
