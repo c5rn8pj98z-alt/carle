@@ -1850,7 +1850,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v90</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v91</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -4767,7 +4767,7 @@ async function runRound(){
   if(win > 0){
     const multNow = comboMult();
     const parts = [
-      { kind:'base', name: cell.type === 'door' ? ('车门赔付 ' + doorName(cell.door)) : '彩蛋赔付', amt: baseWin }
+      { kind:'base', name: cell.type === 'door' ? ('车门赔付 ' + (COLORS[DOORS[cell.door].c].name + BRANDS[DOORS[cell.door].b].name)) : '彩蛋赔付', amt: baseWin }
     ];
     if(comboBonus > 0) parts.push({ kind:'combo', name: '连击奖励 ' + state.combo + '连 ×' + multNow, amt: comboBonus });
     if(codexGain > 0)  parts.push({ kind:'codex', name: '图鉴加成 +' + codexPct + '%', amt: codexGain });
@@ -5597,6 +5597,7 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
 
 
 
