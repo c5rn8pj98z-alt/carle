@@ -1357,7 +1357,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v69</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v70</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -2033,12 +2033,12 @@ CHIPS.forEach(v=>{
 let totalAnimating = false;
 let pocketDrawn = false;
 function render(){
-  if(!totalAnimating) $('vTotal').textContent = fmtAmt(state.total);
-  if(!pocketAnimating && $('vPocket')) $('vPocket').textContent = fmtAmt(state.pocket);
+  if(!totalAnimating) setAmt($('vTotal'), state.total);
+  if(!pocketAnimating) setAmt($('vPocket'), state.pocket);
   try{ localStorage.setItem('car_total_v1', String(state.total)); }catch(e){}
   try{ localStorage.setItem('car_pool_v1', String(Math.round(state.pool))); }catch(e){}
-  $('vBet').textContent = fmtAmt(sumAllBets());
-  $('vPool').textContent = fmtAmt(state.pool);
+  setAmt($('vBet'), sumAllBets());
+  setAmt($('vPool'), state.pool);
   $('barFill').style.width = (state.phase==='betting' ? Math.max(0,state.betTimeLeft/10*100) : 0) + '%';
 
   doorEls.forEach((el,i)=>{
@@ -2182,8 +2182,8 @@ function addPocket(n){
     var timer = setInterval(function(){
       i++;
       var p = i / steps, eased = 1 - Math.pow(1-p, 3);
-      el.textContent = Math.round(from + (to - from) * eased);
-      if(i >= steps){ clearInterval(timer); el.textContent = to; pocketAnimating = false; }
+      setAmt(el, Math.round(from + (to - from) * eased));
+      if(i >= steps){ clearInterval(timer); setAmt(el, to); pocketAnimating = false; }
     }, 35);
   }
 }
@@ -3326,7 +3326,7 @@ function animateNumber(from, to, ms){
       i++;
       const t = Math.min(1, i / steps);
       const eased = 1 - Math.pow(1 - t, 3);      // 先快后慢
-      el.textContent = Math.round(from + (to - from) * eased);
+      setAmt(el, Math.round(from + (to - from) * eased));
       if(i % 3 === 0) SFX.tick(0.4 + t * 0.6);
       if(t >= 1){
         clearInterval(timer);
@@ -3800,6 +3800,23 @@ function addWin(amount, info){
   if(state.wins.length > 20) state.wins.shift();
   renderWins();
 }
+/* 数字阶梯配色：万以下白 → 十万绿 → 百万蓝 → 千万紫 → 亿橙 → 亿以上金 */
+function amtColor(n){
+  n = Math.abs(Number(n) || 0);
+  if(n >= 1e8) return '#f5c451';   // 金
+  if(n >= 1e7) return '#ffa94d';   // 橙
+  if(n >= 1e6) return '#c084fc';   // 紫
+  if(n >= 1e5) return '#7cc4ff';   // 蓝
+  if(n >= 1e4) return '#7be08f';   // 绿
+  return '#ffffff';                // 白
+}
+/* 同时设置文字和颜色 */
+function setAmt(el, n){
+  if(!el) return;
+  el.textContent = fmtAmt(n);
+  el.style.color = amtColor(n);
+}
+
 function fmtAmt(n){
   n = Math.round(Number(n) || 0);
   const neg = n < 0;
@@ -3972,6 +3989,7 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
 
 
 
