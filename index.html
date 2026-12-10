@@ -1850,7 +1850,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v88</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v89</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -2114,6 +2114,27 @@ if('speechSynthesis' in window){
     document.addEventListener(ev, unlockSpeech, { once:true, passive:true });
   });
 }
+/* 语音播报用：把金额转成"1.5亿""238万"这种能念出来的中文 */
+function amtToSpeech(n){
+  n = Math.round(Number(n) || 0);
+  if(n < 10000) return String(n);
+  const units = [[1e12,'万亿'], [1e8,'亿'], [1e4,'万']];
+  for(const [base, name] of units){
+    if(n >= base){
+      let x = n / base;
+      let s;
+      if(x >= 100) s = x.toFixed(0);
+      else if(x >= 10) s = x.toFixed(1);
+      else s = x.toFixed(2);
+      if(s.indexOf('.') > -1){
+        s = s.replace(/0+$/, '').replace(/\.$/, '');
+      }
+      return s + name;
+    }
+  }
+  return String(n);
+}
+
 function speak(text){
   if(!state.voiceOn || !('speechSynthesis' in window)){ return; }
   try{
@@ -4754,7 +4775,7 @@ async function runRound(){
       ? `中奖 +${win}（${comboLabel()} ${state.combo}连击 ×${comboMult()}）`
       : `中奖 +${win}`);
     await addWinAnimated(win);
-    speak('中奖 ' + win);
+    speak('中奖 ' + amtToSpeech(win));
     render();
     await sleep(1200);
   } else {
@@ -5133,8 +5154,8 @@ async function handleSpecial(id, betsSnapshot, stake){
     await suspense(900, '×' + m, '再来一灯 · 中奖翻 ' + m + ' 倍');
     const idx = pickNormalCell();
     await runLaps(idx, 4, { base: 24 });
-    speak(m + '倍！');
     const door = TRACK[idx].door;
+    speak(doorName(door) + '，翻' + m + '倍！');
     dimOthers([idx].concat(
       TRACK.map((cc,ix)=> (cc && cc.type==='door' && cc.door===door) ? ix : -1).filter(x=> x>=0)
     ));
@@ -5550,6 +5571,7 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
 
 
 
