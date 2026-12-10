@@ -1124,6 +1124,58 @@
   .wheelGo:disabled{background:#243350;color:#5b6f8f;cursor:not-allowed}
   .wheelRes{margin-top:10px;font-size:13px;color:#7be08f;min-height:20px;font-weight:700}
 
+
+  /* ============ 收藏图鉴 ============ */
+  .codexmodal{
+    position:fixed;inset:0;z-index:97;display:none;align-items:center;justify-content:center;
+    background:rgba(4,8,16,.9);backdrop-filter:blur(3px);padding:10px;
+  }
+  .codexmodal.show{display:flex}
+  .codexcard{
+    position:relative;width:min(520px,96vw);max-height:92vh;display:flex;flex-direction:column;
+    border-radius:18px;background:linear-gradient(165deg,#1a2238,#0a1020);border:1px solid #3d5a8a;
+    box-shadow:0 24px 70px rgba(0,0,0,.85);padding:14px 12px 10px;
+  }
+  .codexcard h3{
+    margin:0 0 2px;font-size:17px;text-align:center;letter-spacing:5px;
+    background:linear-gradient(180deg,#dff0ff,#7cc4ff 55%,#3d7ec9);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .codexsub{text-align:center;font-size:11px;color:#8fa3c4;margin-bottom:8px}
+  .codexsub b{color:#7cc4ff}
+  .codexgrid{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:5px;overflow-y:auto;padding:2px;
+  }
+  .cxi{
+    position:relative;aspect-ratio:1/1.12;border-radius:9px;overflow:hidden;
+    background:linear-gradient(180deg,#131d30,#0b1322);border:1.5px solid #2a3d5e;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:3px;
+  }
+  .cxi img{width:64%;height:auto;object-fit:contain;display:block}
+  .cxi .cxname{font-size:8.5px;color:#cfe0ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .cxi .cxlock{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    background:rgba(6,10,18,.82);color:#5b7fa8;font-size:9px;text-align:center;line-height:1.3;
+  }
+  .cxi .cxlock .q{font-size:15px;opacity:.6}
+  .cxi.r-白{border-color:#e8eef8}
+  .cxi.r-绿{border-color:#4fd47a;box-shadow:0 0 8px rgba(79,212,122,.35)}
+  .cxi.r-蓝{border-color:#4a9dff;box-shadow:0 0 9px rgba(74,157,255,.4)}
+  .cxi.r-紫{border-color:#b47cff;box-shadow:0 0 10px rgba(180,124,255,.45)}
+  .cxi.r-橙{border-color:#ff9f43;box-shadow:0 0 12px rgba(255,159,67,.5)}
+  .cxi.r-金{border-color:#f5c451;box-shadow:0 0 14px rgba(245,196,81,.55)}
+  .cxi.unlocked .cxname{color:#fff}
+  .cxi .cxcnt{position:absolute;right:3px;bottom:2px;font-size:8px;color:#7cc4ff}
+  .codexfoot{display:flex;align-items:center;justify-content:space-between;margin-top:8px;gap:8px}
+  .codexfoot button{
+    padding:6px 16px;border-radius:9px;border:1px solid #3d5a8a;cursor:pointer;
+    background:linear-gradient(180deg,#1b2b47,#131e33);color:#cfe0ff;font-size:12px;font-weight:700;
+  }
+  .codexfoot button:disabled{opacity:.35;cursor:not-allowed}
+  .codexfoot .cxpage{font-size:12px;color:#8fa3c4;font-family:Consolas,monospace}
+  .codexstat{font-size:10.5px;color:#8fa3c4;text-align:center;margin-top:6px}
+  .codexstat b{color:#7be08f}
+
 </style>
 </head>
 <body>
@@ -1164,6 +1216,7 @@
   <button id="btnBgm">🎵 音乐</button>
   <button id="btnCdk">积分兑换</button>
   <button id="btnCheckin">📅 签到</button>
+  <button id="btnCodex">📔 图鉴</button>
   <button id="btnWheel">🎁 转盘</button>
   <button id="btnTasks">📋 任务</button>
   <button id="btnImp">⭐ 挑战</button>
@@ -1207,6 +1260,21 @@
 
 <div class="comboBadge" id="comboBadge">🔥 2连 ×1.1</div>
 <button class="chestBtn" id="chestBtn">🎁 保底箱</button>
+
+<div class="codexmodal" id="codexModal">
+  <div class="codexcard">
+    <h3>收 藏 图 鉴</h3>
+    <div class="codexsub" id="codexSub">已收集 <b>0</b> / 42</div>
+    <div class="codexgrid" id="codexGrid"></div>
+    <div class="codexfoot">
+      <button id="cxPrev">上一页</button>
+      <span class="cxpage" id="cxPage">1 / 2</span>
+      <button id="cxNext">下一页</button>
+    </div>
+    <div class="codexstat" id="codexStat"></div>
+    <div class="tqclose" id="codexClose">×</div>
+  </div>
+</div>
 
 <div class="wheelmodal" id="wheelModal">
   <div class="wheelcard">
@@ -1445,7 +1513,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v72</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v73</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -1559,7 +1627,8 @@ const state = {
   tickets: (function(){ try{ var v = parseInt(localStorage.getItem('car_ticket_v1'),10); return isNaN(v) ? 0 : v; }catch(e){ return 0; } })(),
   debt: (function(){ try{ var s = localStorage.getItem('car_debt_v1'); return s ? JSON.parse(s) : null; }catch(e){ return null; } })(),
   wheelDay: (function(){ try{ return localStorage.getItem('car_wheel_v1') || ''; }catch(e){ return ''; } })(),
-  perks: (function(){ try{ var s = localStorage.getItem('car_perk_v1'); return s ? JSON.parse(s) : {}; }catch(e){ return {}; } })()
+  perks: (function(){ try{ var s = localStorage.getItem('car_perk_v1'); return s ? JSON.parse(s) : {}; }catch(e){ return {}; } })(),
+  codex: (function(){ try{ var s = localStorage.getItem('car_codex_v1'); return s ? JSON.parse(s) : { hits:{}, claimed:{} }; }catch(e){ return { hits:{}, claimed:{} }; } })()
 };
 
 /* ---------- 存档工具 ---------- */
@@ -2885,6 +2954,183 @@ $('stClaimBtn').addEventListener('click', ()=>{
 
 
 
+
+/* ==================== 收藏图鉴 ==================== */
+/* 42 张卡：19 张常驻（现在可解锁）+ 23 张赛季限定（待赛季开启） */
+const CODEX = (function(){
+  const list = [];
+  const RARITY_BY_MULT = (m)=>{
+    if(m >= 25) return '金';
+    if(m >= 18) return '橙';
+    if(m >= 13) return '紫';
+    if(m >= 9)  return '蓝';
+    if(m >= 6)  return '绿';
+    return '白';
+  };
+  /* 车标 12 张 */
+  DOORS.forEach((d, i)=>{
+    const nm = COLORS[d.c].name + BRANDS[d.b].name;
+    list.push({
+      id:'door' + i, kind:'door', ref:i, name:nm,
+      rarity: RARITY_BY_MULT(d.mult),
+      season: 0, need: 3,
+      bonusPts: d.mult * 200,
+      icon: doorIconHTML(i)
+    });
+  });
+  /* 彩蛋 7 张（常驻） */
+  const spBase = [
+    { id:'x2', name:'×2 翻倍', rarity:'绿', bonus: 2000 },
+    { id:'x3', name:'×3 三倍', rarity:'蓝', bonus: 5000 },
+    { id:'small3', name:'小三元', rarity:'蓝', bonus: 5000 },
+    { id:'big3', name:'大三元', rarity:'紫', bonus: 10000 },
+    { id:'fourSeas', name:'纵横四海', rarity:'橙', bonus: 20000 },
+    { id:'train', name:'开火车', rarity:'紫', bonus: 10000 },
+    { id:'jackpot', name:'彩金', rarity:'金', bonus: 50000 }
+  ];
+  spBase.forEach(s=>{
+    list.push({
+      id:'sp' + s.id, kind:'special', ref:s.id, name:s.name,
+      rarity: s.rarity, season: 0, need: 1, bonusPts: s.bonus,
+      icon: spIconHTML(s.id) || ('<div class="label">' + s.id + '</div>')
+    });
+  });
+
+  /* 赛季限定 23 张 */
+  const seasonDefs = [
+    { s:1, items:[
+      ['大满贯','金',80000], ['大杀四方','紫',10000], ['千倍神话','金',100000],
+      ['连击之王','橙',30000], ['逆天翻盘','橙',25000], ['满盘红旗','紫',15000],
+      ['一夜暴富','紫',15000], ['十连不坠','金',80000]
+    ]},
+    { s:2, items:[
+      ['黄金车神','金',90000], ['彩蛋收割机','橙',30000], ['无中生有','紫',12000],
+      ['押注大师','蓝',6000], ['池满天下','橙',28000], ['小博大赢','紫',14000],
+      ['翻倍狂人','蓝',7000]
+    ]},
+    { s:3, items:[
+      ['赌神降临','金',200000], ['天命之子','金',150000], ['四面楚歌','橙',35000],
+      ['暗夜飞车','紫',18000], ['铁血赌徒','蓝',8000], ['一掷千金','紫',16000],
+      ['笑到最后','橙',32000], ['完美收官','金',120000]
+    ]}
+  ];
+  seasonDefs.forEach(g=>{
+    g.items.forEach((it, k)=>{
+      list.push({
+        id:'s' + g.s + '_' + k, kind:'season', ref:null, name:it[0],
+        rarity: it[1], season: g.s, need: 0, bonusPts: it[2],
+        icon: '<div style="font-size:26px;color:' + ({'金':'#f5c451','橙':'#ff9f43','紫':'#b47cff','蓝':'#4a9dff','绿':'#4fd47a','白':'#e8eef8'}[it[1]]) + '">★</div>'
+      });
+    });
+  });
+  return list;
+})();
+
+/* 当前开放的赛季（改这个数字就能开新赛季） */
+const CODEX_OPEN_SEASON = 0;     /* 0=只开常驻 */
+
+function codexMaxSeason(){ return CODEX_OPEN_SEASON; }
+
+function codexUnlockedCount(){
+  return CODEX.filter(x=> codexIsUnlocked(x)).length;
+}
+function codexIsUnlocked(item){
+  if(item.kind === 'season'){
+    return item.season <= codexMaxSeason() && (state.codex.season && state.codex.season[item.season] === true);
+  }
+  const hits = (state.codex.hits && state.codex.hits[item.id]) || 0;
+  return hits >= item.need;
+}
+function codexHits(item){
+  return (state.codex.hits && state.codex.hits[item.id]) || 0;
+}
+
+/* 记录一次命中，首次解锁给奖励 */
+function codexRecord(kind, ref){
+  if(!state.codex) state.codex = { hits:{}, claimed:{} };
+  if(!state.codex.hits) state.codex.hits = {};
+  if(!state.codex.claimed) state.codex.claimed = {};
+
+  let item = null;
+  if(kind === 'door') item = CODEX.find(x=> x.kind === 'door' && x.ref === ref);
+  else item = CODEX.find(x=> x.kind === 'special' && x.ref === ref);
+  if(!item) return;
+
+  state.codex.hits[item.id] = (state.codex.hits[item.id] || 0) + 1;
+  if(state.codex.hits[item.id] >= item.need && !state.codex.claimed[item.id]){
+    state.codex.claimed[item.id] = true;
+    state.total += item.bonusPts;
+    saveJson('car_codex_v1', state.codex);
+    saveNum('car_total_v1', state.total);
+    setTimeout(function(){
+      setMsg('📔 图鉴解锁：' + item.name + ' +' + fmtAmt(item.bonusPts) + ' 积分');
+      SFX.win(2);
+    }, 900);
+  } else {
+    saveJson('car_codex_v1', state.codex);
+  }
+}
+
+/* ---------- 图鉴界面 ---------- */
+let codexPage = 0;
+const CODEX_PER_PAGE = 32;
+
+function renderCodex(){
+  const grid = $('codexGrid');
+  if(!grid) return;
+  grid.innerHTML = '';
+
+  const total = CODEX.length;
+  const pages = Math.ceil(total / CODEX_PER_PAGE);
+  if(codexPage >= pages) codexPage = pages - 1;
+  if(codexPage < 0) codexPage = 0;
+
+  const start = codexPage * CODEX_PER_PAGE;
+  CODEX.slice(start, start + CODEX_PER_PAGE).forEach(item=>{
+    const unlocked = codexIsUnlocked(item);
+    const el = document.createElement('div');
+    el.className = 'cxi r-' + item.rarity + (unlocked ? ' unlocked' : '');
+    el.innerHTML = item.icon + '<div class="cxname">' + item.name + '</div>';
+    if(!unlocked){
+      let txt = '';
+      if(item.kind === 'season'){
+        txt = '<div class="q">🔒</div>待 S' + item.season + ' 赛季';
+      } else {
+        txt = '<div class="q">🔒</div>' + codexHits(item) + ' / ' + item.need;
+      }
+      const lock = document.createElement('div');
+      lock.className = 'cxlock';
+      lock.innerHTML = txt;
+      el.appendChild(lock);
+    }
+    grid.appendChild(el);
+  });
+
+  const got = codexUnlockedCount();
+  $('codexSub').innerHTML = '已收集 <b>' + got + '</b> / ' + total + '　（本轮开放 ' + (19 + '') + ' 张常驻）';
+  $('cxPage').textContent = (codexPage + 1) + ' / ' + pages;
+  $('cxPrev').disabled = codexPage <= 0;
+  $('cxNext').disabled = codexPage >= pages - 1;
+
+  const totalBonus = 0;
+  $('codexStat').innerHTML = '集齐 12 个车标 → 保底箱 +2000　|　集齐 7 个彩蛋 → 彩金池进池 +0.5%';
+}
+
+function openCodex(){
+  if(!state.codex) state.codex = { hits:{}, claimed:{} };
+  renderCodex();
+  $('codexModal').classList.add('show');
+}
+function closeCodex(){ $('codexModal').classList.remove('show'); }
+
+$('btnCodex').addEventListener('click', openCodex);
+$('codexClose').addEventListener('click', closeCodex);
+$('cxPrev').addEventListener('click', ()=>{ if(codexPage>0){ codexPage--; renderCodex(); } });
+$('cxNext').addEventListener('click', ()=>{
+  const pages = Math.ceil(CODEX.length / CODEX_PER_PAGE);
+  if(codexPage < pages-1){ codexPage++; renderCodex(); }
+});
+
 /* ==================== 连击显示 ==================== */
 function renderCombo(){
   const el = $('comboBadge');
@@ -2917,7 +3163,8 @@ function checkBaoDi(){
 function openChest(){
   const btn = $('chestBtn');
   if(!btn || state.loseStreak < baoDiThreshold() || state.chestUsed >= 3) return;
-  const reward = state.chestUsed === 0 ? 5000 : 10000;
+  const allDoors = CODEX.filter(x=> x.kind === 'door').every(x=> codexIsUnlocked(x));
+  const reward = (state.chestUsed === 0 ? 5000 : 10000) + (allDoors ? 2000 : 0);
   state.chestUsed++;
   state.loseStreak = 0;
   state.total += reward;
@@ -3395,7 +3642,8 @@ async function gameLoop(){
     // 押注在押分时已扣，这里只做抽水
     const stake = sumAllBets();
     if(stake > 0){
-      state.pool += stake * 0.03;
+      const allSp = CODEX.filter(x=> x.kind === 'special').every(x=> codexIsUnlocked(x));
+      state.pool += stake * (allSp ? 0.035 : 0.03);
       addTaskProgress('bet', stake);       // 任务：下注额
     }
 
@@ -3528,6 +3776,7 @@ async function runRound(){
   if(cell.type === 'door'){
     const id = cell.door;
     if(betsSnapshot[id] > 0){
+      try{ codexRecord('door', id); }catch(e){}
       win += betsSnapshot[id] * DOORS[id].mult;
       /* 任务：压中宝马 / 奔驰 */
       const br = DOORS[id].b;
@@ -3537,6 +3786,7 @@ async function runRound(){
     await lightDoors([id], { onlyIndex: targetCell });
     dimOthers([targetCell]);          // 其余格子压暗，只留中奖格
   } else {
+    try{ codexRecord('special', cell.special); }catch(e){}
     const beforeSp = win;
     win += await handleSpecial(cell.special, betsSnapshot, stake);
     const spWin = win - beforeSp;
@@ -4352,6 +4602,7 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
 
 
 
