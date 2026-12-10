@@ -67,8 +67,7 @@
 
   /* ============ 扁椭圆机台 ============ */
   /* 顶部 logo */
-  .logo-wrap{width:min(95vw,80vh,780px);display:flex;justify-content:center;align-items:center;
-    margin:2px 0 6px;flex:0 0 auto}
+  .logo-wrap{display:none}
   .glogo{width:clamp(80px,14vw,116px);height:auto;display:block;
     filter:drop-shadow(0 6px 20px rgba(245,196,81,.35))}
   .center .title{display:none}
@@ -399,8 +398,7 @@
   @media (max-width:600px){
     body{gap:4px}
     /* 顶部 logo */
-  .logo-wrap{width:min(95vw,80vh,780px);display:flex;justify-content:center;align-items:center;
-    margin:2px 0 6px;flex:0 0 auto}
+  .logo-wrap{display:none}
   .glogo{width:clamp(80px,14vw,116px);height:auto;display:block;
     filter:drop-shadow(0 6px 20px rgba(245,196,81,.35))}
   .center .title{display:none}
@@ -439,8 +437,7 @@
     .glogo{width:74px}
     .clogo{width:64px}
     /* 顶部 logo */
-  .logo-wrap{width:min(95vw,80vh,780px);display:flex;justify-content:center;align-items:center;
-    margin:2px 0 6px;flex:0 0 auto}
+  .logo-wrap{display:none}
   .glogo{width:clamp(80px,14vw,116px);height:auto;display:block;
     filter:drop-shadow(0 6px 20px rgba(245,196,81,.35))}
   .center .title{display:none}
@@ -449,6 +446,7 @@
   .bsimg{width:clamp(26px,4.6vw,40px);height:clamp(26px,4.6vw,40px);object-fit:contain;display:block}
 
   .machine{
+      margin-top:2px;
       grid-area:m;
       height:94vh; width:auto; aspect-ratio:16/9.8;
       max-width:calc(100vw - 232px);
@@ -504,8 +502,7 @@
 
     /* 转盘：置顶、占满宽度 */
     /* 顶部 logo */
-  .logo-wrap{width:min(95vw,80vh,780px);display:flex;justify-content:center;align-items:center;
-    margin:2px 0 6px;flex:0 0 auto}
+  .logo-wrap{display:none}
   .glogo{width:clamp(80px,14vw,116px);height:auto;display:block;
     filter:drop-shadow(0 6px 20px rgba(245,196,81,.35))}
   .center .title{display:none}
@@ -1611,6 +1608,180 @@
     50%    { transform:scale(1.04);box-shadow:0 0 22px rgba(245,196,81,1),   0 0 44px rgba(245,196,81,.6) }
   }
   .cxdrarity.hot{ margin-bottom:10px }
+
+  /* ============ 今日运势 ============ */
+  .fmtmodal{position:fixed;inset:0;z-index:132;display:none;align-items:center;justify-content:center;
+    background:rgba(3,6,12,.9);backdrop-filter:blur(4px);padding:16px}
+  .fmtmodal.show{display:flex}
+  .fmtcard{position:relative;width:min(360px,92vw);border-radius:18px;padding:18px 16px 16px;text-align:center;
+    background:linear-gradient(170deg,#241c33,#0a0e1a);border:1px solid #7a5bd0;
+    box-shadow:0 24px 70px rgba(0,0,0,.9)}
+  .fmtcard h3{margin:0 0 4px;font-size:17px;letter-spacing:5px;
+    background:linear-gradient(180deg,#f0e0ff,#b47cff 55%,#7a4fc0);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .fmtsub{font-size:11.5px;color:#8fa3c4;margin-bottom:12px}
+  .fmtsym{font-size:52px;line-height:1.1;margin:4px 0 6px;filter:drop-shadow(0 4px 16px rgba(180,124,255,.6))}
+  .fmtname{font-size:19px;font-weight:900;color:#e6d6ff;letter-spacing:2px;margin-bottom:6px}
+  .fmttext{font-size:12.5px;color:#c9d8f2;line-height:1.85;min-height:46px}
+  .fmtluck{display:flex;gap:8px;justify-content:center;margin:10px 0 4px}
+  .fmtluck div{flex:1;padding:8px 4px;border-radius:10px;font-size:12px;font-weight:800}
+  .fmtluck .good{background:rgba(79,212,122,.16);border:1px solid #4fd47a;color:#a8f0c0}
+  .fmtluck .bad{background:rgba(226,69,63,.14);border:1px solid #e2453f;color:#ffb3b0}
+  .fmtbtn{margin-top:12px;width:100%;padding:11px 0;border:0;border-radius:11px;cursor:pointer;
+    font-size:14px;font-weight:900;letter-spacing:2px;color:#2b1a00;
+    background:linear-gradient(180deg,#e8d0ff,#b47cff 60%,#7a4fc0)}
+  .fmtbtn.ghost{background:linear-gradient(180deg,#2a2340,#1a1528);color:#cfc0ff;border:1px solid #5a4a80}
+  /* 顶部运势条 */
+  .fmtbar{position:fixed;left:50%;transform:translateX(-50%);top:calc(2px + env(safe-area-inset-top));
+    z-index:63;display:none;align-items:center;gap:6px;padding:3px 10px;border-radius:9px;
+    font-size:10.5px;font-weight:700;color:#e6d6ff;background:rgba(36,28,51,.9);
+    border:1px solid rgba(180,124,255,.5);white-space:nowrap}
+  .fmtbar.show{display:flex}
+  .fmtbar b{font-weight:900}
+  /* 保险按钮 */
+  .insBtn{margin-left:6px;padding:0 10px;height:22px;border-radius:8px;cursor:pointer;
+    font-size:10.5px;font-weight:800;letter-spacing:.5px;
+    background:linear-gradient(180deg,#1b2b47,#131e33);border:1px solid #2a3d5e;color:#9fb4d6}
+  .insBtn.on{background:linear-gradient(180deg,#1f4a3a,#123326);border-color:#39b54a;color:#8ff0b0;
+    box-shadow:0 0 10px rgba(57,181,74,.45)}
+
+  .wpRow.settle.fortune{border-left:3px solid #b47cff}
+  .wpRow.settle.fortune .am{color:#d3b3ff}
+  .wpRow.settle.fortuneBad{border-left:3px solid #8a6a4a}
+  .wpRow.settle.fortuneBad .am{color:#e0b080}
+  .wpRow.settle.insure{border-left:3px solid #39b54a}
+  .wpRow.settle.insure .am{color:#8ff0b0}
+
+  /* ============ 黄金时刻 ============ */
+  .goldbar{
+    position:fixed;left:50%;transform:translateX(-50%);top:calc(24px + env(safe-area-inset-top));
+    z-index:63;display:none;align-items:center;gap:6px;padding:3px 12px;border-radius:9px;
+    font-size:11px;font-weight:900;letter-spacing:.5px;color:#2b1a00;
+    background:linear-gradient(180deg,#ffe9a8,#f5c451 60%,#d99b1f);
+    box-shadow:0 0 18px rgba(245,196,81,.85);animation:goldPulse 1.1s ease-in-out infinite;white-space:nowrap;
+  }
+  .goldbar.show{display:flex}
+  @keyframes goldPulse{0%,100%{box-shadow:0 0 10px rgba(245,196,81,.5)}50%{box-shadow:0 0 24px rgba(245,196,81,1)}}
+  .goldbar b{font-family:Consolas,monospace}
+
+  /* ============ 桌位 ============ */
+  .tblbadge{
+    position:fixed;left:8px;top:calc(104px + env(safe-area-inset-top));z-index:62;
+    padding:2px 9px;border-radius:8px;font-size:10px;font-weight:800;letter-spacing:1px;
+    color:#ffe9a8;background:rgba(36,28,20,.9);border:1px solid rgba(245,196,81,.55);
+    box-shadow:0 0 10px rgba(245,196,81,.3);display:none;
+  }
+  .tblbadge.show{display:block}
+  .tblmodal{position:fixed;inset:0;z-index:132;display:none;align-items:center;justify-content:center;
+    background:rgba(3,6,12,.9);backdrop-filter:blur(4px);padding:16px}
+  .tblmodal.show{display:flex}
+  .tblcard{position:relative;width:min(380px,94vw);max-height:86vh;overflow:auto;border-radius:18px;padding:16px 14px;
+    background:linear-gradient(170deg,#2a2216,#0a0e14);border:1px solid #8a6a2a;
+    box-shadow:0 24px 70px rgba(0,0,0,.9)}
+  .tblcard h3{margin:0 0 10px;text-align:center;font-size:16px;letter-spacing:4px;color:#f5c451}
+  .tblrow{display:flex;align-items:center;gap:10px;padding:10px 11px;border-radius:11px;margin-bottom:7px;
+    background:rgba(245,196,81,.05);border:1px solid #3d2f16}
+  .tblrow.now{border-color:#f5c451;background:rgba(245,196,81,.14);box-shadow:0 0 14px rgba(245,196,81,.4)}
+  .tblrow.lock{opacity:.5}
+  .tblrow .tn{flex:1}
+  .tblrow .tt{font-size:13px;font-weight:900;color:#ffe9a8}
+  .tblrow .td{font-size:10.5px;color:#a89478;margin-top:2px}
+  .tblrow .tv{font-size:11px;color:#7cc4ff;font-family:Consolas,monospace}
+
+  .wpRow.settle.gold{border-left:3px solid #f5c451}
+  .wpRow.settle.gold .am{color:#ffd76a}
+
+  /* 黄金倒计时（未开启时） */
+  .goldbar.off{
+    background:rgba(30,40,58,.9);border:1px solid #2a3d5e;color:#8fa3c4;
+    box-shadow:none;animation:none;font-weight:700;
+  }
+  /* 对手条 */
+  .npcbar{
+    width:min(95vw,80vh,780px);margin:4px auto 0;display:flex;gap:6px;align-items:center;
+    padding:3px 6px;border-radius:9px;background:rgba(255,255,255,.035);
+    border:1px solid rgba(45,70,110,.45);font-size:10px;
+  }
+  .npcbar .nlabel{flex:0 0 auto;color:#5b6f8f;font-size:9px;letter-spacing:1px}
+  .npcbar .npc{flex:1;display:flex;align-items:center;gap:4px;min-width:0}
+  .npcbar .npc .ne{font-size:13px;flex:0 0 auto}
+  .npcbar .npc .nm2{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15}
+  .npcbar .npc .nn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#9fb4d6;font-size:10px}
+  .npcbar .npc .ns{color:#6f86a8;font-size:9px;font-family:Consolas,monospace}
+  .npcbar .npc .nv{font-family:Consolas,monospace;font-weight:800;flex:0 0 auto;font-size:10px}
+  .npcbar .npc.win .nv{color:#5be07a}
+  .npcbar .npc.lose .nv{color:#6f86a8}
+  .npcbar .npc .bub{
+    position:absolute;left:50%;bottom:120%;transform:translateX(-50%);white-space:nowrap;
+    padding:3px 8px;border-radius:8px;background:#1b2438;border:1px solid #3d5a8a;
+    color:#cfe0ff;font-size:10px;opacity:0;transition:opacity .25s;pointer-events:none;
+  }
+  .npcbar .npc{position:relative}
+  .npcbar .npc .bub.show{opacity:1}
+
+  .cxdfrag{display:none;margin-top:8px;font-size:12px;color:#8fa3c4}
+  .cxdfrag b{color:#7cc4ff}
+
+  /* ============ 对手聊天条 ============ */
+  .chatline{display:none !important}
+
+  /* 头顶气泡：绝对定位，不占布局 */
+  .npcbar{overflow:visible}
+  .npcbar .npc{position:relative;overflow:visible}
+  .npcbar .npc .bub{
+    position:absolute;left:50%;bottom:calc(100% + 4px);transform:translateX(-50%) scale(.92);
+    width:max-content;max-width:170px;min-width:52px;padding:4px 8px;border-radius:9px;
+    background:#131c2e;border:1px solid #46648f;color:#e6eeff;
+    font-size:10.5px;line-height:1.35;text-align:center;white-space:normal;
+    opacity:0;pointer-events:none;transition:opacity .18s ease, transform .18s ease;
+    box-shadow:0 4px 14px rgba(0,0,0,.65);z-index:70;
+  }
+  .npcbar .npc .bub.show{opacity:1;transform:translateX(-50%) scale(1)}
+  .npcbar .npc .bub::after{
+    content:'';position:absolute;left:50%;top:100%;transform:translateX(-50%);
+    border-left:5px solid transparent;border-right:5px solid transparent;
+    border-top:5px solid #46648f;
+  }
+
+  /* ============ S1 赛季海报 ============ */
+  .posterModal{position:fixed;inset:0;z-index:134;display:none;align-items:center;justify-content:center;
+    background:rgba(2,4,10,.92);backdrop-filter:blur(5px);padding:16px}
+  .posterModal.show{display:flex}
+  .poster{
+    position:relative;width:min(340px,88vw);border-radius:18px;overflow:hidden;
+    background:linear-gradient(165deg,#2a1226 0%,#14101f 45%,#0a0a12 100%);
+    border:1.5px solid rgba(245,196,81,.75);
+    box-shadow:0 0 0 1px rgba(245,196,81,.25), 0 26px 70px rgba(0,0,0,.95), 0 0 60px rgba(245,196,81,.18);
+    animation:posterIn .38s cubic-bezier(.2,.9,.3,1);
+  }
+  @keyframes posterIn{from{opacity:0;transform:scale(.92) translateY(12px)}to{opacity:1;transform:none}}
+  .poster::before{
+    content:'S1';position:absolute;right:-14px;top:-26px;font-size:150px;font-weight:900;
+    color:rgba(245,196,81,.07);letter-spacing:-8px;pointer-events:none;line-height:1;
+  }
+  .posterInner{position:relative;padding:22px 18px 18px;text-align:center}
+  .psKicker{font-size:10px;letter-spacing:6px;color:#c9a15e;margin-bottom:6px}
+  .psTitle{
+    font-size:26px;font-weight:900;letter-spacing:6px;line-height:1.25;
+    background:linear-gradient(180deg,#fff6d8,#f5c451 55%,#b8860b);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 4px 18px rgba(245,196,81,.45));
+  }
+  .psLine{height:1px;margin:12px 8px;background:linear-gradient(90deg,transparent,rgba(245,196,81,.7),transparent)}
+  .psItem{font-size:46px;line-height:1;margin:6px 0 4px;filter:drop-shadow(0 4px 16px rgba(245,196,81,.6))}
+  .psItemName{font-size:17px;font-weight:900;color:#ffe9a8;letter-spacing:3px}
+  .psItemTag{display:inline-block;margin-top:5px;padding:2px 10px;border-radius:8px;font-size:10px;font-weight:800;
+    color:#2b1a00;background:linear-gradient(180deg,#ffe9a8,#f5c451)}
+  .psDesc{font-size:11.5px;color:#c9b8d8;line-height:1.8;margin:10px 4px 0}
+  .psList{margin:10px 0 0;padding:0;list-style:none;text-align:left}
+  .psList li{font-size:11.5px;color:#cfe0ff;line-height:1.9;padding-left:14px;position:relative}
+  .psList li::before{content:'◆';position:absolute;left:0;color:#f5c451;font-size:9px;top:3px}
+  .psFoot{margin-top:14px;display:flex;gap:8px}
+  .psFoot button{flex:1;padding:10px 0;border:0;border-radius:10px;cursor:pointer;
+    font-size:13px;font-weight:900;letter-spacing:2px}
+  .psGo{color:#2b1a00;background:linear-gradient(180deg,#ffe08a,#f5c451 60%,#d99b1f);
+    box-shadow:0 0 16px rgba(245,196,81,.5)}
+  .psClose2{color:#9fb4d6;background:rgba(255,255,255,.06);border:1px solid #2a3d5e !important}
 </style>
 </head>
 <body>
@@ -1624,10 +1795,14 @@
 </div>
 
 
-<div class="logo-wrap"><img class="glogo" id="glogo" alt="车标乐"></div>
-
 <div class="machine" id="machine">
   <div class="ring" id="ring"></div>
+</div>
+
+<div class="chatline" id="chatLine"><b id="chatWho"></b><span id="chatText"></span></div>
+
+<div class="npcbar" id="npcBar">
+  <span class="nlabel">对手</span>
 </div>
 
 <div class="histbar" id="histbar"><span class="hlabel">开奖</span><div class="hist" id="hist"></div></div>
@@ -1642,7 +1817,7 @@
 <div class="colBets" id="colBets"></div>
 <div class="multRow" id="multRow"></div>
 <div class="chips" id="chips"></div>
-<div class="unitLine" id="unitLine">当前单注 5</div>
+<div class="unitLine"><span id="unitLine">当前单注 5</span><button class="insBtn" id="btnIns">🛡 保险 关</button></div>
 
 <div class="controls">
   <button id="btnSkip">▶ 开始</button>
@@ -1778,6 +1953,63 @@
     <div class="tqclose" id="codexClose">×</div>
   </div>
 </div>
+
+<div class="posterModal" id="posterModal">
+  <div class="poster">
+    <div class="posterInner">
+      <div class="psKicker">SEASON ONE</div>
+      <div class="psTitle">新 赛 季 开 赛</div>
+      <div class="psLine"></div>
+      <div class="psItem">🍶</div>
+      <div class="psItemName">朋 友 的 酒</div>
+      <div class="psItemTag">S1 赛 季 限 定</div>
+      <div class="psDesc">还曾记得那个和你喝酒、K 歌到深夜，<br>主动让出自己公主给你的兄弟么？</div>
+      <div class="psLine"></div>
+      <ul class="psList">
+        <li>新增 9 件常驻图鉴，可解锁</li>
+        <li>赛季限定道具「朋友的酒」登场</li>
+        <li>达成条件可领取 5000 积分口令</li>
+        <li>黄金时刻 · 彩金保底同步开启</li>
+      </ul>
+      <div class="psFoot">
+        <button class="psGo" id="psGo">去 看 图 鉴</button>
+        <button class="psClose2" id="psClose">关 闭</button>
+      </div>
+    </div>
+    <div class="tqclose" id="psX">×</div>
+  </div>
+</div>
+
+<div class="fmtmodal" id="fmtModal">
+  <div class="fmtcard">
+    <h3>今 日 运 势</h3>
+    <div class="fmtsub" id="fmtSub">每天抽一次，影响今天的押注</div>
+    <div class="fmtsym" id="fmtSym">🎋</div>
+    <div class="fmtname" id="fmtName">尚未抽签</div>
+    <div class="fmttext" id="fmtText">点下面的按钮，看看今天的手气。</div>
+    <div class="fmtluck" id="fmtLuck" style="display:none">
+      <div class="good" id="fmtGood">幸运色 —</div>
+      <div class="bad" id="fmtBad">忌色 —</div>
+    </div>
+    <button class="fmtbtn" id="fmtDraw">抽 一 签</button>
+    <button class="fmtbtn ghost" id="fmtClose" style="margin-top:8px">关 闭</button>
+    <div class="tqclose" id="fmtX" style="display:none">×</div>
+  </div>
+</div>
+<div class="fmtbar" id="fmtBar"></div>
+<div class="goldbar" id="goldBar">⚡ 黄金时刻 <b id="goldLeft">--:--</b> · 中奖 ×1.5</div>
+<div class="tblbadge" id="tblBadge">大 堂</div>
+
+<div class="tblmodal" id="tblModal">
+  <div class="tblcard">
+    <h3>赌 桌 等 级</h3>
+    <div id="tblList"></div>
+    <div class="savetip" style="margin-top:8px;color:#6f86a8">累计押注越多，能坐的桌子越高级</div>
+    <div class="tqclose" id="tblClose">×</div>
+  </div>
+</div>
+
+<audio id="wheelSpinAudio" src="wheelspin.mp4" preload="auto"></audio>
 
 <div class="wheelmodal" id="wheelModal">
   <div class="wheelcard">
@@ -1947,10 +2179,58 @@
       <li><b>每日任务</b>：点进去看每一条任务的进度条和领取按钮</li>
       <li><b>不可思议的挑战</b>：点进去看每关的进度和领取按钮</li>
       <li><b>每日转盘</b>：点一下直接开转盘</li>
+      <li><b>📰 S1 赛季 开赛</b>：新赛季海报</li>
+      <li><b>🏛 赌桌等级</b>：看当前桌位和下一级门槛</li>
+      <li><b>💾 存档备份</b>：导出/导入存档码</li>
+      <li><b>❓ 新手引导</b>：再看一遍怎么玩</li>
       <li>下面还留了「待开放」的位置，后续新玩法都放这里</li>
     </ul>
 
-    <h3>九、连击与保底</h3>
+    <h3>九、今日运势</h3>
+    <p>每天第一次打开游戏会弹「今日运势」，抽一签，可以<b>重抽一次</b>。0 点重置。</p>
+    <ul>
+      <li>每签带一个<b>幸运色</b>（押中 +10%）和一个<b>忌色</b>（押中 -8%）</li>
+      <li>顶部会常驻一条运势提示：<b>🐉 龙抬头　🔴+10%　🟢-8%</b></li>
+      <li>左侧黄点 →「🔮 今日运势」可以随时查看</li>
+    </ul>
+
+    <h3>十、押注保险</h3>
+    <p>在「当前单注」右边有一个 <b>🛡 保险</b> 开关（只在押注阶段能切）。</p>
+    <ul>
+      <li>开启后每局扣除注额的 <b>10%</b> 当保费</li>
+      <li>这局<b>输了</b> → 退还 <b>50%</b> 注额</li>
+      <li>这局<b>赢了</b> → 保费不退</li>
+    </ul>
+    <p>适合大注时保一手，小注没必要开。</p>
+
+    <h3>十一、黄金时刻</h3>
+    <p>每 <b>2 小时</b>一轮，最后 <b>5 分钟</b>是黄金时刻：</p>
+    <ul>
+      <li>中奖 <b>×1.5</b></li>
+      <li>彩金池进池 <b>×3</b></li>
+      <li>顶部金光条显示倒计时；没开启时显示「下次黄金时刻还有多久」</li>
+    </ul>
+
+    <h3>十二、赌桌等级</h3>
+    <p>累计押注越多，能坐的桌子越高级（左侧黄点 →「🏛 赌桌等级」）：</p>
+    <table class="helptable">
+      <tr><th>桌位</th><th>门槛</th><th>加成</th></tr>
+      <tr><td>大堂</td><td>默认</td><td>—</td></tr>
+      <tr><td>贵宾厅</td><td>押注 500 万</td><td>进池 +1% / 保底 +2000 / 连击 +0.05×</td></tr>
+      <tr><td>私人包厢</td><td>押注 5000 万</td><td>进池 +2% / 保底 +5000 / 连击 +0.10×</td></tr>
+      <tr><td>顶楼</td><td>押注 5 亿</td><td>进池 +3% / 保底 +1万 / 连击 +0.15×</td></tr>
+    </table>
+
+    <h3>十三、赌桌上的对手</h3>
+    <p>每局桌上坐着三位常客，会跟你比谁赢得多：</p>
+    <ul>
+      <li>🕶️ <b>龙五</b>：重注高倍门，赢了最爱嘲讽</li>
+      <li>🃏 <b>陈小刀</b>：铺满 8 个门，命中率最高</li>
+      <li>🎩 <b>千王</b>：只押最稳的两门，话最少</li>
+    </ul>
+    <p>他们的注额在你<b>开局后</b>才亮出来，强度会在区间内浮动，不会每次都是你的固定倍数。他们头顶会冒对话气泡——会自言自语、互相挤兑，也会一起挤兑你。</p>
+
+    <h3>十四、连击与保底</h3>
     <p>连续中奖会累积<b>连击</b>，右上角显示徽章：</p>
     <ul>
       <li>连中 3 局 ×1.10　连中 5 局 ×1.20</li>
@@ -1966,16 +2246,18 @@
       <li><b>没押注的局不算连败</b></li>
     </ul>
 
-    <h3>十、每日转盘</h3>
+    <h3>十五、每日转盘</h3>
     <p>底部「🎁 转盘」，每天免费转一次（0 点重置）。奖励含积分、零花钱、免押注券、彩金池加成。</p>
+    <p>摇奖时会响起专属配乐（约 6 秒），同时背景音乐自动压低，转盘 <b>5.5 秒</b>停下出结果。</p>
 
-    <h3>十一、老板借钱</h3>
+    <h3>十六、老板借钱</h3>
     <p>老板对话里可以借 <b>5 万积分</b>，三天内还 <b>6 万</b>。逾期不还，会从零花钱里扣欠款的 1%。</p>
 
-    <h3>十二、收藏图鉴</h3>
+    <h3>十七、收藏图鉴</h3>
     <p>底部「📔 图鉴」，每张图鉴是<b>一件港片道具</b>，共 42 件：</p>
     <ul>
       <li><b>可解锁 29 件</b>：现在就能收集，每件都写清楚解锁条件（点开卡片可见）</li>
+      <li><b>碎片合成</b>：每局中奖有 9% 概率掉落「图鉴碎片」，同一件集满 10 个，在详情页点「🧩 合 成」直接解锁</li>
       <li><b>赛季限定</b>：S1「朋友的酒」已开放；S2 / S3 各一件，等赛季开启</li>
       <li><b>暂未开放 11 件</b>：占位，后续赛季陆续放出</li>
     </ul>
@@ -1991,10 +2273,10 @@
     <p>所有属性自动叠加生效，顶部显示当前总加成；中奖率与积分收益各封顶 <b>+12%</b>，连击 +0.4×，转盘 +2 次。</p>
     <p>示例：<b>赌神的巧克力</b>（金）— 解锁条件「中奖 99 次黄宝马」；属性 中奖率 +3%。</p>
 
-    <h3>十三、成就</h3>
+    <h3>十八、成就</h3>
     <p>底部「🏆 成就」，共 36 个，覆盖局数、押注、中奖、单局、连击、彩蛋、图鉴、剧情等。达成后可领 20~600 零花钱。</p>
 
-    <h3>十四、不可思议的任务</h3>
+    <h3>十九、不可思议的任务</h3>
     <p>点底部「⭐ 挑战」，每天 <b>18:00 重置</b>，共 5 关，必须按顺序领取：</p>
     <ul>
       <li><b>三连必中</b>　连续 3 局中奖（输一局归零）→ 200 元</li>
@@ -2005,7 +2287,7 @@
     </ul>
     <p>全部完成共 <b>2500 元</b>零花钱。进度当天有效，18:00 未领取的作废。</p>
 
-    <h3>十五、剧情</h3>
+    <h3>二十、剧情</h3>
     <p>点底部「🎬 剧情」进入剧情回顾，共四幕（第一幕已开放，其余敬请期待）。</p>
     <ul>
       <li>每张画面停留 8 秒，也可点右下角 → 手动跳过</li>
@@ -2014,10 +2296,10 @@
       <li>净赢进度<b>赢了加、输了扣</b>，最低 0，不会变负</li>
     </ul>
 
-    <h3>十六、口令兑换</h3>
+    <h3>二十一、口令兑换</h3>
     <p>点底部「积分兑换」输入口令即可兑换积分。每个口令有 <b>5 分钟冷却</b>，可重复使用。</p>
 
-    <h3>十七、数据存档（<span style="color:#ffd76a">重要，务必看</span>）</h3>
+    <h3>二十二、数据存档（<span style="color:#ffd76a">重要，务必看</span>）</h3>
 
     <div class="savehl">
       <div class="sh-top"><span class="sh-ico">⚠️</span> 进度只存在这台手机上</div>
@@ -2103,7 +2385,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v95</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v97</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -2264,6 +2546,7 @@ function comboMult(){
   if(base <= 1) return 1;
   let extra = 0;
   try{ extra = codexBonus().combo / 10; }catch(e){}
+  try{ extra += tableNow().combo; }catch(e){}
   return Math.round((base + extra) * 100) / 100;
 }
 function comboLabel(){
@@ -2939,9 +3222,12 @@ let pocketDrawn = false;
 function render(){
   if(!totalAnimating) setAmt($('vTotal'), state.total);
   if(!pocketAnimating) setAmt($('vPocket'), state.pocket);
-  try{ localStorage.setItem('car_total_v1', String(state.total)); }catch(e){}
-  try{ localStorage.setItem('car_pool_v1', String(Math.round(state.pool))); }catch(e){}
+  if(!window.__importing){
+    try{ localStorage.setItem('car_total_v1', String(state.total)); }catch(e){}
+    try{ localStorage.setItem('car_pool_v1', String(Math.round(state.pool))); }catch(e){}
+  }
   try{ updateMenuDot(); }catch(e){}
+
   touchBestTotal();
   setAmt($('vBet'), sumAllBets());
   setAmt($('vPool'), state.pool);
@@ -3752,6 +4038,7 @@ function claimAch(id){
   saveJson('car_ach_v1', state.achClaimed);
   playClaimFx('🏆', a.name + '　+' + a.rw + ' 零花钱');
   try{ updateMenuDot(); }catch(e){}
+
   addPocket(a.rw);
   setMsg('成就达成：' + a.name + '，零花钱 +' + a.rw + ' 元');
   SFX.win(2);
@@ -3972,6 +4259,7 @@ function codexProgress(item){
   }
 }
 function codexIsUnlocked(item){
+  if(state && state.codex && state.codex.crafted && state.codex.crafted[item.id]) return true;
   if(item.state === 'closed') return false;
   if(item.state === 'season'){
     return item.season <= CODEX_OPEN_SEASON && !!(state.codex.season && state.codex.season[item.season]);
@@ -4001,6 +4289,7 @@ function claimCodex(item){
   }
   playClaimFx(item.emoji, (item.bonusPts || 0) > 0 ? ('领取成功　+' + fmtAmt(item.bonusPts) + ' 积分') : '解锁成功');
   try{ updateMenuDot(); }catch(e){}
+
   render();
   renderCodex();
   hideCodexDetail();
@@ -4032,6 +4321,49 @@ function codexBonus(){
   b.combo   = Math.min(b.combo, 2);
   b.wheel   = Math.min(b.wheel, 2);
   return b;
+}
+
+/* ---------- 图鉴碎片 ---------- */
+const FRAG_NEED = 10;
+function codexFrag(){
+  if(!state.codex) state.codex = { hits:{}, claimed:{} };
+  if(!state.codex.frag) state.codex.frag = {};
+  return state.codex.frag;
+}
+function lockedCodexItems(){
+  return CODEX.filter(function(it){
+    if(it.state !== 'open') return false;
+    if(it.unlock.type === 'wine') return false;      /* 酒只能靠条件解锁 */
+    return !codexIsUnlocked(it);
+  });
+}
+/* 每局小概率掉碎片 */
+function dropCodexFrag(){
+  const pool = lockedCodexItems();
+  if(!pool.length) return;
+  if(Math.random() > 0.09) return;                   /* 9% 概率 */
+  const it = pool[(Math.random()*pool.length)|0];
+  const f = codexFrag();
+  f[it.id] = (f[it.id] || 0) + 1;
+  saveJson('car_codex_v1', state.codex);
+  setTimeout(function(){
+    setMsg('📔 获得图鉴碎片：' + it.name + '（' + f[it.id] + '/' + FRAG_NEED + '）');
+    SFX.chip();
+  }, 900);
+}
+/* 合成 */
+function craftCodex(item){
+  const f = codexFrag();
+  if((f[item.id] || 0) < FRAG_NEED) return false;
+  f[item.id] -= FRAG_NEED;
+  if(!state.codex.crafted) state.codex.crafted = {};
+  state.codex.crafted[item.id] = true;
+  saveJson('car_codex_v1', state.codex);
+  playClaimFx(item.emoji, '合成成功：' + item.name);
+  renderCodex();
+  hideCodexDetail();
+  updateMenuDot();
+  return true;
 }
 
 function codexRecord(){ /* 保留接口 */ }
@@ -4150,6 +4482,29 @@ function showCodexDetail(item){
     }
   }
 
+  /* 碎片进度 + 合成按钮 */
+  let fragEl = $('cxdFrag');
+  if(!fragEl){
+    fragEl = document.createElement('div');
+    fragEl.id = 'cxdFrag';
+    fragEl.className = 'cxdfrag';
+    $('cxdProg').parentNode.insertBefore(fragEl, $('cxdClaim'));
+  }
+  if(!unlocked && item.state === 'open' && item.unlock.type !== 'wine'){
+    const f = codexFrag()[item.id] || 0;
+    fragEl.style.display = 'block';
+    fragEl.innerHTML = '碎片 <b>' + f + '</b> / ' + FRAG_NEED +
+      (f >= FRAG_NEED ? '　<span style="color:#7be08f">可以合成！</span>' : '');
+    if(f >= FRAG_NEED){
+      const btn = $('cxdClaim');
+      btn.style.display = 'block';
+      btn.textContent = '🧩 合 成';
+      btn.onclick = function(){ craftCodex(item); };
+    }
+  } else {
+    fragEl.style.display = 'none';
+  }
+
   if(unlocked){
     $('cxdProg').innerHTML = '<span style="color:#7be08f">✅ 已' + (codexIsClaimed(item) ? '领取' : '解锁') + '</span>';
   } else if(item.unlock.type === 'wine'){
@@ -4197,6 +4552,7 @@ let qLevel = 'root';
 
 function qOpen(){
   try{ updateMenuDot(); }catch(e){}
+
   $('qpanel').classList.add('show');
   $('qdot').classList.add('hide');
   qRender();
@@ -4212,6 +4568,7 @@ function qToggle(){
 
 function qRender(){
   try{ updateMenuDot(); }catch(e){}
+
   const body = $('qbody');
   if(body) body.innerHTML = '';
   $('qback').style.display = (qLevel === 'root') ? 'none' : 'block';
@@ -4304,6 +4661,44 @@ function renderQRoot(box){
     '<span class="qarrow">›</span>';
   rowT.addEventListener('click', ()=>{ qClose(); startTour(); });
   box.appendChild(rowT);
+
+  /* —— S1 赛季海报 —— */
+  const rowP = document.createElement('div');
+  rowP.className = 'qitem';
+  rowP.innerHTML =
+    '<span class="qi">📰</span>' +
+    '<div class="qm"><div class="qn">S1 赛季 开赛</div>' +
+    '<div class="qs">新赛季海报 · 朋友的酒</div></div>' +
+    '<span class="qbadge" style="background:#f5c451;color:#2b1a00">NEW</span>' +
+    '<span class="qarrow">›</span>';
+  rowP.addEventListener('click', ()=>{ qClose(); openPoster(); });
+  box.appendChild(rowP);
+
+  /* —— 赌桌等级 —— */
+  const rowB = document.createElement('div');
+  rowB.className = 'qitem';
+  (function(){
+    const t = tableNow(), n = tableNext();
+    rowB.innerHTML =
+      '<span class="qi">🏛</span>' +
+      '<div class="qm"><div class="qn">赌桌等级</div>' +
+      '<div class="qs">' + t.name + (n ? (' · 下一级 ' + fmtAmt(n.need)) : ' · 已到顶楼') + '</div></div>' +
+      '<span class="qarrow">›</span>';
+  })();
+  rowB.addEventListener('click', ()=>{ qClose(); openTables(); });
+  box.appendChild(rowB);
+
+  /* —— 今日运势 —— */
+  const rowF = document.createElement('div');
+  rowF.className = 'qitem';
+  rowF.innerHTML =
+    '<span class="qi">🔮</span>' +
+    '<div class="qm"><div class="qn">今日运势</div>' +
+    '<div class="qs">' + (fortune && fortune.drawn ? (fortune.name + ' · 幸运' + COLOR_NAMES[fortune.luckyColor]) : '还没抽签') + '</div></div>' +
+    (fortune && fortune.drawn ? '' : '<span class="qbadge">!</span>') +
+    '<span class="qarrow">›</span>';
+  rowF.addEventListener('click', ()=>{ qClose(); openFortune(); });
+  box.appendChild(rowF);
 
   /* —— 存档备份 —— */
   const row5 = document.createElement('div');
@@ -4438,6 +4833,8 @@ window.addEventListener('resize', function(){ if(tourOn) tourShow(tourIdx); });
 
 /* 一键写入测试存档（全图鉴 + 99 亿） */
 function applyTestSave(){
+  window.__importing = true;
+  try{ state.paused = true; }catch(e){}
   const CODEX_IDS = ['choco','cigar','shades','card','dice','talis','slipper','glove','watch','bowtie',
     'tower','rope','chipbox','cuff','ace','cup','teeth','glasses','abacus',
     'note','reaper','earring','ticket','pen','cutter','luckydice','madchip','fatedice',
@@ -4466,7 +4863,7 @@ function applyTestSave(){
   }));
   localStorage.setItem('car_story_v1', JSON.stringify({ ch:1, idx:-1, taskActive:false, taskDone:false, best:0, claimed:false, done1:true }));
   localStorage.removeItem('car_guard_v1');
-  setTimeout(function(){ location.reload(); }, 700);
+  setTimeout(function(){ location.reload(); }, 260);
 }
 
 /* ==================== 存档备份 ==================== */
@@ -4591,6 +4988,8 @@ function checkImport(code){
 }
 
 function doImport(data, opts){
+  window.__importing = true;      /* 锁住写盘 */
+  try{ state.paused = true; }catch(e){}
   let n = 0;
   Object.keys(data.d).forEach(k=>{
     if(k.indexOf(SAVE_PREFIX) === 0){
@@ -4657,7 +5056,7 @@ $('saveImport').addEventListener('click', function(){
     if(!confirm('恢复存档会覆盖当前进度，确定吗？')) return;
     const n = doImport(chk.data, chk);
     $('saveTip').textContent = '恢复成功，共 ' + n + ' 项，正在重新加载…';
-    setTimeout(function(){ location.reload(); }, 900);
+    setTimeout(function(){ location.reload(); }, 260);
   }catch(e){
     $('saveTip').textContent = '❌ 恢复失败：' + e.message;
   }
@@ -4719,6 +5118,499 @@ function bindComboHide(){
     renderCombo();
   });
 }
+
+/* ==================== 赌桌上的对手 ==================== */
+const NPC_DEFS = [
+  { id:'long5', name:'龙五',   emoji:'🕶️', base:400, luck:1.50,
+    tauntWin:['就这点？还不够我洗手的。','小子，你押得挺起劲啊。','运气而已，别当真。'],
+    tauntLose:['看到没，这才叫赌。','再来啊，我还没热身。','坐下，别急着走。'] },
+  { id:'knife', name:'陈小刀', emoji:'🃏', base:250, luck:1.20,
+    tauntWin:['嘿，今天手气在你那边。','行啊，有点意思。','一把而已，别得意。'],
+    tauntLose:['看牌看牌，不是看天。','你这押法，我教你两招？','输了别哭啊兄弟。'] },
+  { id:'king',  name:'千王',   emoji:'🎩', base:600, luck:1.35,
+    tauntWin:['……有点意思。','你赢了这一局，不代表赢了这一夜。','嗯。'],
+    tauntLose:['牌桌上没有巧合。','你还差得远。','坐下，学点东西。'] }
+];
+
+function npcState(){
+  if(!state.npc) state.npc = { tally:{}, last:{} };
+  return state.npc;
+}
+
+/* 每局给他们下注：金额跟着玩家走，打法各有章法 */
+function npcPlaceBets(){
+  const ns = npcState();
+  if(ns.round === state.roundNo && ns.bets) return;   /* 本局已下注，不重复 */
+  ns.round = state.roundNo;
+  ns.bets = {};
+
+  /* 玩家的总注额作为"筹码基准"，最低 1200 */
+  const playerStake = Math.max(1200, sumAllBets());
+
+  /* 最容易被抽中的车门（权重最大） */
+  const byWeight = DOORS.map(function(d,i){ return i; }).sort(function(a,b){
+    return (DOOR_WEIGHT[b]||0) - (DOOR_WEIGHT[a]||0);
+  });
+
+  NPC_DEFS.forEach(function(n){
+    const bets = new Array(12).fill(0);
+    /* 每局强度在区间内浮动，不会每次都刚好是你的几倍 */
+    const rnd = function(a,b){ return a + Math.random()*(b-a); };
+    if(n.id === 'long5'){
+      /* 龙五：1.15 ~ 1.95 倍 */
+      const budget = Math.round(playerStake * rnd(1.15, 1.95));
+      const highs = [0,3,1,4,6];
+      const pick1 = highs[(Math.random()*highs.length)|0];
+      let pick2 = highs[(Math.random()*highs.length)|0];
+      if(pick2 === pick1) pick2 = 1;
+      const w1 = rnd(0.55, 0.8);
+      bets[pick1] = Math.round(budget * w1);
+      bets[pick2] += Math.round(budget * (1 - w1));
+    } else if(n.id === 'knife'){
+      /* 陈小刀：1.25 ~ 2.05 倍 */
+      const budget = Math.round(playerStake * rnd(1.25, 2.05));
+      const order = DOORS.map(function(d,i){ return i; });
+      for(let i=order.length-1;i>0;i--){ const j=(Math.random()*(i+1))|0; const t=order[i]; order[i]=order[j]; order[j]=t; }
+      const per = Math.round(budget / 8);
+      order.slice(0,8).forEach(function(d){ bets[d] += per; });
+    } else {
+      /* 千王：1.10 ~ 1.75 倍 */
+      const budget = Math.round(playerStake * rnd(1.10, 1.75));
+      const w2 = rnd(0.45, 0.75);
+      bets[byWeight[0]] = Math.round(budget * w2);
+      bets[byWeight[1]] += Math.round(budget * (1 - w2));
+    }
+    ns.bets[n.id] = bets;
+  });
+}
+
+/* 结算后比较 */
+function npcSettle(cell){
+  const ns = npcState();
+  const out = [];
+  NPC_DEFS.forEach(function(n){
+    const bets = (ns.bets && ns.bets[n.id]) || new Array(12).fill(0);
+    const stake = bets.reduce(function(a,b){ return a+b; }, 0);
+    let win = 0;
+    if(cell && cell.type === 'door'){
+      win = Math.round(bets[cell.door] * DOORS[cell.door].mult * (n.luck || 1));
+    }
+    ns.last[n.id] = { win: win, stake: stake };
+    out.push({ id:n.id, win: win, stake: stake });
+  });
+  return out;
+}
+
+/* 押注阶段实时预估他们的注额（按你当前总注额算） */
+function npcStakes(){
+  const S = Math.max(1200, sumAllBets());
+  return { long5: Math.round(S*1.5), knife: Math.round(S*1.6), king: Math.round(S*1.4) };
+}
+
+function renderNpcBar(results){
+  const bar = $('npcBar');
+  if(!bar) return;
+  /* 未开局 / 押注阶段：不显示注额，避免跟着玩家跳数 */
+  if(!results){
+    const ns = npcState();
+    const placed = (ns.round === state.roundNo && ns.bets);
+    let html = '<span class="nlabel">对手</span>';
+    NPC_DEFS.forEach(function(n){
+      let stake = 0;
+      if(placed && ns.bets[n.id]) stake = ns.bets[n.id].reduce(function(a,b){ return a+b; }, 0);
+      html += '<span class="npc" data-id="' + n.id + '"><span class="ne">' + n.emoji + '</span>' +
+        '<span class="nm2"><span class="nn">' + n.name + '</span>' +
+        '<span class="ns">' + (placed ? ('押 ' + fmtAmt(stake)) : '待开局') + '</span></span>' +
+        '<span class="nv">—</span>' +
+        '<span class="bub"></span></span>';
+    });
+    bar.innerHTML = html;
+    return;
+  }
+  /* 结算后：显示实际注额 + 本局结果 */
+  bar.innerHTML = '<span class="nlabel">对手</span>' + results.map(function(r){
+    const n = NPC_DEFS.find(function(x){ return x.id === r.id; });
+    const won = r.win > 0;
+    return '<span class="npc ' + (won ? 'win' : 'lose') + '" data-id="' + r.id + '">' +
+      '<span class="ne">' + n.emoji + '</span>' +
+      '<span class="nm2"><span class="nn">' + n.name + '</span>' +
+      '<span class="ns">押 ' + fmtAmt(r.stake) + '</span></span>' +
+      '<span class="nv">' + (won ? ('+' + fmtAmt(r.win)) : '未中') + '</span>' +
+      '<span class="bub"></span></span>';
+  }).join('');
+}
+
+/* 对比玩家和对手，决定谁说话 */
+function npcTalk(playerWin, results, cell){
+  const ns = npcState();
+  if(!ns.tally) ns.tally = {};
+  let best = null;
+  results.forEach(function(r){
+    if(!ns.tally[r.id]) ns.tally[r.id] = { w:0, l:0 };
+    if(r.win > playerWin){ ns.tally[r.id].w++; best = r; }
+    else if(r.win < playerWin){ ns.tally[r.id].l++; }
+  });
+  saveJson('car_npc_v1', ns);
+
+  if(!best) return;
+  const n = NPC_DEFS.find(function(x){ return x.id === best.id; });
+  if(!n) return;
+  const lines = (playerWin > 0) ? n.tauntWin : n.tauntLose;
+  const txt = lines[(Math.random()*lines.length)|0];
+  const el = document.querySelector('#npcBar .npc[data-id="' + n.id + '"] .bub');
+  if(el){
+    el.textContent = txt;
+    el.classList.add('show');
+    setTimeout(function(){ el.classList.remove('show'); }, 2600);
+  }
+}
+
+/* ==================== 对手台词 ==================== */
+const NPC_EMOJI = { long5:'🕶️', knife:'🃏', king:'🎩' };
+const NPC_NAME  = { long5:'龙五', knife:'陈小刀', king:'千王' };
+
+const NPC_LINES = {
+  /* 等开局时的自言自语 */
+  wait: {
+    long5: ['桌子擦干净了没？','这椅子，坐得我腰疼。','灯亮着，就有得赌。','押之前先想清楚。','别看我，看牌。','我这条命是赌来的，不是挣来的。'],
+    knife:['今天风大，适合赢钱。','兄弟，手别抖。','我这副牌，跟了我七年。','押小的，听我的。','赢了就走，别贪。','你信命吗？我不信。'],
+    king: ['……','牌不会骗人，人会。','安静。','这一局，我已经看完了。','钱到你手里，是暂时的。','坐下，学点东西。']
+  },
+  /* 快停的时候 */
+  suspense: ['来了来了！','停这儿！','别停……别停……','稳住，稳住。','要开了！','在这儿！','快！','就是这一格！','别动！','看清楚了！'],
+  /* 玩家中奖 */
+  win: {
+    long5: ['哟，可以啊。','这把你赢了，下一把不一定。','手气不错，别飘。','钱拿着，坐下。','有点意思。','今天算你的。'],
+    knife:['行啊兄弟，有你的。','嘿，今天手气在你那边。','这一把我认。','请我喝一杯？','可以可以。','下次没这么好运。'],
+    king: ['……有点意思。','嗯。','牌桌上的事，说不准。','你赢了一局，不代表赢了一夜。','继续。','这一手，我记住了。']
+  },
+  /* 玩家没中 */
+  lose: {
+    long5: ['看，我早说了。','钱不是这么押的。','再来一把？','坐下，别急。','这就是赌。','学费交得值。'],
+    knife:['哎呀，可惜了。','差一点，就差一点。','兄弟，稳着点。','押这么多干嘛。','我劝过你的。','别灰心，翻本要趁热。'],
+    king: ['牌桌上没有巧合。','你还没看懂。','坐下，看着。','急，是最贵的毛病。','输钱不可怕，怕的是不知道为什么输。','再想想。']
+  },
+  /* 一个人自顾自说 */
+  solo: [
+    { who:'king',  text:'这桌上的钱，终究会流向一个人。' },
+    { who:'king',  text:'……他们都不知道自己要输。' },
+    { who:'king',  text:'时间到了，牌会自己说话。' },
+    { who:'long5', text:'我这条命，早就押在牌桌上了。' },
+    { who:'long5', text:'家里那盏灯，还亮着吗。' },
+    { who:'knife', text:'七年前我也是这么坐着的。' },
+    { who:'knife', text:'赢了就走，才是本事。' },
+    { who:'knife', text:'这杯茶凉了三次，我还没押。' }
+  ],
+  /* 两个人挤兑一个 */
+  pair: [
+    { a:'long5', b:'knife', t:'king',  la:'喂，千王今天怎么不说话了？', lb:'他大概是怕了吧。' },
+    { a:'knife', b:'king',  t:'long5', la:'龙五，你手在抖啊。', lb:'年纪大了，是这样的。' },
+    { a:'long5', b:'king',  t:'knife', la:'这小子押得太散了。', lb:'散是散，可惜不中。' },
+    { a:'knife', b:'long5', t:'king',  la:'你说他今晚带够钱了吗？', lb:'看他那样子，够呛。' },
+    { a:'king',  b:'knife', t:'long5', la:'他输了多少了。', lb:'够买一辆车了。' }
+  ],
+  /* 三个人围攻玩家 */
+  gang: [
+    '兄弟，你这押法，我奶奶都替你觉得丢人。',
+    '他还在押？真不怕死。',
+    '让他押，让他押，正好凑够今晚的酒钱。',
+    '这小子今晚是来送钱的吧。',
+    '喂，家里还有米吗？',
+    '别劝了，劝不动的。',
+    '看他这样子，还能再输三把。'
+  ]
+};
+
+/* 聊天队列：一句一句往外播 */
+let chatQueue = [];
+let chatBusy = false;
+
+function say(who, text, hold){
+  chatQueue.push({ who: who, text: text, hold: hold || 1900 });
+  if(!chatBusy) nextChat();
+}
+function nextChat(){
+  if(!chatQueue.length){ chatBusy = false; return; }
+  chatBusy = true;
+  const it = chatQueue.shift();
+
+  /* 找到说话人头顶的气泡 */
+  const npcEl = document.querySelector('#npcBar .npc[data-id="' + it.who + '"] .bub');
+  if(!npcEl){ setTimeout(nextChat, 120); return; }
+
+  npcEl.textContent = it.text;
+  npcEl.classList.add('show');
+
+  setTimeout(function(){
+    npcEl.classList.remove('show');
+    setTimeout(nextChat, 160);
+  }, it.hold);
+}
+function clearChat(){
+  chatQueue = [];
+  chatBusy = false;
+  document.querySelectorAll('#npcBar .bub').forEach(function(b){ b.classList.remove('show'); });
+}
+
+const pickOne = arr => arr[(Math.random()*arr.length)|0];
+const NPC_IDS = ['long5','knife','king'];
+
+/* 随机场景（等开局时用） */
+function npcIdleScene(){
+  const r = Math.random();
+  if(r < 0.30){
+    /* 一个人自言自语 */
+    const s = pickOne(NPC_LINES.solo);
+    say(s.who, s.text);
+  } else if(r < 0.55){
+    /* 两个人挤兑一个 */
+    const p = pickOne(NPC_LINES.pair);
+    say(p.a, p.la);
+    setTimeout(function(){ say(p.b, p.lb); }, 1900);
+    setTimeout(function(){ say(p.t, '……', 1600); }, 3800);
+  } else if(r < 0.72){
+    /* 三个人围攻玩家 */
+    const n = 2 + (Math.random()*2|0);
+    for(let i=0;i<n;i++){
+      (function(k){
+        setTimeout(function(){ say(NPC_IDS[k % 3], NPC_LINES.gang[k % NPC_LINES.gang.length]); }, k*1900);
+      })(i);
+    }
+  } else {
+    /* 随便一个人嘟囔一句 */
+    const who = pickOne(NPC_IDS);
+    say(who, pickOne(NPC_LINES.wait[who]));
+  }
+}
+
+/* 快停时的反应 */
+function npcSuspenseLine(){
+  const who = pickOne(NPC_IDS);
+  say(who, pickOne(NPC_LINES.suspense), 1700);
+}
+
+/* 结算后的反应 */
+function npcResultLine(playerWin, big){
+  const who = pickOne(NPC_IDS);
+  const pool = playerWin > 0 ? NPC_LINES.win[who] : NPC_LINES.lose[who];
+  say(who, pickOne(pool), 2400);
+  if(playerWin > 0 && big && Math.random() < 0.6){
+    setTimeout(function(){
+      const other = pickOne(NPC_IDS.filter(function(x){ return x !== who; }));
+      say(other, pickOne(playerWin > 0 ? NPC_LINES.win[other] : NPC_LINES.lose[other]), 2200);
+    }, 2400);
+  }
+}
+
+/* ==================== S1 赛季海报 ==================== */
+function openPoster(){ $('posterModal').classList.add('show'); }
+function closePoster(){ $('posterModal').classList.remove('show'); }
+$('psClose').addEventListener('click', closePoster);
+$('psX').addEventListener('click', closePoster);
+$('psGo').addEventListener('click', function(){ closePoster(); openCodex(); });
+
+/* ==================== 黄金时刻 ==================== */
+/* 每 2 小时一轮，最后 5 分钟是黄金时刻 */
+const GOLD_CYCLE = 2 * 3600 * 1000;
+const GOLD_LEN   = 5 * 60 * 1000;
+
+function goldInfo(){
+  const now = Date.now();
+  const rest = GOLD_CYCLE - (now % GOLD_CYCLE);   /* 距离本轮结束 */
+  const on = rest <= GOLD_LEN;
+  return { on: on, left: Math.max(0, rest) , toNext: (GOLD_CYCLE - rest) };
+}
+function renderGoldBar(){
+  const bar = $('goldBar');
+  if(!bar) return;
+  const g = goldInfo();
+  if(g.on){
+    const s = Math.floor(g.left/1000);
+    bar.classList.remove('off');
+    bar.innerHTML = '⚡ 黄金时刻 <b>' + Math.floor(s/60) + ':' + String(s%60).padStart(2,'0') + '</b> · 中奖 ×1.5';
+    bar.classList.add('show');
+  } else {
+    /* 未开启时显示"还有多久开始"：距离下一轮黄金时刻 = 距本轮结束 - 黄金时长 */
+    const left = Math.max(0, g.left - GOLD_LEN);
+    const s = Math.floor(left/1000);
+    const mm = Math.floor(s/60), ss = s%60;
+    bar.classList.add('off');
+    bar.innerHTML = '⚡ 下次黄金时刻 <b>' + (mm>0 ? (mm + ' 分 ' + String(ss).padStart(2,'0') + ' 秒') : (ss + ' 秒')) + '</b>';
+    bar.classList.add('show');
+  }
+}
+setInterval(function(){ try{ renderGoldBar(); }catch(e){} }, 1000);
+let goldWasOn = false;
+setInterval(function(){
+  try{
+    const g = goldInfo();
+    if(g.on && !goldWasOn){
+      goldWasOn = true;
+      banner('黄 金 时 刻','中奖 ×1.5 · 进池 ×3',2200);
+      SFX.win(2);
+    }
+    if(!g.on) goldWasOn = false;
+  }catch(e){}
+}, 5000);
+
+/* ==================== 赌桌等级 ==================== */
+const TABLES = [
+  { lv:0, name:'大堂',     need:0,        pool:0,    chest:0,    combo:0    },
+  { lv:1, name:'贵宾厅',   need:5000000,  pool:1,    chest:2000, combo:0.05 },
+  { lv:2, name:'私人包厢', need:50000000, pool:2,    chest:5000, combo:0.10 },
+  { lv:3, name:'顶楼',     need:500000000,pool:3,    chest:10000,combo:0.15 }
+];
+function tableNow(){
+  const bet = (state.stats && state.stats.betTotal) || 0;
+  let cur = TABLES[0];
+  for(const t of TABLES){ if(bet >= t.need) cur = t; }
+  return cur;
+}
+function tableNext(){
+  const bet = (state.stats && state.stats.betTotal) || 0;
+  for(const t of TABLES){ if(bet < t.need) return t; }
+  return null;
+}
+function renderTableBadge(){
+  const b = $('tblBadge');
+  if(!b) return;
+  const t = tableNow();
+  b.textContent = t.name;
+  b.classList.toggle('show', t.lv > 0);
+}
+function renderTableList(){
+  const box = $('tblList');
+  if(!box) return;
+  const bet = (state.stats && state.stats.betTotal) || 0;
+  const cur = tableNow();
+  box.innerHTML = '';
+  TABLES.forEach(function(t){
+    const locked = bet < t.need;
+    const row = document.createElement('div');
+    row.className = 'tblrow' + (t.lv === cur.lv ? ' now' : '') + (locked ? ' lock' : '');
+    const fx = [];
+    if(t.pool) fx.push('彩金进池 +' + t.pool + '%');
+    if(t.chest) fx.push('保底 +' + fmtAmt(t.chest));
+    if(t.combo) fx.push('连击 +' + t.combo.toFixed(2) + '×');
+    row.innerHTML =
+      '<div class="tn"><div class="tt">' + t.name + '桌</div>' +
+      '<div class="td">' + (fx.length ? fx.join('　') : '基础桌') + '</div></div>' +
+      '<div class="tv">' + (t.need ? fmtAmt(t.need) : '默认') + (locked ? ' 🔒' : '') + '</div>';
+    box.appendChild(row);
+  });
+}
+$('tblClose').addEventListener('click', function(){ $('tblModal').classList.remove('show'); });
+function openTables(){
+  renderTableList();
+  $('tblModal').classList.add('show');
+}
+
+/* ==================== 今日运势 ==================== */
+const FORTUNE_POOL = [
+  { sym:'🌅', name:'紫气东来', text:'赌场刚开门，灯还热着。今天的第一把往往最灵。' },
+  { sym:'🐉', name:'龙抬头',   text:'龙抬头之日，逢赌必兴。押大的时候记得挺直腰。' },
+  { sym:'🎏', name:'时来运转', text:'昨夜的霉运已经被扫出门，今天的牌桌会给你让路。' },
+  { sym:'🀄', name:'金鸡独立', text:'站得稳，就赢得多。今天适合慢慢磨，别急着梭哈。' },
+  { sym:'🔥', name:'火中取栗', text:'火烧得越旺，手就越要稳。今天财在险中，别贪。' },
+  { sym:'🌙', name:'月满西楼', text:'夜越深，运气越亮。晚一点上桌，可能更好。' }
+];
+const COLOR_NAMES = ['红', '黄', '绿'];
+const COLOR_SYM = ['🔴', '🟡', '🟢'];
+
+function loadFortune(){
+  try{
+    const s = localStorage.getItem('car_fortune_v1');
+    if(!s) return null;
+    const o = JSON.parse(s);
+    if(o.day !== todayStr()) return null;      /* 跨天作废 */
+    return o;
+  }catch(e){ return null; }
+}
+function saveFortune(o){ try{ localStorage.setItem('car_fortune_v1', JSON.stringify(o)); }catch(e){} }
+
+function rollFortune(){
+  const p = FORTUNE_POOL[(Math.random()*FORTUNE_POOL.length)|0];
+  const lucky = (Math.random()*3)|0;
+  let bad = (Math.random()*3)|0;
+  while(bad === lucky) bad = (Math.random()*3)|0;
+  return {
+    day: todayStr(), sym: p.sym, name: p.name, text: p.text,
+    luckyColor: lucky, badColor: bad, redraw: false, drawn: false
+  };
+}
+
+let fortune = loadFortune();
+
+function renderFortuneBar(){
+  const bar = $('fmtBar');
+  if(!bar) return;
+  if(!fortune || !fortune.drawn){ bar.classList.remove('show'); return; }
+  bar.innerHTML = '<span>' + fortune.sym + '</span><span>' + fortune.name + '</span>' +
+    '<b style="color:#a8f0c0">' + COLOR_SYM[fortune.luckyColor] + ' +10%</b>' +
+    '<b style="color:#ffb3b0">' + COLOR_SYM[fortune.badColor] + ' -8%</b>';
+  bar.classList.add('show');
+}
+
+function openFortune(){
+  const m = $('fmtModal');
+  if(!m) return;
+  if(!fortune) fortune = rollFortune();
+  showFortuneCard(fortune.drawn || fortune.pending);
+  m.classList.add('show');
+}
+function showFortuneCard(isDrawn){
+  $('fmtSym').textContent = isDrawn ? fortune.sym : '🎋';
+  $('fmtName').textContent = isDrawn ? fortune.name : '尚未抽签';
+  $('fmtText').textContent = isDrawn ? fortune.text : '点下面的按钮，看看今天的手气。';
+  const luck = $('fmtLuck');
+  luck.style.display = isDrawn ? 'flex' : 'none';
+  if(isDrawn){
+    $('fmtGood').textContent = COLOR_SYM[fortune.luckyColor] + ' 幸运 ' + COLOR_NAMES[fortune.luckyColor] + ' +10%';
+    $('fmtBad').textContent  = COLOR_SYM[fortune.badColor] + ' 忌 ' + COLOR_NAMES[fortune.badColor] + ' -8%';
+  }
+  $('fmtDraw').textContent = isDrawn ? (fortune.redraw ? '今日已抽完' : '重抽一次') : '抽 一 签';
+  $('fmtDraw').disabled = isDrawn && fortune.redraw;
+  $('fmtClose').style.display = isDrawn ? 'block' : 'none';
+}
+function drawFortune(){
+  if(!fortune) fortune = rollFortune();
+  if(fortune.drawn && fortune.redraw) return;
+  if(fortune.drawn) fortune.redraw = true;
+  fortune.pending = false;
+  fortune.drawn = true;
+  /* 重抽时换一组结果 */
+  const p = FORTUNE_POOL[(Math.random()*FORTUNE_POOL.length)|0];
+  const lucky = (Math.random()*3)|0;
+  let bad = (Math.random()*3)|0;
+  while(bad === lucky) bad = (Math.random()*3)|0;
+  fortune.sym = p.sym; fortune.name = p.name; fortune.text = p.text;
+  fortune.luckyColor = lucky; fortune.badColor = bad;
+  saveFortune(fortune);
+  showFortuneCard(true);
+  renderFortuneBar();
+  SFX.win(1);
+}
+$('fmtDraw').addEventListener('click', drawFortune);
+$('fmtClose').addEventListener('click', function(){ $('fmtModal').classList.remove('show'); });
+$('fmtX').addEventListener('click', function(){ $('fmtModal').classList.remove('show'); });
+
+/* ==================== 押注保险 ==================== */
+let insuranceOn = false;
+function insPremium(stake){ return Math.max(1, Math.round(stake * 0.10)); }
+
+function renderInsBtn(){
+  const b = $('btnIns');
+  if(!b) return;
+  b.classList.toggle('on', insuranceOn);
+  b.textContent = insuranceOn ? '🛡 保险 开' : '🛡 保险 关';
+}
+$('btnIns').addEventListener('click', function(){
+  if(state.phase !== 'betting'){ setMsg('现在不能切换保险'); return; }
+  insuranceOn = !insuranceOn;
+  renderInsBtn();
+  SFX.chip();
+  setMsg(insuranceOn ? '保险已开：每局扣 10% 注额，输了退一半' : '保险已关');
+});
 
 /* ==================== 概率平衡 ==================== */
 /* 不修改任何赔付金额，只调整"哪一格更容易出现"：
@@ -4849,7 +5741,9 @@ function openChest(){
   }
   const allDoors = CODEX.filter(x=> x.kind === 'door').every(x=> codexIsUnlocked(x));
   const cb = codexBonus();
-  const reward = (state.chestUsed === 0 ? 5000 : 10000) + (allDoors ? 2000 : 0) + cb.chest;
+  let tblChest = 0;
+  try{ tblChest = tableNow().chest; }catch(e){}
+  const reward = (state.chestUsed === 0 ? 5000 : 10000) + (allDoors ? 2000 : 0) + cb.chest + tblChest;
   state.chestUsed++;
   state.stats.chest++;
   saveStats();
@@ -4862,6 +5756,7 @@ function openChest(){
   bigWinEffect();
   updateBaoDiUI();
   try{ updateMenuDot(); }catch(e){}
+
 }
 
 
@@ -4933,8 +5828,22 @@ function spinWheel(){
   /* 指针在正上方，转盘逆时针？这里让目标扇区中点对准正上方 */
   const targetDeg = 360 * 5 + (360 - (idx * per + per/2));
   const disc = $('wheelDisc');
-  disc.style.transition = 'transform 4.2s cubic-bezier(.15,.85,.2,1)';
+  disc.style.transition = 'transform 5.2s cubic-bezier(.12,.88,.15,1)';
   disc.style.transform = 'rotate(' + targetDeg + 'deg)';
+
+  /* 摇奖配乐：压低背景音乐，5.8 秒自然播完再恢复 */
+  try{
+    duckBgm(6200);
+    const a = $('wheelSpinAudio');
+    if(a){
+      a.pause();
+      a.currentTime = 0;
+      a.volume = 0.9;
+      a.onended = function(){ restoreBgm(); };
+      const pr = a.play();
+      if(pr && pr.catch) pr.catch(function(){ restoreBgm(); });
+    }
+  }catch(e){}
 
   const tick = setInterval(()=> SFX.tick(0.5), 120);
   setTimeout(()=>{
@@ -4950,7 +5859,7 @@ function spinWheel(){
     SFX.win(2);
     wheelSpinning = false;
     render();
-  }, 4300);
+  }, 5500);
 }
 
 $('wheelClose').addEventListener('click', closeWheel);
@@ -5104,6 +6013,7 @@ function claimImp(id){
   try{ playClaimFx('⭐', d.name + '　+' + d.reward + ' 零花钱'); }catch(e){}
   addPocket(d.reward);
   try{ updateMenuDot(); }catch(e){}
+
   setMsg('不可思议的成就达成，零花钱 +' + d.reward + ' 元');
   SFX.win(2);
   renderImp();
@@ -5191,6 +6101,7 @@ function claimTask(id){
   try{ playClaimFx('📋', def.name + '　+' + def.reward + ' 零花钱'); }catch(e){}
   addPocket(def.reward);
   try{ updateMenuDot(); }catch(e){}
+
   setMsg('任务完成，零花钱 +' + def.reward + ' 元');
   renderTasks();
 }
@@ -5329,6 +6240,16 @@ async function gameLoop(){
     BS.forEach(b=> bsEls[b.id].classList.remove('on','lose'));
     render();
 
+    /* 开局前对手闲聊：每局必聊，偶尔再补一段 */
+    clearChat();
+    setTimeout(function(){ try{ npcIdleScene(); }catch(e){} }, 500 + Math.random()*1200);
+    if(Math.random() < 0.6){
+      setTimeout(function(){ try{ npcIdleScene(); }catch(e){} }, 3800 + Math.random()*1500);
+    }
+    if(Math.random() < 0.3){
+      setTimeout(function(){ try{ npcIdleScene(); }catch(e){} }, 7200 + Math.random()*1200);
+    }
+
     for(let t=10;t>0;t--){
       await waitPaused();
       state.betTimeLeft = t;
@@ -5347,8 +6268,26 @@ async function gameLoop(){
     render();
     await sleep(500);
 
+    /* 开局：对手下注 */
+    try{ npcPlaceBets(); renderNpcBar(); }catch(e){}
+
     // 押注在押分时已扣，这里只做抽水
     const stake = sumAllBets();
+
+    /* 保险扣费 */
+    let premium = 0;
+    if(insuranceOn && stake > 0){
+      premium = insPremium(stake);
+      if(state.total >= premium){
+        state.total -= premium;
+        saveNum('car_total_v1', state.total);
+      } else {
+        premium = 0;
+      }
+    }
+    state.insPremium = premium;
+    state.insRefund = 0;
+
     state.stats.games++;
     state.stats.betTotal += stake;
     saveStats();
@@ -5356,6 +6295,8 @@ async function gameLoop(){
       /* 进池率 3% → 8%，大注也能把池子喂饱 */
       let poolRate = 0.08;
       try{ poolRate += codexBonus().pool / 1000; }catch(e){}
+      try{ poolRate += tableNow().pool / 100; }catch(e){}
+      if(goldInfo().on) poolRate *= 3;
       state.pool += stake * poolRate;
       addTaskProgress('bet', stake);       // 任务：下注额
     }
@@ -5397,6 +6338,9 @@ async function runRound(){
   if(typeof clearDim === 'function') clearDim();
   if(typeof clearRunMarks === 'function') clearRunMarks();
   state.phase = 'spin';
+
+  /* 对手下注 */
+  try{ npcPlaceBets(); }catch(e){}
 
   /* 按最近表现微调各格出现概率（玩家看不见） */
   updateBalance();
@@ -5442,6 +6386,10 @@ async function runRound(){
 
     if(k === 2){
       /* 最后一格：这一下才是真正的"停"，只响一次 */
+      try{ npcSuspenseLine(); }catch(e){}
+      if(Math.random() < 0.45){
+        setTimeout(function(){ try{ npcSuspenseLine(); }catch(e){} }, 260);
+      }
       SFX.stop();
       cellEls[pos].classList.add('hit');
       await sleep(520);
@@ -5546,6 +6494,21 @@ async function runRound(){
     if(cell.special === 'big3'   && spWin > 0) addTaskProgress('big3', 1);
   }
 
+  /* ---- 黄金时刻 ×1.5 ---- */
+  let goldGain = 0;
+  if(win > 0 && goldInfo().on){
+    goldGain = Math.round(win * 0.5);
+    win += goldGain;
+  }
+
+  /* ---- 运势加成 ---- */
+  let fortuneGain = 0;
+  if(win > 0 && cell.type === 'door' && fortune && fortune.drawn){
+    const col = DOORS[cell.door].c;
+    if(col === fortune.luckyColor){ fortuneGain = Math.round(win * 0.10); win += fortuneGain; }
+    else if(col === fortune.badColor){ fortuneGain = -Math.round(win * 0.08); win += fortuneGain; }
+  }
+
   /* ---- 结算明细：基础赔付 ---- */
   const baseWin = win;
 
@@ -5599,12 +6562,39 @@ async function runRound(){
     }
   }catch(e){}
 
+  /* ---- 图鉴碎片掉落 ---- */
+  if(win > 0){ try{ dropCodexFrag(); }catch(e){} }
+
+  /* ---- 对手反应 ---- */
+  try{ npcResultLine(win, win > 0 && win >= stake * 6); }catch(e){}
+  if(Math.random() < 0.55){
+    setTimeout(function(){ try{ npcResultLine(win, false); }catch(e){} }, 2600);
+  }
+
+  /* ---- 对手结算 ---- */
+  try{
+    const npcRes = npcSettle(cell);
+    renderNpcBar(npcRes);
+    npcTalk(win, npcRes, cell);
+  }catch(e){}
+
   /* ---- 结算明细面板 ---- */
   if(win > 0){
     const multNow = comboMult();
     const parts = [
       { kind:'base', name: cell.type === 'door' ? ('车门赔付 ' + (COLORS[DOORS[cell.door].c].name + BRANDS[DOORS[cell.door].b].name)) : '彩蛋赔付', amt: baseWin }
     ];
+    if(goldGain > 0){
+      parts.push({ kind:'gold', name:'⚡ 黄金时刻 ×1.5', amt: goldGain });
+    }
+    if(fortuneGain !== 0){
+      parts.push({ kind: fortuneGain > 0 ? 'fortune' : 'fortuneBad',
+        name: fortuneGain > 0 ? ('运势 · ' + fortune.name + ' +10%') : ('运势 · 忌' + COLOR_NAMES[fortune.badColor] + ' -8%'),
+        amt: fortuneGain });
+    }
+    if(state.insRefund > 0){
+      parts.push({ kind:'insure', name:'保险赔付（退一半注额）', amt: state.insRefund });
+    }
     if(comboBonus > 0){
       const cf = state.lastCovFactor || 1;
       const covN = state.bets.filter(v=> v > 0).length;
@@ -5650,7 +6640,14 @@ async function runRound(){
     await sleep(1200);
   } else {
     SFX.lose();
-    setMsg('未押中');
+    /* 保险：输了退一半注额 */
+    if(insuranceOn && stake > 0 && state.insPremium > 0){
+      const back = Math.round(stake * 0.5);
+      state.total += back;
+      state.insRefund = back;
+      saveNum('car_total_v1', state.total);
+    }
+    setMsg(state.insRefund > 0 ? ('未押中 · 保险退 ' + fmtAmt(state.insRefund)) : '未押中');
     /* 没押注的局不算连败 */
     if(stake > 0){
       state.loseStreak++;
@@ -6438,7 +7435,13 @@ document.addEventListener('click', ()=>{
 render();
 renderWins();
 refreshStoryBtn();
-setTimeout(function(){ if(!tourDone()){ try{ startTour(); }catch(e){} } }, 1600);
+setTimeout(function(){ try{ renderFortuneBar(); renderInsBtn(); renderGoldBar(); renderTableBadge(); renderNpcBar(); }catch(e){} }, 300);
+setTimeout(function(){
+  try{
+    if(!tourDone()){ startTour(); }
+    else if(!fortune || !fortune.drawn){ openFortune(); }
+  }catch(e){}
+}, 1600);
 checkDebt();
 updateBaoDiUI();
 renderCombo();
@@ -6461,6 +7464,9 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
+
+
 
 
 
