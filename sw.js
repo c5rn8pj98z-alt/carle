@@ -1,4 +1,4 @@
-﻿const CACHE = 'car-le-v75';
+﻿const CACHE = 'car-le-v76';
 const ASSETS = [
   './', './index.html', './manifest.json', './icon-192.png', './icon-512.png'
 ];
@@ -54,6 +54,7 @@ self.addEventListener('fetch', e=>{
 self.addEventListener('message', e=>{
   if(e.data === 'skipWaiting') self.skipWaiting();
 });
+
 
 
 

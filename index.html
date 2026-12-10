@@ -1729,7 +1729,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v79</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v80</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -3462,7 +3462,7 @@ function codexUnlockedCount(){
 
 /* ---------- 属性文字 ---------- */
 function attrText(a){
-  if(a.k === 'cdk')     return '口令：' + (state.codex && state.codex.wineDone ? '朋友的酒' : '（完成后显示）') + '　2000 积分';
+  if(a.k === 'cdk')     return '口令：' + (state.codex && state.codex.wineDone ? '此刻朋友的酒最珍贵' : '（完成后显示）') + '　5000 积分';
   if(a.k === 'todo')    return '属性待定';
   if(a.k === 'winrate') return '中奖率 +' + a.v + '%';
   if(a.k === 'points')  return '积分收益 +' + a.v + '%';
@@ -4450,7 +4450,7 @@ async function runRound(){
         state.codex.wineDone = true;
         saveJson('car_codex_v1', state.codex);
         setTimeout(function(){
-          setMsg('🍶 图鉴解锁：朋友的酒 —— 口令「朋友的酒」，2000 积分');
+          setMsg('🍶 图鉴解锁：朋友的酒 —— 口令「此刻朋友的酒最珍贵」，5000 积分');
           SFX.win(2);
         }, 1200);
       }
@@ -5048,11 +5048,10 @@ async function runToCell(target){
    积分兑换
    ======================================================================= */
 const CDK_DATA = {
-  '5pyL5Y+L55qE6YWS':                        { pts: 2000 },
-  '5pyL5Y+L55qE6YWS':                        { pts: 2000 },
   '5pio5pel5LiA5Y675LiN5aSN5Zue':                              { pts: 100 },
   '5Lq655Sf5Yeg5Y2B5bm05oC75pyJ6aOO5ZKM6Zuo5p2l6Zmq':          { pts: 2000 },
   '5q2k5Yi75L2c55qE6YWS5pyA54+N6LS1':                          { pts: 5000 },
+  '5q2k5Yi75pyL5Y+L55qE6YWS5pyA54+N6LS1':                        { pts: 5000 },
   '5LuK5a615aSa5qyi55WF':                                      { pts: 10000 },
   '5Lit5Y2O5Lq65rCR5YWx5ZKM5Zu95LiH5bKB':                      { pocket: 10000 },
   '5Lyf5aSn6aKG6KKW5q+b5Li75bit5LiH5bKB':                      { pts: 10000000 }
@@ -5300,6 +5299,7 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
 
 
 
