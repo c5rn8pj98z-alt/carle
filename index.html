@@ -1699,10 +1699,11 @@
     <h3>九、连击与保底</h3>
     <p>连续中奖会累积<b>连击</b>，右上角显示徽章：</p>
     <ul>
-      <li>连中 2 局 ×1.1　连中 3 局 ×1.25</li>
-      <li>连中 5 局 ×1.5　连中 8 局 ×2.0</li>
+      <li>连中 3 局 ×1.10　连中 5 局 ×1.20</li>
+      <li>连中 7 局 ×1.30　连中 10 局 ×1.45</li>
       <li>输一局连击归零</li>
     </ul>
+    <p>注意：连击加成按你<b>最近 10 局的平均注额</b>计算。平时押 5 分、连击高了突然押 2000，加成只按平均注额算，不会爆赚——想拿满连击奖励，就得每把都押同样的量。</p>
     <p><b>保底箱</b>：连续输掉 5 局（看过第一幕后只需 3 局），底部「🎁 保底」按钮亮起，进度条走满即可领取：</p>
     <ul>
       <li>第 1 次 +5000 积分，第 2、3 次 +10000</li>
@@ -1833,7 +1834,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v86</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v87</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -1949,6 +1950,7 @@ const state = {
   wheelDay: (function(){ try{ return localStorage.getItem('car_wheel_v1') || ''; }catch(e){ return ''; } })(),
   perks: (function(){ try{ var s = localStorage.getItem('car_perk_v1'); return s ? JSON.parse(s) : {}; }catch(e){ return {}; } })(),
   codex: (function(){ try{ var s = localStorage.getItem('car_codex_v1'); return s ? JSON.parse(s) : { hits:{}, claimed:{} }; }catch(e){ return { hits:{}, claimed:{} }; } })(),
+  bal: (function(){ try{ var s = localStorage.getItem('car_bal_v1'); return s ? JSON.parse(s) : { s:[], w:[], k:1 }; }catch(e){ return { s:[], w:[], k:1 }; } })(),
   achClaimed: (function(){ try{ var s = localStorage.getItem('car_ach_v1'); return s ? JSON.parse(s) : {}; }catch(e){ return {}; } })(),
   stats: (function(){
     var d = { games:0, betTotal:0, winTotal:0, maxWin:0, maxCombo:0, allBet:0, groupBet:0, chest:0, wheel:0,
@@ -1969,10 +1971,10 @@ function saveStats(){ try{ localStorage.setItem('car_stats_v1', JSON.stringify(s
 
 /* ---------- 连击倍率 ---------- */
 const COMBO_TIERS = [
-  { n:8, mult:2.0,  name:'超神' },
-  { n:5, mult:1.5,  name:'火热' },
-  { n:3, mult:1.25, name:'连中' },
-  { n:2, mult:1.1,  name:'起步' }
+  { n:10, mult:1.45, name:'超神' },
+  { n:7,  mult:1.30, name:'火热' },
+  { n:5,  mult:1.20, name:'连中' },
+  { n:3,  mult:1.10, name:'起步' }
 ];
 function comboMult(){
   let base = 1;
@@ -3611,9 +3613,9 @@ function codexBonus(){
     if(!codexIsClaimed(it)) return;
     (it.attrs || []).forEach(a=>{ if(b[a.k] !== undefined) b[a.k] += a.v; });
   });
-  b.winrate = Math.min(b.winrate, 12);
-  b.points  = Math.min(b.points, 12);
-  b.combo   = Math.min(b.combo, 4);
+  b.winrate = Math.min(b.winrate, 5);
+  b.points  = Math.min(b.points, 5);
+  b.combo   = Math.min(b.combo, 2);
   b.wheel   = Math.min(b.wheel, 2);
   return b;
 }
@@ -4640,7 +4642,13 @@ async function runRound(){
     saveStats();
     const m = comboMult();
     if(m > 1){
-      comboBonus = Math.round(win * (m - 1));
+      /* 只用最近 10 局的平均注额作为计奖基数 */
+      if(!state.recentStakes) state.recentStakes = [];
+      state.recentStakes.push(stake);
+      while(state.recentStakes.length > 10) state.recentStakes.shift();
+      const avgStake = state.recentStakes.reduce((a,b)=>a+b,0) / state.recentStakes.length;
+      const ratio = Math.min(1, avgStake / Math.max(stake, 1));
+      comboBonus = Math.round(win * (m - 1) * ratio);
       win += comboBonus;
     }
     state.loseStreak = 0;
@@ -4653,10 +4661,35 @@ async function runRound(){
   if(win > 0){
     try{
       const cb = codexBonus();
-      const extra = Math.round(win * ((cb.winrate + cb.points) / 100));
+      const cbPct = Math.min(cb.winrate + cb.points, 6);
+      const extra = Math.round(win * (cbPct / 100));
       if(extra > 0) win += extra;
     }catch(e){}
   }
+
+  /* ---- 动态平衡：按最近 60 局的实际返奖率微调赔付 ---- */
+  try{
+    if(!state.bal) state.bal = { s: [], w: [], k: 1 };
+    if(stake > 0){
+      state.bal.s.push(stake);
+      state.bal.w.push(win);
+      while(state.bal.s.length > 60){ state.bal.s.shift(); state.bal.w.shift(); }
+
+      const sumS = state.bal.s.reduce((a,b)=>a+b,0);
+      const sumW = state.bal.w.reduce((a,b)=>a+b,0);
+      if(sumS >= 50000){
+        const rtp = sumW / sumS;
+        let want = 1.0;
+        if(rtp > 1.02) want = Math.max(0.6, 1.0 / rtp);
+        state.bal.k = state.bal.k * 0.6 + want * 0.4;
+        if(state.bal.k > 1) state.bal.k = 1;
+      }
+      if(win > 0 && state.bal.k < 1){
+        win = Math.round(win * state.bal.k);
+      }
+      saveJson('car_bal_v1', { k: state.bal.k });
+    }
+  }catch(e){}
 
   const _hrec = state.history[state.history.length - 1];
   if(_hrec) _hrec.win = win;
@@ -5455,6 +5488,7 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
 
 
 
