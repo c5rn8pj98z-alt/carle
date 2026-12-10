@@ -1264,6 +1264,52 @@
   .cxdcond b{color:#fff}
   .cxdbar{height:7px;border-radius:5px;background:#0a1220;border:1px solid #2a3d5e;overflow:hidden;margin-top:4px}
   .cxdbar i{display:block;height:100%;background:linear-gradient(90deg,#3d7ec9,#7cc4ff);border-radius:5px}
+
+  /* ============ 左侧功能菜单（感谢码下方） ============ */
+  .qmenu{position:fixed;left:8px;top:calc(96px + env(safe-area-inset-top));z-index:64;display:flex;align-items:flex-start;gap:0}
+  .qdot{
+    width:26px;height:26px;border-radius:50%;border:2px solid #f5c451;cursor:pointer;
+    background:radial-gradient(circle at 35% 30%,#ffe9a8,#f5c451 55%,#b8860b);
+    box-shadow:0 0 12px rgba(245,196,81,.75);animation:qdotPulse 1.6s ease-in-out infinite;
+    padding:0;flex:0 0 auto;
+  }
+  @keyframes qdotPulse{0%,100%{box-shadow:0 0 8px rgba(245,196,81,.5)}50%{box-shadow:0 0 20px rgba(245,196,81,.95)}}
+  .qdot.hide{display:none}
+  .qpanel{
+    display:none;width:min(270px,72vw);margin-left:6px;border-radius:14px;overflow:hidden;
+    background:linear-gradient(165deg,rgba(26,34,56,.98),rgba(8,14,26,.99));
+    border:1px solid #3d5a8a;box-shadow:0 16px 46px rgba(0,0,0,.8);
+  }
+  .qpanel.show{display:block}
+  .qhead{
+    padding:8px 12px;font-size:12px;font-weight:800;letter-spacing:2px;color:#f5c451;
+    background:rgba(245,196,81,.09);border-bottom:1px solid rgba(245,196,81,.25);
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .qhead .qx{cursor:pointer;font-size:15px;color:#8fa3c4;padding:0 4px}
+  .qbody{max-height:52vh;overflow-y:auto;padding:6px}
+  .qitem{
+    display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:10px;cursor:pointer;
+    background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);margin-bottom:6px;
+  }
+  .qitem:active{transform:scale(.985)}
+  .qitem .qi{font-size:16px;flex:0 0 auto}
+  .qitem .qm{flex:1;min-width:0}
+  .qitem .qn{font-size:12.5px;color:#e6eeff;font-weight:700}
+  .qitem .qs{font-size:9.5px;color:#8fa3c4;margin-top:2px}
+  .qitem .qbar{height:4px;border-radius:3px;background:#0a1220;border:1px solid #2a3d5e;overflow:hidden;margin-top:4px}
+  .qitem .qbar i{display:block;height:100%;background:linear-gradient(90deg,#f5c451,#ff9f43)}
+  .qitem .qarrow{color:#5b7fa8;font-size:13px;flex:0 0 auto}
+  .qitem.ready{border-color:#d8a13a;background:rgba(245,196,81,.12);box-shadow:0 0 12px rgba(245,196,81,.35)}
+  .qitem .qbadge{
+    flex:0 0 auto;min-width:16px;height:16px;border-radius:8px;background:#e2453f;color:#fff;
+    font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 4px;
+  }
+  .qback{
+    padding:8px;text-align:center;font-size:12px;color:#8fa3c4;cursor:pointer;
+    border-top:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);
+  }
+  .qlist .taskrow,.qlist .improw{margin-bottom:7px}
 </style>
 </head>
 <body>
@@ -1306,10 +1352,6 @@
   <button id="btnCheckin">📅 签到</button>
   <button id="btnCodex">📔 图鉴</button>
   <button id="btnAch">🏆 成就</button>
-  <button id="btnBaoDi"><span id="bdTxt">🎁 保底 0/5</span><i id="bdBar"></i></button>
-  <button id="btnWheel">🎁 转盘</button>
-  <button id="btnTasks">📋 任务</button>
-  <button id="btnImp">⭐ 挑战</button>
   <button id="btnStory" class="storybtn">🎬 剧情</button>
   <button id="btnHelp">📖 说明</button>
 </div>
@@ -1399,6 +1441,15 @@
     <button class="wheelGo" id="wheelGo">转 一 次</button>
     <div class="wheelRes" id="wheelRes"></div>
     <div class="tqclose" id="wheelClose">×</div>
+  </div>
+</div>
+
+<div class="qmenu" id="qmenu">
+  <button class="qdot" id="qdot" aria-label="功能菜单"></button>
+  <div class="qpanel" id="qpanel">
+    <div class="qhead"><span id="qtitle">功能菜单</span><span class="qx" id="qclose">×</span></div>
+    <div class="qbody" id="qbody"></div>
+    <div class="qback" id="qback" style="display:none">← 返回</div>
   </div>
 </div>
 
@@ -1531,7 +1582,17 @@
       <li>500 元 → 50000 分</li>
     </ul>
 
-    <h3>八、连击与保底</h3>
+    <h3>八、左侧功能菜单</h3>
+    <p>屏幕左上角「感谢码」下方有一个<b>金色圆点</b>，点击展开功能菜单（二级目录）：</p>
+    <ul>
+      <li><b>保底箱</b>：显示连败进度条，进度满了点一下直接领取</li>
+      <li><b>每日任务</b>：点进去看每一条任务的进度条和领取按钮</li>
+      <li><b>不可思议的挑战</b>：点进去看每关的进度和领取按钮</li>
+      <li><b>每日转盘</b>：点一下直接开转盘</li>
+      <li>下面还留了「待开放」的位置，后续新玩法都放这里</li>
+    </ul>
+
+    <h3>九、连击与保底</h3>
     <p>连续中奖会累积<b>连击</b>，右上角显示徽章：</p>
     <ul>
       <li>连中 2 局 ×1.1　连中 3 局 ×1.25</li>
@@ -1545,13 +1606,13 @@
       <li><b>没押注的局不算连败</b></li>
     </ul>
 
-    <h3>九、每日转盘</h3>
+    <h3>十、每日转盘</h3>
     <p>底部「🎁 转盘」，每天免费转一次（0 点重置）。奖励含积分、零花钱、免押注券、彩金池加成。</p>
 
-    <h3>十、老板借钱</h3>
+    <h3>十一、老板借钱</h3>
     <p>老板对话里可以借 <b>5 万积分</b>，三天内还 <b>6 万</b>。逾期不还，会从零花钱里扣欠款的 1%。</p>
 
-    <h3>十一、收藏图鉴</h3>
+    <h3>十二、收藏图鉴</h3>
     <p>底部「📔 图鉴」，每张图鉴是<b>一件港片道具</b>，共 42 件：</p>
     <ul>
       <li><b>常驻 19 件</b>：现在就能收集，每件都写清楚解锁条件（点开卡片可见）</li>
@@ -1570,10 +1631,10 @@
     <p>所有属性自动叠加生效，顶部显示当前总加成；中奖率与积分收益各封顶 <b>+12%</b>，连击 +0.4×，转盘 +2 次。</p>
     <p>示例：<b>赌神的巧克力</b>（金）— 解锁条件「中奖 99 次黄宝马」；属性 中奖率 +3%。</p>
 
-    <h3>十二、成就</h3>
+    <h3>十三、成就</h3>
     <p>底部「🏆 成就」，共 36 个，覆盖局数、押注、中奖、单局、连击、彩蛋、图鉴、剧情等。达成后可领 20~600 元零花钱。</p>
 
-    <h3>十三、不可思议的任务</h3>
+    <h3>十四、不可思议的任务</h3>
     <p>点底部「⭐ 挑战」，每天 <b>18:00 重置</b>，共 5 关，必须按顺序领取：</p>
     <ul>
       <li><b>三连必中</b>　连续 3 局中奖（输一局归零）→ 200 元</li>
@@ -1584,7 +1645,7 @@
     </ul>
     <p>全部完成共 <b>2500 元</b>零花钱。进度当天有效，18:00 未领取的作废。</p>
 
-    <h3>十四、剧情</h3>
+    <h3>十五、剧情</h3>
     <p>点底部「🎬 剧情」进入剧情回顾，共四幕（第一幕已开放，其余敬请期待）。</p>
     <ul>
       <li>每张画面停留 8 秒，也可点右下角 → 手动跳过</li>
@@ -1593,10 +1654,10 @@
       <li>净赢进度<b>赢了加、输了扣</b>，最低 0，不会变负</li>
     </ul>
 
-    <h3>十五、口令兑换</h3>
+    <h3>十六、口令兑换</h3>
     <p>点底部「积分兑换」输入口令即可兑换积分。每个口令有 <b>5 分钟冷却</b>，可重复使用。</p>
 
-    <h3>十六、数据存档</h3>
+    <h3>十七、数据存档</h3>
     <ul>
       <li>积分、零花钱、签到、任务、剧情进度都保存在<b>你自己手机</b>里</li>
       <li>不会上传服务器，别人看不到你的数据</li>
@@ -1668,7 +1729,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v78</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v79</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -3231,7 +3292,7 @@ function openAch(){
 function closeAch(){ $('achModal').classList.remove('show'); }
 
 $('btnAch').addEventListener('click', openAch);
-$('btnBaoDi').addEventListener('click', openChest);
+
 $('achClose').addEventListener('click', closeAch);
 
 /* ==================== 收藏图鉴（港片道具） ==================== */
@@ -3301,9 +3362,9 @@ const CODEX = [
     attrs:[{k:'points', v:1}], unlock:{type:'groupBet', need:100} },
 
   /* ---- 赛季特殊道具：每季 1 件，属性待定 ---- */
-  { id:'s1item', name:'赌神的金戒指', emoji:'💍', rarity:'金', state:'season', season:1,
-    desc:'鸽子蛋大的戒面，据说里面刻着一整副牌。赌神摘下它的那一刻，就是通杀的信号。',
-    attrs:[{k:'todo'}], unlock:{type:'season', need:0} },
+  { id:'wine', name:'朋友的酒', emoji:'🍶', rarity:'金', state:'open', season:1, tag:'S1 赛季限定',
+    desc:'还曾记得那个和你喝酒，K 歌到深夜，主动让出自己公主给你的兄弟么？来吧，把酒倒满，干了这一杯。',
+    attrs:[{k:'cdk'}], unlock:{type:'wine', need:1} },
   { id:'s2item', name:'澳门赌场钥匙', emoji:'🗝️', rarity:'金', state:'season', season:2,
     desc:'能打开顶楼包厢的那把钥匙，据说不止一把。拿到它的人，才有资格上桌。',
     attrs:[{k:'todo'}], unlock:{type:'season', need:0} },
@@ -3341,6 +3402,7 @@ const RARITY_NAME = { 0:'白', 1:'绿', 2:'蓝', 3:'紫', 4:'橙', 5:'金' };
 
 /* ---------- 解锁条件文字 ---------- */
 function codexUnlockText(item){
+  if(item.unlock.type === 'wine') return '单局下注 ≥ 1 万，且被「大杀四方」扫中';
   if(item.state === 'closed') return '暂未开放';
   if(item.unlock.type === 'season') return '待 S' + item.season + ' 赛季开启';
   const u = item.unlock;
@@ -3369,6 +3431,7 @@ function codexUnlockText(item){
 }
 
 function codexProgress(item){
+  if(item.unlock.type === 'wine') return (state.codex && state.codex.wineDone) ? 1 : 0;
   if(item.state !== 'open') return 0;
   const u = item.unlock, s = state.stats;
   switch(u.type){
@@ -3399,6 +3462,7 @@ function codexUnlockedCount(){
 
 /* ---------- 属性文字 ---------- */
 function attrText(a){
+  if(a.k === 'cdk')     return '口令：' + (state.codex && state.codex.wineDone ? '朋友的酒' : '（完成后显示）') + '　2000 积分';
   if(a.k === 'todo')    return '属性待定';
   if(a.k === 'winrate') return '中奖率 +' + a.v + '%';
   if(a.k === 'points')  return '积分收益 +' + a.v + '%';
@@ -3453,6 +3517,12 @@ function renderCodex(){
       lock.className = 'cxlock';
       if(item.state === 'closed')       lock.innerHTML = '<div class="q">🔒</div>暂未开放';
       else if(item.state === 'season')  lock.innerHTML = '<div class="q">🔒</div>待 S' + item.season + ' 赛季';
+      else if(item.unlock.type === 'wine'){
+        lock.innerHTML = '<div class="q">🔒</div>' + (state.codex && state.codex.wineDone ? '已达成' : '未达成');
+      }
+      else if(item.unlock.type === 'wine'){
+        lock.innerHTML = '<div class="q">🔒</div>' + (state.codex && state.codex.wineDone ? '已达成' : '未达成');
+      }
       else {
         const cur = Math.min(codexProgress(item), item.unlock.need);
         lock.innerHTML = '<div class="q">🔒</div>' + fmtAmt(cur) + ' / ' + fmtAmt(item.unlock.need);
@@ -3493,7 +3563,7 @@ function showCodexDetail(item){
   $('cxdName').textContent = item.name;
   $('cxdName').style.color = col;
   $('cxdRarity').textContent = item.rarity + '　' +
-    (item.state === 'season' ? 'S' + item.season + ' 赛季限定' : (item.state === 'closed' ? '暂未开放' : '常驻'));
+    (item.tag ? item.tag : (item.state === 'season' ? 'S' + item.season + ' 赛季限定' : (item.state === 'closed' ? '暂未开放' : '常驻')));
   $('cxdDesc').textContent = item.desc || '这个道具还没有开放，敬请期待。';
 
   const attrTxt = (item.attrs || []).map(attrText).filter(Boolean).join('　');
@@ -3511,6 +3581,16 @@ function showCodexDetail(item){
 
   if(unlocked){
     $('cxdProg').innerHTML = '<span style="color:#7be08f">✅ 已解锁</span>';
+  } else if(item.unlock.type === 'wine'){
+    const ok = state.codex && state.codex.wineDone;
+    $('cxdProg').innerHTML = ok
+      ? '<span style="color:#7be08f">✅ 已解锁</span>'
+      : '<span style="color:#8fa3c4">🔒 未达成（单局下注 ≥ 1 万时被大杀四方扫中）</span>';
+  } else if(item.unlock.type === 'wine'){
+    const ok = state.codex && state.codex.wineDone;
+    $('cxdProg').innerHTML = ok
+      ? '<span style="color:#7be08f">✅ 已解锁</span>'
+      : '<span style="color:#8fa3c4">🔒 未达成（单局下注 ≥ 1 万时被大杀四方扫中）</span>';
   } else if(item.state === 'open'){
     const cur = Math.min(codexProgress(item), item.unlock.need);
     const pct = Math.round(cur / item.unlock.need * 100);
@@ -3539,6 +3619,121 @@ $('cxNext').addEventListener('click', ()=>{
   const pages = Math.ceil(CODEX.length / CODEX_PER_PAGE);
   if(codexPage < pages-1){ codexPage++; renderCodex(); }
 });
+
+
+/* ==================== 左侧功能菜单 ==================== */
+let qLevel = 'root';
+
+function qOpen(){
+  $('qpanel').classList.add('show');
+  $('qdot').classList.add('hide');
+  qRender();
+}
+function qClose(){
+  $('qpanel').classList.remove('show');
+  $('qdot').classList.remove('hide');
+}
+function qToggle(){
+  if($('qpanel').classList.contains('show')) qClose();
+  else qOpen();
+}
+
+function qRender(){
+  const body = $('qbody');
+  if(body) body.innerHTML = '';
+  $('qback').style.display = (qLevel === 'root') ? 'none' : 'block';
+
+  if(qLevel === 'root')      { $('qtitle').textContent = '功能菜单'; renderQRoot(body); }
+  else if(qLevel === 'tasks'){ $('qtitle').textContent = '每日任务'; renderTasks(body); }
+  else if(qLevel === 'imp')  { $('qtitle').textContent = '不可思议的挑战'; renderImp(body); }
+
+  /* 二级目录时，任务/挑战的按钮要重新绑定（它们用 innerHTML 生成） */
+  if(qLevel === 'tasks'){
+    const box = $('taskList');
+    /* renderTasks 已写入 qbody */
+  }
+}
+
+function renderQRoot(box){
+  if(!box) return;
+
+  /* —— 保底 —— */
+  ensureBaoDiDay();
+  const need = baoDiThreshold();
+  const cur = Math.min(state.loseStreak, need);
+  const left = 3 - state.chestUsed;
+  const ready = (cur >= need && left > 0);
+  const pct = Math.round(cur / need * 100);
+
+  const row1 = document.createElement('div');
+  row1.className = 'qitem' + (ready ? ' ready' : '');
+  row1.innerHTML =
+    '<span class="qi">🎁</span>' +
+    '<div class="qm"><div class="qn">保底箱' + (left <= 0 ? '（今日已满）' : (ready ? '（可领取）' : '')) + '</div>' +
+    '<div class="qbar"><i style="width:' + pct + '%"></i></div>' +
+    '<div class="qs">连败 ' + cur + ' / ' + need + '　今日剩 ' + Math.max(left,0) + ' 次</div></div>';
+  row1.addEventListener('click', ()=>{
+    if(ready){ openChest(); qRender(); }
+    else if(left <= 0){ setMsg('今天的保底箱已经领完了'); }
+    else { setMsg('再输 ' + (need - state.loseStreak) + ' 局就能开保底箱'); }
+  });
+  box.appendChild(row1);
+
+  /* —— 每日任务 —— */
+  ensureTasks();
+  const tDone = TASK_DEFS.filter(d=> taskProgress(d.id) >= d.target && !state.tasks.claimed[d.id]).length;
+  const tAll = TASK_DEFS.filter(d=> state.tasks.claimed[d.id]).length;
+  const row2 = document.createElement('div');
+  row2.className = 'qitem' + (tDone > 0 ? ' ready' : '');
+  row2.innerHTML =
+    '<span class="qi">📋</span>' +
+    '<div class="qm"><div class="qn">每日任务</div>' +
+    '<div class="qs">已领取 ' + tAll + ' / ' + TASK_DEFS.length + (tDone ? '　可领 ' + tDone + ' 个' : '') + '</div></div>' +
+    (tDone ? '<span class="qbadge">' + tDone + '</span>' : '') +
+    '<span class="qarrow">›</span>';
+  row2.addEventListener('click', ()=>{ qLevel = 'tasks'; qRender(); });
+  box.appendChild(row2);
+
+  /* —— 不可思议的挑战 —— */
+  const im = ensureImp();
+  const imDone = IMP_DEFS.filter(d=> impDone(d.id) && !im.claimed[d.id]).length;
+  const imGot = IMP_DEFS.filter(d=> im.claimed[d.id]).length;
+  const row3 = document.createElement('div');
+  row3.className = 'qitem' + (imDone > 0 ? ' ready' : '');
+  row3.innerHTML =
+    '<span class="qi">⭐</span>' +
+    '<div class="qm"><div class="qn">不可思议的挑战</div>' +
+    '<div class="qs">已完成 ' + imGot + ' / ' + IMP_DEFS.length + (imDone ? '　可领 ' + imDone + ' 个' : '') + '</div></div>' +
+    (imDone ? '<span class="qbadge">' + imDone + '</span>' : '') +
+    '<span class="qarrow">›</span>';
+  row3.addEventListener('click', ()=>{ qLevel = 'imp'; qRender(); });
+  box.appendChild(row3);
+
+  /* —— 每日转盘 —— */
+  const spinsLeft = wheelTotalSpins() - wheelUsedToday();
+  const row4 = document.createElement('div');
+  row4.className = 'qitem' + (spinsLeft > 0 ? ' ready' : '');
+  row4.innerHTML =
+    '<span class="qi">🎰</span>' +
+    '<div class="qm"><div class="qn">每日转盘</div>' +
+    '<div class="qs">剩余 ' + Math.max(spinsLeft,0) + ' 次</div></div>' +
+    '<span class="qarrow">›</span>';
+  row4.addEventListener('click', ()=>{ qClose(); openWheel(); });
+  box.appendChild(row4);
+
+  /* —— 预留位置（后续更新） —— */
+  for(let i=0;i<2;i++){
+    const ph = document.createElement('div');
+    ph.className = 'qitem';
+    ph.style.opacity = '.35';
+    ph.innerHTML = '<span class="qi">＋</span><div class="qm"><div class="qn">待开放</div></div>';
+    box.appendChild(ph);
+  }
+}
+
+$('qdot').addEventListener('click', qOpen);
+$('qclose').addEventListener('click', qClose);
+$('qback').addEventListener('click', ()=>{ qLevel = 'root'; qRender(); });
 
 /* ==================== 连击显示 ==================== */
 function renderCombo(){
@@ -3570,7 +3765,8 @@ function ensureBaoDiDay(){
 /* 刷新入口按钮的进度条 */
 function updateBaoDiUI(){
   ensureBaoDiDay();
-  const btn = $('btnBaoDi');
+  if($('qpanel') && $('qpanel').classList.contains('show') && qLevel === 'root'){ try{ qRender(); }catch(e){} }
+  const btn = null;
   if(!btn) return;
   const need = baoDiThreshold();
   const cur = Math.min(state.loseStreak, need);
@@ -3701,7 +3897,7 @@ function spinWheel(){
     render();
   }, 4300);
 }
-$('btnWheel').addEventListener('click', openWheel);
+
 $('wheelClose').addEventListener('click', closeWheel);
 $('wheelGo').addEventListener('click', spinWheel);
 
@@ -3801,8 +3997,8 @@ function impOnRound(info){
   }
 }
 
-function renderImp(){
-  const box = $('impList');
+function renderImp(container){
+  const box = container || $('impList');
   if(!box) return;
   const im = ensureImp();
   box.innerHTML = '';
@@ -3885,7 +4081,7 @@ function closeImp(){
   if(impTimerId){ clearInterval(impTimerId); impTimerId = null; }
 }
 
-$('btnImp').addEventListener('click', openImp);
+
 $('impClose').addEventListener('click', closeImp);
 
 /* ---- 每日任务 ---- */
@@ -3940,8 +4136,8 @@ function claimTask(id){
   renderTasks();
 }
 
-function renderTasks(){
-  const box = $('taskList');
+function renderTasks(container){
+  const box = container || $('taskList');
   if(!box) return;
   ensureTasks();
   box.innerHTML = '';
@@ -3968,7 +4164,7 @@ function renderTasks(){
 
 function openTasks(){ ensureTasks(); renderTasks(); $('taskModal').classList.add('show'); }
 function closeTasks(){ $('taskModal').classList.remove('show'); }
-$('btnTasks').addEventListener('click', openTasks);
+
 $('taskClose').addEventListener('click', closeTasks);
 
 /* ---- 感谢码 ---- */
@@ -4247,7 +4443,18 @@ async function runRound(){
     await lightDoors([id], { onlyIndex: targetCell });
     dimOthers([targetCell]);          // 其余格子压暗，只留中奖格
   } else {
-    try{ codexRecord('special', cell.special); }catch(e){}
+    try{
+      codexRecord('special', cell.special);
+      if(cell.special === 'wipeOut' && stake >= 10000 && !(state.codex && state.codex.wineDone)){
+        if(!state.codex) state.codex = { hits:{}, claimed:{}, season:{} };
+        state.codex.wineDone = true;
+        saveJson('car_codex_v1', state.codex);
+        setTimeout(function(){
+          setMsg('🍶 图鉴解锁：朋友的酒 —— 口令「朋友的酒」，2000 积分');
+          SFX.win(2);
+        }, 1200);
+      }
+    }catch(e){}
     try{
       if(state.stats.sp[cell.special] !== undefined){
         state.stats.sp[cell.special]++;
@@ -4841,6 +5048,8 @@ async function runToCell(target){
    积分兑换
    ======================================================================= */
 const CDK_DATA = {
+  '5pyL5Y+L55qE6YWS':                        { pts: 2000 },
+  '5pyL5Y+L55qE6YWS':                        { pts: 2000 },
   '5pio5pel5LiA5Y675LiN5aSN5Zue':                              { pts: 100 },
   '5Lq655Sf5Yeg5Y2B5bm05oC75pyJ6aOO5ZKM6Zuo5p2l6Zmq':          { pts: 2000 },
   '5q2k5Yi75L2c55qE6YWS5pyA54+N6LS1':                          { pts: 5000 },
@@ -5091,6 +5300,7 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
 
 
 
