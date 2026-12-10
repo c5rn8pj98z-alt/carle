@@ -1357,7 +1357,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v68</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v69</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -3806,22 +3806,22 @@ function fmtAmt(n){
   const v = Math.abs(n);
   if(v < 10000) return (neg ? '-' : '') + String(v);
 
-  /* 每档 1 ~ 99.99，到 100 就进下一档 */
-  const UNITS = [[1e4,'万'], [1e6,'百万'], [1e8,'亿'], [1e12,'万亿']];
-  let out = null;
+  /* 万 → 亿 → 万亿，取最大的那个档 */
+  const UNITS = [[1e12,'万亿'], [1e8,'亿'], [1e4,'万']];
+  let base = 1e4, name = '万';
   for(let u = 0; u < UNITS.length; u++){
-    const x = Math.round((v / UNITS[u][0]) * 100) / 100;
-    if(x < 100 || u === UNITS.length - 1){
-      let s = x.toFixed(2);
-      if(s.indexOf('.') > -1){
-        s = s.replace(/0+$/, '');
-        s = s.replace(/\.$/, '');
-      }
-      out = s + UNITS[u][1];
-      break;
-    }
+    if(v >= UNITS[u][0]){ base = UNITS[u][0]; name = UNITS[u][1]; break; }
   }
-  return (neg ? '-' : '') + out;
+  const x = v / base;
+  let s;
+  if(x >= 1000)      s = x.toFixed(0);
+  else if(x >= 100)  s = x.toFixed(1);
+  else               s = x.toFixed(2);
+  if(s.indexOf('.') > -1){
+    s = s.replace(/0+$/, '');
+    s = s.replace(/\.$/, '');
+  }
+  return (neg ? '-' : '') + s + name;
 }
 
 function renderWins(){
@@ -3972,6 +3972,7 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
 
 
 
