@@ -999,9 +999,9 @@
   }
   .cell.dim{opacity:.22; filter:saturate(.35) brightness(.8)}
 
-  .allbetBottom{width:min(95vw,80vh,780px);display:flex;gap:5px;margin:0 0 4px}
+  .allbetBottom{width:min(72vw,52vh,540px);display:flex;gap:4px;margin:0 auto 4px}
   .allbetBottom button{
-    flex:1;padding:7px 0;border-radius:8px;cursor:pointer;white-space:nowrap;
+    flex:1;padding:5px 0;border-radius:8px;cursor:pointer;white-space:nowrap;
     font-size:clamp(9px,1.2vw,11px);font-weight:800;color:#ffd9a8;
     background:linear-gradient(180deg,#3a2a12,#241a0c);border:1px solid #6b4f22;
   }
@@ -1266,7 +1266,7 @@
   .cxdbar i{display:block;height:100%;background:linear-gradient(90deg,#3d7ec9,#7cc4ff);border-radius:5px}
 
   /* ============ 左侧功能菜单（感谢码下方） ============ */
-  .qmenu{position:fixed;left:8px;top:calc(96px + env(safe-area-inset-top));z-index:64;display:flex;align-items:flex-start;gap:0}
+  .qmenu{position:fixed;left:8px;top:calc(74px + env(safe-area-inset-top));z-index:64;display:flex;align-items:flex-start;gap:0;opacity:.9}
   .qdot{
     width:26px;height:26px;border-radius:50%;border:2px solid #f5c451;cursor:pointer;
     background:radial-gradient(circle at 35% 30%,#ffe9a8,#f5c451 55%,#b8860b);
@@ -1632,7 +1632,7 @@
     <p>示例：<b>赌神的巧克力</b>（金）— 解锁条件「中奖 99 次黄宝马」；属性 中奖率 +3%。</p>
 
     <h3>十三、成就</h3>
-    <p>底部「🏆 成就」，共 36 个，覆盖局数、押注、中奖、单局、连击、彩蛋、图鉴、剧情等。达成后可领 20~600 元零花钱。</p>
+    <p>底部「🏆 成就」，共 36 个，覆盖局数、押注、中奖、单局、连击、彩蛋、图鉴、剧情等。达成后可领 20~600 零花钱。</p>
 
     <h3>十四、不可思议的任务</h3>
     <p>点底部「⭐ 挑战」，每天 <b>18:00 重置</b>，共 5 关，必须按顺序领取：</p>
@@ -1729,7 +1729,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v80</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v81</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -3263,7 +3263,7 @@ function renderAch(){
       '<div class="am"><div class="at">' + a.name + '</div>' +
       '<div class="ad">' + a.desc + '<span class="ap">' + prog + '</span></div></div>' +
       '<button class="achbtn' + (got ? ' claimed' : '') + '"' + ((ok && !got) ? '' : ' disabled') + '>' +
-      (got ? '已领' : (ok ? '领 ' + a.rw + ' 元' : a.rw + ' 元')) + '</button>';
+      (got ? '已领' : (ok ? '领 ' + a.rw + ' 零花钱' : a.rw + ' 零花钱')) + '</button>';
     const btn = row.querySelector('.achbtn');
     if(ok && !got) btn.addEventListener('click', ()=> claimAch(a.id));
     box.appendChild(row);
@@ -5299,6 +5299,7 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
 
 
 
