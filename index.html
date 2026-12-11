@@ -3160,7 +3160,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v102</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v103</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -3175,7 +3175,6 @@
 
 <div class="banner" id="banner"><div class="big" id="bannerBig"></div><div class="small2" id="bannerSmall"></div></div>
 
->
 <script>
 /* =======================================================================
    数据层
@@ -7063,7 +7062,7 @@ function skillBonus(id){
 const BOSSES = [
   { act:1, name:'瘸子老板', emoji:'🦿', fee:100,      power:1.2, spread:6, line:'小子，看灯。灯停哪儿，钱就去哪儿。' },
   { act:2, name:'学长',     emoji:'🎓', fee:2000,     power:1.4, spread:8, line:'这玩意儿不是运气，是数学。你算得过我？' },
-  { act:3, name:'部门经理', emoji:'💼', fee:50000,    power:1.7, spread:9, line:'白天写 PPT，晚上还想赢我？' },
+  { act:3, name:'部门经理', emoji:'💼', fee:20000,    power:1.7, spread:9, line:'白天写 PPT，晚上还想赢我？' },
   { act:4, name:'赌王',     emoji:'👑', fee:2000000,  power:2.1, spread:12,line:'这个场子，二十年没人赢过我。' }
 ];
 const BOSS_ROUNDS = 3;      /* 三局两胜 */
@@ -9912,15 +9911,28 @@ async function animateBs(result){
   const order = ['big','small','tie'];
   let delay = 150;
   const totalSteps = 14 + order.indexOf(result.id);
-  for(let i=0;i<totalSteps;i++){
-    BS.forEach(b=> bsEls[b.id].classList.remove('on'));
-    bsEls[order[i%3]].classList.add('on');
+  /* 最后一格一定是结果，前面的按 大→小→和 循环，
+     保证每一格都会被点亮，包括倒数第二格 */
+  let prev = null;
+  for(let i=0;i<totalSteps - 1;i++){
+    const id = order[i % 3];
+    if(prev && bsEls[prev]) bsEls[prev].classList.remove('on');
+    const el = bsEls[id];
+    if(el){
+      el.classList.remove('on');
+      void el.offsetWidth;          /* 强制重排，确保动画重新开始 */
+      el.classList.add('on');
+    }
+    prev = id;
     SFX.tick(0.4 + i/totalSteps*0.5);
     await sleep(delay);
     delay = Math.min(400, delay + 26);
   }
-  BS.forEach(b=> bsEls[b.id].classList.remove('on'));
-  bsEls[result.id].classList.add('on');
+  /* 最后一格：结果 */
+  if(prev && bsEls[prev]) bsEls[prev].classList.remove('on');
+  BS.forEach(function(b){ if(bsEls[b.id]) bsEls[b.id].classList.remove('on'); });
+  const last = bsEls[result.id];
+  if(last){ last.classList.remove('on'); void last.offsetWidth; last.classList.add('on'); }
   SFX.bsStop();
   await sleep(420);
 }
@@ -10699,6 +10711,7 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
 
 
 
