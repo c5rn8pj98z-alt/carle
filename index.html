@@ -2114,12 +2114,290 @@
   .bossCard .bcD b{color:#ffd76a}
 
   /* 单注行：紧凑排布，不换行 */
-  .unitLine{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:nowrap;
-    overflow:hidden;white-space:nowrap}
-  .unitLine .insBtn{height:20px;padding:0 8px;font-size:10px;margin-left:0;flex:0 0 auto}
-  .unitLine #unitLine{font-size:10.5px;flex:0 0 auto}
-  .unitLine .insTip,.unitLine .capTip{font-size:9px;flex:0 0 auto;max-width:88px;overflow:hidden;text-overflow:ellipsis}
+  .unitLine{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;
+    white-space:nowrap;padding:0 2px}
+  .unitLine .insBtn{height:19px;padding:0 7px;font-size:9.5px;margin-left:0;flex:0 0 auto;letter-spacing:0}
+  .unitLine #unitLine{font-size:10px;flex:0 0 auto}
+  .unitLine .insTip,.unitLine .capTip{font-size:8.5px;flex:0 0 auto;max-width:76px;overflow:hidden;text-overflow:ellipsis}
   .duelMini.on{background:linear-gradient(180deg,#c94d78,#7a2a45)!important;border-color:#ff8fb0!important;color:#fff!important}
+
+  /* ============ 盲盒 ============ */
+  .bxTop{text-align:center;font-size:11px;color:#8fa3c4;margin-bottom:10px}
+  .bxTop b{color:#ffd76a;font-family:Consolas,monospace;font-size:14px}
+  .bxTop em{color:#7f93b5;font-style:normal;font-size:10px}
+  .bxBtns{display:flex;gap:8px;margin-bottom:10px}
+  .bxBtn{flex:1;padding:11px 0;border:0;border-radius:11px;cursor:pointer;font-size:13px;font-weight:900;
+    letter-spacing:1px;background:linear-gradient(180deg,#2a3550,#1a2233);color:#cfe0ff;border:1px solid #3a5182}
+  .bxBtn.gold{background:linear-gradient(180deg,#ffe08a,#d99b1f);color:#2b1a00;border-color:#f5c451}
+  .bxBtn i{display:block;font-style:normal;font-size:10px;font-weight:700;opacity:.75;margin-top:2px}
+  .bxBtn:active{transform:scale(.98)}
+  .bxList{max-height:46vh;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
+  .bxRow{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:9px;
+    background:rgba(255,255,255,.035);border:1px solid #23314a;font-size:11px}
+  .bxRow span{font-size:17px}
+  .bxRow b{flex:1;color:#dbe6f7;font-weight:700}
+  .bxRow i{font-style:normal;font-size:10px;color:#7f93b5;font-weight:700}
+  .bxRow.full{border-color:rgba(180,124,255,.6);background:rgba(180,124,255,.12)}
+  .bxRow.full i{color:#d8b4ff}
+  .bxRow.red{border-color:rgba(226,69,63,.75);background:rgba(226,69,63,.14)}
+  .bxRow.red i{color:#ffb3b0}
+  .bxRow.dup{border-color:rgba(79,212,122,.4);background:rgba(79,212,122,.08)}
+  .bxRow.dup i{color:#8ff0b0}
+  .bxEmpty{text-align:center;color:#4a5f80;font-size:11px;padding:16px}
+  .bxFoot{text-align:center;font-size:10px;color:#6d82a6;margin-top:8px}
+
+  .cxLv{position:absolute;left:2px;top:2px;font-style:normal;font-size:8.5px;font-weight:900;
+    color:#2b1a00;background:linear-gradient(180deg,#ffe08a,#d99b1f);border-radius:5px;padding:0 3px}
+  .cxBox{position:absolute;right:2px;top:2px;font-style:normal;font-size:8.5px;font-weight:900;
+    color:#d8b4ff;background:rgba(180,124,255,.2);border:1px solid rgba(180,124,255,.5);border-radius:5px;padding:0 2px}
+  .cxemoji{position:relative}
+
+  .bxPity{text-align:center;font-size:10px;color:#8fa3c4;margin:-4px 0 10px}
+  .bxPity b{color:#7cc4ff;font-family:Consolas,monospace;font-size:12px}
+  .bxPity em{font-style:normal;color:#5d7397;font-size:9.5px;margin-left:4px}
+
+  .bxRate{text-align:center;font-size:9.5px;color:#5d7397;margin:-6px 0 10px;line-height:1.6}
+  .bxRate .rd{color:#ff8a8a;font-weight:800}
+
+  /* 上帝之手 */
+  .godTip{position:fixed;left:50%;transform:translateX(-50%) translateY(6px);
+    top:calc(96px + env(safe-area-inset-top));z-index:70;
+    padding:4px 12px;border-radius:9px;font-size:10.5px;font-weight:800;
+    color:#2b1a00;background:linear-gradient(90deg,#ffd76a,#ff9ecb,#7cc4ff);
+    box-shadow:0 0 18px rgba(255,158,203,.6);opacity:0;pointer-events:none;transition:.25s;white-space:nowrap}
+  .godTip.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .wpRow.settle.god{border-left:3px solid #ffd76a;background:rgba(255,215,106,.08)}
+  .wpRow.settle.god .am{color:#ffe9a8}
+  .r-彩{box-shadow:0 0 0 1.5px #ffd76a,0 0 18px rgba(255,158,203,.7) !important;
+    background:linear-gradient(160deg,rgba(255,215,106,.18),rgba(124,196,255,.14),rgba(255,158,203,.18)) !important}
+
+  /* ============ 上帝之手套 解锁动画 ============ */
+  .godFx{
+    position:fixed;inset:0;z-index:200;display:none;flex-direction:column;
+    align-items:center;justify-content:center;text-align:center;padding:24px;
+    background:radial-gradient(circle at 50% 42%, rgba(60,30,70,.94), rgba(6,4,12,.98) 62%);
+    opacity:0;transition:opacity .5s;
+  }
+  .godFx.show{display:flex;opacity:1}
+  .gfxRays{
+    position:absolute;left:50%;top:42%;width:170vmax;height:170vmax;transform:translate(-50%,-50%);
+    background:conic-gradient(from 0deg,
+      rgba(255,215,106,.16) 0deg, transparent 12deg,
+      rgba(255,158,203,.16) 24deg, transparent 38deg,
+      rgba(124,196,255,.16) 52deg, transparent 68deg,
+      rgba(255,215,106,.16) 82deg, transparent 96deg,
+      rgba(255,158,203,.16) 110deg, transparent 126deg,
+      rgba(124,196,255,.16) 140deg, transparent 158deg,
+      rgba(255,215,106,.16) 172deg, transparent 190deg,
+      rgba(255,158,203,.16) 205deg, transparent 222deg,
+      rgba(124,196,255,.16) 240deg, transparent 258deg,
+      rgba(255,215,106,.16) 275deg, transparent 295deg,
+      rgba(255,158,203,.16) 312deg, transparent 330deg,
+      rgba(124,196,255,.16) 345deg, transparent 360deg);
+    animation:gfxSpin 22s linear infinite;pointer-events:none;
+  }
+  @keyframes gfxSpin{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+  .gfxGlow{
+    position:absolute;left:50%;top:42%;width:300px;height:300px;transform:translate(-50%,-50%);
+    border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle, rgba(255,215,106,.55), rgba(255,158,203,.25) 42%, transparent 70%);
+    animation:gfxPulse 2.4s ease-in-out infinite;
+  }
+  @keyframes gfxPulse{0%,100%{transform:translate(-50%,-50%) scale(.9);opacity:.75}50%{transform:translate(-50%,-50%) scale(1.12);opacity:1}}
+  .gfxGlove{
+    position:relative;font-size:96px;line-height:1;
+    filter:drop-shadow(0 0 30px rgba(255,215,106,.95)) drop-shadow(0 0 70px rgba(255,158,203,.7));
+    animation:gfxRise .9s cubic-bezier(.2,.9,.3,1) both, gfxFloat 3s ease-in-out 1s infinite;
+  }
+  @keyframes gfxRise{from{transform:scale(.2) rotate(-30deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+  @keyframes gfxFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  .gfxName{
+    position:relative;margin-top:16px;font-size:26px;font-weight:900;letter-spacing:8px;
+    background:linear-gradient(90deg,#ffd76a,#ff9ecb,#7cc4ff,#ffd76a);
+    background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+    animation:gfxShine 3s linear infinite, gfxFade .8s .5s both;
+    filter:drop-shadow(0 0 18px rgba(255,158,203,.6));
+  }
+  @keyframes gfxShine{from{background-position:0% 0}to{background-position:300% 0}}
+  @keyframes gfxFade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .gfxLine{position:relative;width:0;height:1px;margin:14px 0;background:linear-gradient(90deg,transparent,#ffd76a,transparent);
+    animation:gfxLine .9s .8s forwards}
+  @keyframes gfxLine{to{width:220px}}
+  .gfxDesc{position:relative;font-size:12px;line-height:2.1;color:#e2d6f0;opacity:0;
+    animation:gfxFade .9s 1.1s forwards;max-width:340px}
+  .gfxTag{position:relative;margin-top:18px;padding:6px 16px;border-radius:10px;font-size:11px;font-weight:900;
+    letter-spacing:2px;color:#2b1a00;opacity:0;
+    background:linear-gradient(90deg,#ffd76a,#ff9ecb,#7cc4ff);animation:gfxFade .8s 1.7s forwards}
+
+
+  /* 彩色道具名 */
+  .rainbowText{
+    background:linear-gradient(90deg,#ffd76a,#ff9ecb,#7cc4ff,#8ff0b0,#ffd76a);
+    background-size:300% 100%;
+    -webkit-background-clip:text;background-clip:text;color:transparent !important;
+    animation:rbShine 3s linear infinite;font-weight:900;
+  }
+  @keyframes rbShine{from{background-position:0% 0}to{background-position:300% 0}}
+
+  /* ============ 图鉴详情（重做） ============ */
+  .cxdcard{
+    position:relative;overflow:hidden;
+    background:
+      radial-gradient(120% 80% at 50% -10%, color-mix(in srgb, var(--rc, #b47cff) 26%, transparent) 0%, transparent 62%),
+      linear-gradient(180deg,#141a28 0%,#0a0e18 70%);
+    border:1px solid color-mix(in srgb, var(--rc, #b47cff) 62%, #22304a);
+    box-shadow:0 0 0 1px color-mix(in srgb, var(--rc, #b47cff) 26%, transparent),
+               0 26px 70px rgba(0,0,0,.92),
+               0 0 60px color-mix(in srgb, var(--rc, #b47cff) 22%, transparent);
+  }
+  .cxdAura{
+    position:absolute;left:50%;top:-40px;width:260px;height:260px;transform:translateX(-50%);
+    border-radius:50%;pointer-events:none;filter:blur(26px);opacity:.55;
+    background:var(--rc, #b47cff);
+    animation:cxdAuraPulse 3.4s ease-in-out infinite;
+  }
+  @keyframes cxdAuraPulse{0%,100%{transform:translateX(-50%) scale(.92);opacity:.42}50%{transform:translateX(-50%) scale(1.1);opacity:.62}}
+  .cxdRays{
+    position:absolute;left:50%;top:-160px;width:520px;height:520px;transform:translateX(-50%);
+    pointer-events:none;opacity:.14;
+    background:conic-gradient(from 0deg, var(--rc, #b47cff) 0deg, transparent 9deg,
+      var(--rc, #b47cff) 18deg, transparent 30deg, var(--rc, #b47cff) 42deg, transparent 56deg,
+      var(--rc, #b47cff) 68deg, transparent 84deg, var(--rc, #b47cff) 96deg, transparent 114deg,
+      var(--rc, #b47cff) 126deg, transparent 146deg, var(--rc, #b47cff) 158deg, transparent 180deg,
+      var(--rc, #b47cff) 192deg, transparent 214deg, var(--rc, #b47cff) 226deg, transparent 248deg,
+      var(--rc, #b47cff) 260deg, transparent 282deg, var(--rc, #b47cff) 294deg, transparent 318deg,
+      var(--rc, #b47cff) 330deg, transparent 360deg);
+    animation:cxdSpin 26s linear infinite;
+    -webkit-mask-image:radial-gradient(circle, #000 0%, transparent 68%);
+            mask-image:radial-gradient(circle, #000 0%, transparent 68%);
+  }
+  @keyframes cxdSpin{from{transform:translateX(-50%) rotate(0)}to{transform:translateX(-50%) rotate(360deg)}}
+
+  .cxdemoji{position:relative;font-size:64px;line-height:1;margin:6px auto 4px;
+    animation:cxdFloat 3.2s ease-in-out infinite}
+  @keyframes cxdFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-7px) scale(1.04)}}
+
+  .cxdname{position:relative;font-size:21px;font-weight:900;letter-spacing:2px;margin-bottom:4px}
+  .cxdrarity{position:relative;font-size:10.5px;letter-spacing:2px;margin-bottom:10px;
+    display:flex;align-items:center;justify-content:center;gap:7px}
+  .rdTag{display:inline-block;padding:1px 9px;border-radius:7px;font-size:10px;font-weight:900;
+    border:1px solid;letter-spacing:1px}
+
+  .cxdLvWrap{position:relative;margin:0 4px 10px;padding:7px 10px;border-radius:10px;
+    background:rgba(255,255,255,.04);border:1px solid #23314a}
+  .cxdLvTop{display:flex;justify-content:space-between;font-size:10px;color:#7f93b5;margin-bottom:4px}
+  .cxdLvTop b{font-family:Consolas,monospace;font-size:12px;color:var(--rc, #b47cff)}
+  .cxdLvBar{height:6px;border-radius:4px;background:#0a1220;border:1px solid #22304a;overflow:hidden}
+  .cxdLvBar i{display:block;height:100%;width:0;border-radius:4px;
+    background:linear-gradient(90deg, color-mix(in srgb, var(--rc, #b47cff) 55%, #ffffff 10%), var(--rc, #b47cff));
+    transition:width .5s ease}
+
+  .cxdcond{position:relative;margin:0 4px 10px;padding:8px 11px;border-radius:10px;
+    background:rgba(255,255,255,.035);border:1px solid #23314a;font-size:11px;line-height:1.7;text-align:left}
+
+  .cxddescWrap,.cxdattrWrap{position:relative;margin:0 4px 10px;text-align:left}
+  .cxddescLabel,.cxdattrLabel{font-size:9.5px;letter-spacing:3px;color:#5d7397;margin-bottom:4px}
+  .cxddesc{margin:0;padding:9px 11px;border-radius:10px;background:rgba(255,255,255,.03);
+    border-left:2px solid var(--rc, #b47cff);font-size:12px;line-height:1.9;color:#c9d8f2}
+  .cxdattr{margin:0;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+  .cxdattr .atChip{padding:4px 10px;border-radius:8px;font-size:11px;font-weight:800;
+    color:var(--rc, #b47cff);background:color-mix(in srgb, var(--rc, #b47cff) 14%, transparent);
+    border:1px solid color-mix(in srgb, var(--rc, #b47cff) 45%, transparent)}
+  .cxdcard .cxdprog{position:relative;margin:0 4px 8px;font-size:11px;color:#8fa3c4}
+  .cxdcard .cxdclaim{position:relative;margin-top:4px;width:calc(100% - 8px);
+    padding:12px 0;border:0;border-radius:12px;cursor:pointer;font-size:14px;font-weight:900;letter-spacing:3px;
+    color:#12100a;background:linear-gradient(180deg,#fff3c4, var(--rc, #f5c451) 62%, color-mix(in srgb, var(--rc, #f5c451) 70%, #000));
+    box-shadow:0 0 22px color-mix(in srgb, var(--rc, #f5c451) 55%, transparent)}
+  .cxdcard .cxdclaim:active{transform:scale(.985)}
+
+  /* 彩色卡片 */
+  .cxdcard.rainbowCard{
+    border-color:#ffd76a;
+    box-shadow:0 0 0 1px rgba(255,215,106,.5),0 26px 70px rgba(0,0,0,.92),
+      0 0 70px rgba(255,158,203,.35),0 0 120px rgba(124,196,255,.22);
+  }
+
+  .cxdStatus{margin:2px 4px 11px;padding:9px 11px;border-radius:10px;text-align:center;
+    font-size:11.5px;font-weight:800;letter-spacing:1px;color:#ffb3b0;
+    background:rgba(226,69,63,.1);border:1px solid rgba(226,69,63,.4)}
+  .cxdStatus.ok{color:#8ff0b0;background:rgba(79,212,122,.12);border-color:rgba(79,212,122,.5)}
+
+  .cxdattr .atChip em{display:block;font-style:normal;font-size:9px;font-weight:600;
+    color:#8fa3c4;margin-top:3px;letter-spacing:0;white-space:nowrap}
+  .cxdattr .atChip{padding:6px 12px;line-height:1.4}
+
+  /* 上帝之手改判动画 */
+  .godHandFx{
+    position:absolute;left:50%;top:50%;z-index:80;pointer-events:none;
+    font-size:44px;transform:translate(-50%,-50%) scale(.2) rotate(-30deg);
+    opacity:0;transition:transform .38s cubic-bezier(.2,1.4,.4,1), opacity .3s;
+    filter:drop-shadow(0 0 24px rgba(255,215,106,1)) drop-shadow(0 0 60px rgba(255,158,203,.9));
+  }
+  .godHandFx.show{opacity:1;transform:translate(-50%,-50%) scale(1.15) rotate(0deg)}
+  .cell.bs.godAway{animation:godAway .5s ease forwards}
+  @keyframes godAway{
+    0%{transform:translate(-50%,-50%) scale(1);opacity:1}
+    40%{transform:translate(-50%,-50%) scale(1.16) translateX(0);filter:brightness(1.6)}
+    100%{transform:translate(-50%,-260%) scale(.5) rotate(-18deg);opacity:0}
+  }
+  .cell.bs.godPick{animation:godPick .55s cubic-bezier(.2,1.6,.4,1) both}
+  @keyframes godPick{
+    0%{transform:translate(-50%,-50%) scale(.4);opacity:0}
+    60%{transform:translate(-50%,-50%) scale(1.22);opacity:1}
+    100%{transform:translate(-50%,-50%) scale(1.06);opacity:1}
+  }
+
+  .asMarket{text-align:center;font-size:10px;color:#7f93b5;margin:-6px 0 10px}
+  .rentBox{display:flex;flex-direction:column;gap:3px;align-items:flex-end}
+  .rentBox .rdue{font-size:9.5px;font-weight:800;color:#8ff0b0;font-family:Consolas,monospace}
+  .rentBox .rdue.dim{color:#7f93b5;font-weight:600}
+  .rentBox .ab{padding:2px 8px;font-size:9.5px}
+  .rentBox .ab.r2{background:linear-gradient(180deg,#3a1f2a,#241420);color:#ffb3c8;border:1px solid #7a3a52}
+
+  .wpRow.settle.rake{border-left:3px solid #7cc4ff}
+  .wpRow.settle.rake .am{color:#bfe0ff}
+
+  .npHire{flex:0 0 auto;padding:5px 10px;border-radius:8px;border:0;cursor:pointer;
+    font-size:10px;font-weight:800;background:linear-gradient(180deg,#ffe08a,#d99b1f);color:#2b1a00}
+  .npHire:disabled{background:#1b2438;color:#4a5f80;cursor:not-allowed}
+  .npHire.on{background:linear-gradient(180deg,#3a1f2a,#241420);color:#ffb3c8;border:1px solid #7a3a52}
+  .npStaff{margin-bottom:8px;padding:8px 10px;border-radius:10px;
+    background:rgba(124,196,255,.09);border:1px solid rgba(124,196,255,.4)}
+  .npStaff .nsT{font-size:10.5px;font-weight:800;color:#bfe0ff;line-height:1.6}
+
+  .npTier2{font-style:normal;font-size:8.5px;font-weight:900;padding:1px 5px;border-radius:4px;
+    border:1px solid;letter-spacing:0}
+
+  .npBtns{display:flex;flex-direction:column;gap:4px;flex:0 0 auto}
+  .npGift{padding:5px 10px;border-radius:8px;border:1px solid #7a3a52;cursor:pointer;
+    font-size:10px;font-weight:800;background:rgba(255,158,203,.12);color:#ffb3c8}
+  .npGift:hover{background:rgba(255,158,203,.24)}
+  .nsT2{font-size:9.5px;color:#7f93b5;margin-top:3px}
+  .gfTip{text-align:center;font-size:11px;color:#8fa3c4;margin-bottom:8px}
+  .gfTip b{color:#ffd76a}
+  .gfList{max-height:50vh;overflow-y:auto;display:flex;flex-direction:column;gap:5px}
+  #gfList{max-height:50vh;overflow-y:auto;display:flex;flex-direction:column;gap:5px}
+  .gfRow{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:10px;cursor:pointer;
+    background:rgba(255,255,255,.035);border:1px solid #23314a}
+  .gfRow:hover{border-color:#7cc4ff}
+  .gfRow.love{border-color:rgba(255,158,203,.7);background:rgba(255,158,203,.1)}
+  .gfRow.hate{border-color:rgba(226,69,63,.55);background:rgba(226,69,63,.08)}
+  .gfRow .gfE{font-size:20px}
+  .gfRow .gfM{flex:1;min-width:0}
+  .gfRow .gfN{font-size:12px;font-weight:800}
+  .gfRow .gfD{font-size:9.5px;color:#7f93b5;margin-top:1px}
+  .gfRow .gfTag{font-size:9px;font-weight:900;padding:2px 6px;border-radius:5px;
+    background:rgba(255,158,203,.2);color:#ffb3c8;white-space:nowrap}
+  .gfRow.hate .gfTag{background:rgba(226,69,63,.2);color:#ffb3b0}
+
+  .gfRow.dim{opacity:.55;cursor:default}
+  .gfRow.dim:hover{border-color:#23314a}
+
+  /* 礼物弹层必须盖在对手面板之上 */
+  #giftModal{z-index:160 !important}
+  #giftModal .tblcard{box-shadow:0 30px 90px rgba(0,0,0,.96),0 0 45px rgba(255,158,203,.25)}
+
+  .npGift:disabled{background:#1b2438;color:#4a5f80;border-color:#26374f;cursor:not-allowed;opacity:.7}
 </style>
 </head>
 <body>
@@ -2138,6 +2416,17 @@
   <div class="goldbar" id="goldBar">⚡ 黄金时刻 <b id="goldLeft">--:--</b> · 中奖 ×1.5</div>
 </div>
 <div class="statusBar" id="statusBar"></div>
+<div class="godTip" id="godTip"></div>
+
+<div class="godFx" id="godFx">
+  <div class="gfxRays"></div>
+  <div class="gfxGlow"></div>
+  <div class="gfxGlove">🧤</div>
+  <div class="gfxName">上 帝 之 手 套</div>
+  <div class="gfxLine"></div>
+  <div class="gfxDesc">传闻当年上帝在工地搬砖的时候所戴的手套。<br>经历他的辛辛苦苦搬砖，所挣的工资，<br>去了一次拉斯维加斯赌场，一局定乾坤，翻身成为人上人。<br>手套上还留有着上帝的气息。</div>
+  <div class="gfxTag">已 解 锁 · 每局替你押最可能的大小和</div>
+</div>
 <div class="bossBar" id="bossBar"></div>
 
 <div class="machine" id="machine">
@@ -2274,12 +2563,18 @@
 
 <div class="cxdmodal" id="cxdModal">
   <div class="cxdcard">
+    <div class="cxdAura" id="cxdAura"></div>
+    <div class="cxdRays" id="cxdRays"></div>
     <div class="cxdemoji" id="cxdEmoji">🍫</div>
     <div class="cxdname" id="cxdName">道具</div>
     <div class="cxdrarity" id="cxdRarity">常驻</div>
+    <div class="cxdLvWrap" id="cxdLvWrap">
+      <div class="cxdLvTop"><span>等级</span><b id="cxdLvNum">Lv.1</b></div>
+      <div class="cxdLvBar"><i id="cxdLvBar"></i></div>
+    </div>
     <div class="cxdcond" id="cxdCond"></div>
-    <div class="cxddesc" id="cxdDesc"></div>
-    <div class="cxdattr" id="cxdAttr"></div>
+    <div class="cxddescWrap"><div class="cxddescLabel">道 具 轶 事</div><div class="cxddesc" id="cxdDesc"></div></div>
+    <div class="cxdattrWrap"><div class="cxdattrLabel">属 性 加 成</div><div class="cxdattr" id="cxdAttr"></div></div>
     <div class="cxdprog" id="cxdProg"></div>
     <button class="cxdclaim" id="cxdClaim" style="display:none">领 取</button>
     <div class="tqclose" id="cxdClose">×</div>
@@ -2345,6 +2640,22 @@
 <div class="tblbadge" id="tblBadge">大 堂</div>
 <div class="actBadge" id="actBadge">第一幕</div>
 
+<div class="tblmodal" id="boxModal">
+  <div class="tblcard" style="width:min(420px,96vw)">
+    <h3>盲 盒</h3>
+    <div class="bxTop">零花钱 <b id="bxPocket">0</b> 元　·　<em>只能开出盲盒限定图鉴</em></div>
+    <div class="bxPity">保底进度 <b id="bxPity">0 / 50</b>　<em id="bxPityTip">再抽 50 次必出完整</em></div>
+    <div class="bxRate">碎片 88%　·　大碎片包 9%　·　完整 2.5%　·　<span class="rd">红卡 0.03%（仅单抽池，不保底）</span></div>
+    <div class="bxBtns">
+      <button class="bxBtn" id="bxOne">单抽 <i>800 元</i></button>
+      <button class="bxBtn gold" id="bxTen">十连 <i>6,800 元</i></button>
+    </div>
+    <div class="bxList" id="boxResult"><div class="bxEmpty">还没开过</div></div>
+    <div class="bxFoot" id="boxTip"></div>
+    <div class="tblclose" id="bxClose">×</div>
+  </div>
+</div>
+
 <div class="tblmodal" id="skillModal">
   <div class="tblcard" style="width:min(430px,96vw)">
     <h3>技 能 树</h3>
@@ -2360,6 +2671,15 @@
     <h3>个 人 信 息</h3>
     <div id="profileBody"></div>
     <div class="tblclose" id="pfClose">×</div>
+  </div>
+</div>
+
+<div class="tblmodal" id="giftModal">
+  <div class="tblcard" style="width:min(400px,94vw)">
+    <h3>送 礼</h3>
+    <div class="gfTip" id="gfTip"></div>
+    <div id="gfList"></div>
+    <div class="tblclose" id="gfClose">×</div>
   </div>
 </div>
 
@@ -2394,6 +2714,7 @@
   <div class="tblcard" style="width:min(420px,96vw)">
     <h3>资 产</h3>
     <div class="asMoney">零花钱 <b id="asPocket">0</b> 元</div>
+    <div class="asMarket" id="asMarket"></div>
     <div class="asSec">
       <div class="asT">🏠 住 宅 <span id="asHouseNow">—</span></div>
       <div id="asHouseList"></div>
@@ -2827,7 +3148,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v100</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v101</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -4294,9 +4615,9 @@ const CODEX = [
     desc:'秒针停在凌晨三点整——他人生最后一把牌的时间。诡异的是，每次你把它贴在耳边，都能听见筹码碰撞的声音，还有一句很轻的：再来一把。',
     attrs:[{k:'pool', v:1}], unlock:{type:'betTotal', need:10000000} },
 
-  { id:'bowtie', name:'荷官的领结', emoji:'🎀', rarity:'绿', state:'open',
+  { id:'bowtie', name:'荷官的领结', emoji:'🎀', rarity:'紫', state:'open', src:'box',
     desc:'澳门赌场发的标准领结，洗过太多次已经起球。可当你系上它的那一刻，会突然明白那些荷官为什么从不眨眼——他们看的不是牌，是人的欲望。',
-    attrs:[{k:'wheel', v:1}], unlock:{type:'games', need:300} },
+    attrs:[{k:'npcwin', v:8}], unlock:{type:'box', need:0} },
 
   { id:'tower', name:'澳门塔门票', emoji:'🎫', rarity:'绿', state:'open',
     desc:'一张过期的门票，票价早已褪色。票根背面用圆珠笔写着一行字：「赢了下辈子都不用买票」。写字的人最终没能赢，但这句话还在这里等你。',
@@ -4378,11 +4699,11 @@ const CODEX = [
 
   { id:'s2item', name:'澳门赌场钥匙', emoji:'🗝️', rarity:'金', state:'season', season:2,
     desc:'能打开顶楼包厢的那把钥匙，据说世界上只有三把。拥有它的人，有资格和这个城市真正的庄家坐在同一张桌子上——代价是，你永远不会知道自己是不是在给别人当筹码。',
-    attrs:[{k:'todo'}], unlock:{type:'season', need:0} },
+    attrs:[{k:'chest', v:6000},{k:'pool', v:2}], unlock:{type:'season', need:0} },
 
   { id:'s3item', name:'天命之骰', emoji:'🎲', rarity:'金', state:'season', season:3,
     desc:'每一面都是六，但别人看不见。传说这颗骰子只认一个主人——它会在你耳边低语：这一局，你要不要赌上你自己？',
-    attrs:[{k:'todo'}], unlock:{type:'season', need:0} },
+    attrs:[{k:'combo', v:4},{k:'winrate', v:2}], unlock:{type:'season', need:0} },
 
   /* ============ 暂未开放 11 件 ============ */
     { id:'n10', name:'？？？', emoji:'🎁', rarity:'蓝', state:'closed', desc:'', attrs:[], unlock:{type:'none'} },
@@ -4399,7 +4720,7 @@ const CODEX = [
 ];
 
 const CODEX_OPEN_SEASON = 0;   /* 开新赛季改这里：1 = 开 S1 … */
-const RARITY_COLOR = { '白':'#e8eef8', '绿':'#4fd47a', '蓝':'#4a9dff', '紫':'#b47cff', '橙':'#ff9f43', '金':'#f5c451' };
+const RARITY_COLOR = { '白':'#e8eef8', '绿':'#4fd47a', '蓝':'#4a9dff', '紫':'#b47cff', '橙':'#ff9f43', '金':'#f5c451', '红':'#ff5a5a', '彩':'#ffd76a' };
 
 const RARITY_NAME = { 0:'白', 1:'绿', 2:'蓝', 3:'紫', 4:'橙', 5:'金' };
 
@@ -4452,7 +4773,19 @@ function codexProgress(item){
     default: return 0;
   }
 }
+function isGodOfGambling(){
+  try{
+    const a = assetState();
+    return a.car >= 5 && a.house >= 6 && a.biz >= 4;
+  }catch(e){ return false; }
+}
+
 function codexIsUnlocked(item){
+  if(item.id === 'godglove') return isGodOfGambling();
+  /* 盲盒限定 / 红卡：只能靠抽到（Lv≥1） */
+  if(item.src === 'box' || item.rarity === '红') return codexLv(item) > 0;
+  /* 有等级说明已经拿到过 */
+  if(codexLv(item) > 0) return true;
   if(state && state.codex && state.codex.crafted && state.codex.crafted[item.id]) return true;
   if(item.state === 'closed') return false;
   if(item.state === 'season'){
@@ -4491,31 +4824,438 @@ function claimCodex(item){
 }
 
 /* ---------- 属性文字 ---------- */
+/* 进池点数 → 百分比（1 点 = 0.4%） */
+function poolPct(v){ return v * 0.4; }
+
+/* 按等级折算的属性值（lv 1~10） */
+function attrValueAt(a, lv){
+  if(a.k === 'cdk' || a.k === 'todo' || a.k === 'godhand') return a.v;
+  return a.v * (Math.max(1, lv) / 10);
+}
+/* 数值格式化：≤2 位小数，去尾零 */
+function nv(v){
+  const r = Math.round(v * 100) / 100;
+  return String(r);
+}
+
+function attrTextAt(a, lv){
+  if(a.k === 'cdk')     return '口令：' + (codexIsClaimed({id:'wine'}) ? '此刻朋友的酒最珍贵' : '（领取后显示）') + '　5000 积分';
+  if(a.k === 'todo')    return '属性待定';
+  if(a.k === 'godhand') return '你押的大小和若没中，30% 概率改判为你押的那项';
+  const v = attrValueAt(a, lv);
+  if(a.k === 'winrate') return '中奖率 +' + nv(v) + '%';
+  if(a.k === 'points')  return '积分收益 +' + nv(v) + '%';
+  if(a.k === 'chest')   return '保底箱 +' + fmtAmt(Math.round(v));
+  if(a.k === 'pool')    return '彩金池进池 +' + nv(v * 0.4) + '%';
+  if(a.k === 'boss')    return '老板上分汇率 +' + nv(v) + '%';
+  if(a.k === 'combo')   return '连击倍率 +' + nv(v / 10) + '×';
+  if(a.k === 'wheel')   return '每日转盘 +' + nv(v) + ' 次';
+  if(a.k === 'npcwin')  return '对手中奖率 -' + nv(v) + '%';
+  if(a.k === 'npcpay')  return '对手收益 -' + nv(v) + '%';
+  return '';
+}
+
 function attrText(a){
   if(a.k === 'cdk')     return '口令：' + (codexIsClaimed({id:'wine'}) ? '此刻朋友的酒最珍贵' : '（领取后显示）') + '　5000 积分';
   if(a.k === 'todo')    return '属性待定';
   if(a.k === 'winrate') return '中奖率 +' + a.v + '%';
   if(a.k === 'points')  return '积分收益 +' + a.v + '%';
   if(a.k === 'chest')   return '保底箱 +' + fmtAmt(a.v);
-  if(a.k === 'pool')    return '彩金池进池 +' + (a.v / 10) + '%';
+  if(a.k === 'pool')    return '彩金池进池 +' + (Math.round(a.v * 40) / 100) + '%';
   if(a.k === 'boss')    return '老板上分汇率 +' + a.v + '%';
   if(a.k === 'combo')   return '连击倍率 +' + (a.v / 10) + '×';
   if(a.k === 'wheel')   return '每日转盘 +' + a.v + ' 次';
+  if(a.k === 'godhand') return '你押的大小和若没中，30% 概率改判为你押的那项';
   return '';
 }
 
 /* ---------- 属性合计 ---------- */
-function codexBonus(){
-  let b = { winrate:0, points:0, chest:0, pool:0, boss:0, combo:0, wheel:0 };
-  CODEX.forEach(it=>{
-    if(!codexIsClaimed(it)) return;
-    (it.attrs || []).forEach(a=>{ if(b[a.k] !== undefined) b[a.k] += a.v; });
+/* ============ 图鉴等级与来源 ============ */
+const CODEX_MAXLV = 10;
+
+/* 只能靠盲盒的强属性道具 */
+const BOX_ONLY = ['shades','dice','talis','watch','ace','tower','reaper','fatedice'];
+/* 五个红色顶级（盲盒限定） */
+const RED_ITEMS = [
+  { id:'red1', name:'赌神的手套', emoji:'🧤', rarity:'红', state:'open', src:'box',
+    desc:'它摸过十五亿港币，也摸过一个人的脖子。戴上它，你的手会替你思考。',
+    attrs:[{k:'winrate', v:6},{k:'points', v:4}], unlock:{type:'box', need:0} },
+  { id:'red2', name:'太平山顶的钥匙', emoji:'🗝️', rarity:'红', state:'open', src:'box',
+    desc:'一把黄铜钥匙，齿已经磨圆。它开的不是门，是别人一辈子都进不去的地方。',
+    attrs:[{k:'pool', v:6},{k:'wheel', v:2}], unlock:{type:'box', need:0} },
+  { id:'red3', name:'最后一张底牌', emoji:'🎴', rarity:'红', state:'open', src:'box',
+    desc:'没有人见过这张牌。见过的人都不会说。',
+    attrs:[{k:'combo', v:5},{k:'boss', v:20}], unlock:{type:'box', need:0} },
+  { id:'red4', name:'赌城的印章', emoji:'🔴', rarity:'红', state:'open', src:'box',
+    desc:'盖下去，整座城都是你的。',
+    attrs:[{k:'chest', v:20000},{k:'points', v:4}], unlock:{type:'box', need:0} },
+  { id:'red5', name:'瘸子的硬币', emoji:'🪙', rarity:'红', state:'open', src:'box',
+    desc:'五毛一个币。他把它给了那个站在机器旁边看了一下午的小孩。',
+    attrs:[{k:'winrate', v:8},{k:'pool', v:4},{k:'combo', v:4}], unlock:{type:'box', need:0} }
+];
+/* 彩色彩蛋：上帝之手套（不可抽，靠成为赌界上帝解锁） */
+const GOD_ITEM = {
+  id:'godglove', name:'上帝之手套', emoji:'🧤', rarity:'彩', state:'open', src:'secret',
+  desc:'传闻当年上帝在工地搬砖的时候所戴的手套。经历他的辛辛苦苦搬砖，所挣的工资，去了一次拉斯维加斯赌场，一局定乾坤，翻身成为人上人。手套上还留有着上帝的气息。',
+  attrs:[{k:'godhand', v:1}], unlock:{type:'secret', need:0}
+};
+
+/* ==================== 新增图鉴 30 件 ==================== */
+const CODEX_ADD = [
+  /* ---- 开放：对局收集 10 件 ---- */
+  { id:'manual', name:'老千的千术手册', emoji:'📕', rarity:'紫', state:'open', src:'play',
+    desc:'封面写着「三年入门，五年出师，十年不敢用」。翻到最后一页，只有一行铅笔字：所有千术，都是给不懂概率的人准备的。',
+    attrs:[{k:'points', v:4},{k:'winrate', v:2}], unlock:{type:'betTotal', need:3000000} },
+
+  { id:'bottle', name:'醉汉的酒瓶', emoji:'🍾', rarity:'蓝', state:'open', src:'play',
+    desc:'瓶底还剩一口，标签早被汗浸烂了。它属于一个连输七晚的男人，第八晚他赢了，然后把瓶子留在了桌上。',
+    attrs:[{k:'chest', v:4000}], unlock:{type:'combo', need:5} },
+
+  { id:'recorder', name:'记者的录音笔', emoji:'🎙️', rarity:'蓝', state:'open', src:'play',
+    desc:'里面录了三十七个人的声音，其中三十六个后来都上了新闻。剩那一个，还在赌。',
+    attrs:[{k:'winrate', v:2}], unlock:{type:'games', need:120} },
+
+  { id:'carkey', name:'车神的车钥匙', emoji:'🔑', rarity:'橙', state:'open', src:'play',
+    desc:'钥匙扣上挂着一枚硬币，磨得看不出年份。他说：车能换，硬币不能换，那是我第一次赢的钱。',
+    attrs:[{k:'points', v:5},{k:'chest', v:2000}], unlock:{type:'winTotal', need:5000000} },
+
+  { id:'radio', name:'保安的对讲机', emoji:'📻', rarity:'绿', state:'open', src:'play',
+    desc:'调到 7 频道，能听见整层楼的呼吸。什么时候有人慌了，什么时候有人要跑，他比你早知道三秒。',
+    attrs:[{k:'chest', v:2500}], unlock:{type:'games', need:60} },
+
+  { id:'ledger', name:'高利贷的账本', emoji:'📒', rarity:'橙', state:'open', src:'play',
+    desc:'红笔写的是利息，蓝笔写的是名字。翻到最后，有一页被撕掉了——那一页原本写着他自己的名字。',
+    attrs:[{k:'chest', v:8000},{k:'points', v:2}], unlock:{type:'betTotal', need:20000000} },
+
+  { id:'pipe', name:'老赌徒的烟斗', emoji:'🚬', rarity:'蓝', state:'open', src:'play',
+    desc:'斗壁上积了三十年的焦油，闻起来像旧筹码。他说这斗只点三次：开局、翻本、认命。',
+    attrs:[{k:'combo', v:3}], unlock:{type:'maxWin', need:300000} },
+
+  { id:'shoe', name:'牌靴', emoji:'🗂️', rarity:'蓝', state:'open', src:'play',
+    desc:'一只用了很久的牌靴，边角已经发白。它不偏心，它只是记得每一张牌出去的方向。',
+    attrs:[{k:'winrate', v:1},{k:'combo', v:2}], unlock:{type:'sp', sp:'train', need:30} },
+
+  { id:'cat', name:'赌桌上的幸运猫', emoji:'🐈', rarity:'绿', state:'open', src:'play',
+    desc:'没人知道它从什么时候开始蹲在 7 号桌。它只在那张桌上睡觉，而那张桌的中奖率，一直是全场最高。',
+    attrs:[{k:'points', v:2}], unlock:{type:'games', need:30} },
+
+  { id:'umbrella', name:'雨夜的伞', emoji:'☂️', rarity:'绿', state:'open', src:'play',
+    desc:'伞骨断了两根，撑起来是歪的。那晚他把伞留给了输光的人，自己淋着雨走回家。',
+    attrs:[{k:'chest', v:1500}], unlock:{type:'combo', need:3} },
+
+  /* ---- 开放：盲盒限定 2 件 ---- */
+  { id:'peike', name:'陪客的羽毛扇', emoji:'🪶', rarity:'紫', state:'open', src:'box',
+    desc:'扇面上的画早就褪色，扇骨却是真象牙。她扇风的时候，桌上的人会不由自主地松手。',
+    attrs:[{k:'pool', v:3},{k:'npcpay', v:6}], unlock:{type:'box', need:0} },
+
+  { id:'watch2', name:'巡场的怀表', emoji:'⏱️', rarity:'橙', state:'open', src:'box',
+    desc:'表盘背面刻着「快一点」。巡场的手表永远比客人快三十秒，他要在你后悔之前把筹码收走。',
+    attrs:[{k:'npcwin', v:6},{k:'winrate', v:2}], unlock:{type:'box', need:0} },
+
+  /* ---- 待开放 18 件 ---- */
+  { id:'n21', name:'赌城的钥匙串', emoji:'🗝️', rarity:'金', state:'closed',
+    desc:'四十七把钥匙，只有三把还在用。剩下的四十四把，开的是已经拆掉的赌厅。',
+    attrs:[{k:'points', v:6}], unlock:{type:'todo', need:0} },
+  { id:'n22', name:'血色的筹码', emoji:'🔴', rarity:'橙', state:'closed',
+    desc:'筹码边缘有一道深色的痕。验过的人说是铁锈，也有人说不是。',
+    attrs:[{k:'winrate', v:4}], unlock:{type:'todo', need:0} },
+  { id:'n23', name:'断了的戒尺', emoji:'📏', rarity:'蓝', state:'closed',
+    desc:'断口很新。上一个用它丈量赌桌的人，没来得及丈量完。',
+    attrs:[{k:'chest', v:6000}], unlock:{type:'todo', need:0} },
+  { id:'n24', name:'三枚铜钱', emoji:'🪙', rarity:'绿', state:'closed',
+    desc:'两正一反，或者两反一正。掷了一辈子的人，最后都学会了不掷。',
+    attrs:[{k:'combo', v:3}], unlock:{type:'todo', need:0} },
+  { id:'n25', name:'褪色的门票', emoji:'🎫', rarity:'白', state:'closed',
+    desc:'1997 年，三楼，包厢。票价被水浸过，只剩一个数字还看得清。',
+    attrs:[{k:'points', v:2}], unlock:{type:'todo', need:0} },
+  { id:'n26', name:'赌场的地图', emoji:'🗺️', rarity:'蓝', state:'closed',
+    desc:'手绘的，比例不准。但出口标了三个，其中两个是假的。',
+    attrs:[{k:'wheel', v:1}], unlock:{type:'todo', need:0} },
+  { id:'n27', name:'未寄出的信', emoji:'✉️', rarity:'紫', state:'closed',
+    desc:'收信人写着「妈妈」，邮票贴了三张，却一直没投进邮筒。',
+    attrs:[{k:'chest', v:9000}], unlock:{type:'todo', need:0} },
+  { id:'n28', name:'对手的假牙', emoji:'🦷', rarity:'绿', state:'closed',
+    desc:'那天他被抬出去的时候，假牙掉在了椅子下。没人愿意弯腰去捡。',
+    attrs:[{k:'npcpay', v:5}], unlock:{type:'todo', need:0} },
+  { id:'n29', name:'一枚假眼', emoji:'👁️', rarity:'橙', state:'closed',
+    desc:'玻璃做的，里面嵌着一片金箔。戴上它的人，看谁都像在看牌。',
+    attrs:[{k:'winrate', v:3}], unlock:{type:'todo', need:0} },
+  { id:'n30', name:'旧扑克盒', emoji:'🃏', rarity:'白', state:'closed',
+    desc:'盒子里只剩 51 张。少的那一张，据说被一个赢家带走了。',
+    attrs:[{k:'points', v:3}], unlock:{type:'todo', need:0} },
+  { id:'n31', name:'镶金的烟灰缸', emoji:'🏺', rarity:'金', state:'closed',
+    desc:'沉得离谱，砸下去能听出里面是实心的。有人说那不是金，是别的东西。',
+    attrs:[{k:'points', v:7}], unlock:{type:'todo', need:0} },
+  { id:'n32', name:'赌厅的招牌', emoji:'🪧', rarity:'橙', state:'closed',
+    desc:'「永利」两个字，右边那笔被弹孔穿过。招牌换了三次，弹孔的位置一次没变。',
+    attrs:[{k:'pool', v:5}], unlock:{type:'todo', need:0} },
+  { id:'n33', name:'一枚旧唱片', emoji:'💿', rarity:'紫', state:'closed',
+    desc:'放出来是一首探戈，只有 40 秒。据说那是某个人一生最得意的 40 秒。',
+    attrs:[{k:'combo', v:4}], unlock:{type:'todo', need:0} },
+  { id:'n34', name:'断线的话筒', emoji:'🎤', rarity:'蓝', state:'closed',
+    desc:'线断了，还能用。赌场里所有的传言，都是从这里开始的。',
+    attrs:[{k:'wheel', v:1}], unlock:{type:'todo', need:0} },
+  { id:'n35', name:'赌桌的木纹', emoji:'🪵', rarity:'绿', state:'closed',
+    desc:'三十年的手肘在桌面上磨出的纹路，比任何一本概率书都诚实。',
+    attrs:[{k:'chest', v:5000}], unlock:{type:'todo', need:0} },
+  { id:'n36', name:'停走的怀表', emoji:'⌚', rarity:'金', state:'closed',
+    desc:'停在 3:07。表主人说那是他赢下整晚的时刻，之后他再没舍得让它走。',
+    attrs:[{k:'boss', v:15}], unlock:{type:'todo', need:0} },
+  { id:'n37', name:'一叠欠条', emoji:'📜', rarity:'橙', state:'closed',
+    desc:'七张，签名各不相同，笔迹却很像——像同一个人用七只手写的。',
+    attrs:[{k:'npcwin', v:7}], unlock:{type:'todo', need:0} },
+  { id:'n38', name:'赌神的空位', emoji:'🪑', rarity:'彩', state:'closed',
+    desc:'那张椅子一直空着。没人敢坐，也没人撤走。',
+    attrs:[{k:'winrate', v:6},{k:'points', v:6}], unlock:{type:'todo', need:0} }
+];
+
+/* 合并进 CODEX（只加一次） */
+(function(){
+  if(!CODEX.some(function(x){ return x.id === 'red1'; })){
+    RED_ITEMS.forEach(function(it){ CODEX.push(it); });
+  }
+  if(!CODEX.some(function(x){ return x.id === 'godglove'; })){
+    CODEX.push(GOD_ITEM);
+  }
+  if(!CODEX.some(function(x){ return x.id === 'manual'; })){
+    CODEX_ADD.forEach(function(it){ CODEX.push(it); });
+  }
+  CODEX.forEach(function(it){
+    if(!it.src) it.src = (BOX_ONLY.indexOf(it.id) >= 0) ? 'box' : 'play';
   });
-  b.winrate = Math.min(b.winrate, 5);
-  b.points  = Math.min(b.points, 5);
-  b.combo   = Math.min(b.combo, 2);
-  b.wheel   = Math.min(b.wheel, 2);
+})();
+
+function codexLv(it){
+  const s = state.codex;
+  if(!s || !s.lv) return 0;
+  return s.lv[it.id] || 0;
+}
+function codexLvSet(id, v){
+  if(!state.codex) state.codex = { hits:{}, claimed:{} };
+  if(!state.codex.lv) state.codex.lv = {};
+  state.codex.lv[id] = Math.max(0, Math.min(CODEX_MAXLV, v));
+  saveJson('car_codex_v1', state.codex);
+}
+/* 升到下一级需要多少碎片 */
+function codexNeed(lv){
+  if(lv >= CODEX_MAXLV) return Infinity;
+  let base = 3 + lv * 2;
+  try{ base = base * (1 - skillBonus('fragneed')); }catch(e){}
+  return Math.max(1, Math.round(base));
+}
+/* 加碎片，够了自动升级 */
+function addFrag(it, n){
+  const f = codexFrag();
+  f[it.id] = (f[it.id] || 0) + n;
+  let lv = codexLv(it);
+  let ups = 0;
+  while(lv < CODEX_MAXLV && f[it.id] >= codexNeed(lv)){
+    f[it.id] -= codexNeed(lv);
+    lv++;
+    ups++;
+  }
+  codexLvSet(it.id, lv);
+  saveJson('car_codex_v1', state.codex);
+  return ups;
+}
+
+function codexBonus(){
+  let b = { winrate:0, points:0, chest:0, pool:0, boss:0, combo:0, wheel:0, npcwin:0, npcpay:0 };
+  CODEX.forEach(function(it){
+    const lv = codexLv(it);
+    if(lv <= 0) return;
+    (it.attrs || []).forEach(function(a){
+      if(b[a.k] === undefined) return;
+      b[a.k] += a.v * (lv / CODEX_MAXLV);
+    });
+  });
+  b.winrate = Math.min(b.winrate, 8);
+  b.points  = Math.min(b.points, 8);
+  b.combo   = Math.min(b.combo, 6);
+  b.wheel   = Math.min(b.wheel, 3);
+  b.pool    = Math.min(b.pool, 10);
+  b.npcwin  = Math.min(b.npcwin, 20);
+  b.npcpay  = Math.min(b.npcpay, 20);
   return b;
+}
+
+/* ==================== 盲盒（零花钱开） ==================== */
+const BOX_COST_1 = 800;
+const BOX_COST_10 = 6800;
+
+const BOX_PITY = 50;      /* 50 抽内必出一次完整 */
+
+function boxPityState(){
+  if(!state.box) state.box = { pity: 0, total: 0 };
+  if(typeof state.box.pity !== 'number') state.box.pity = 0;
+  if(typeof state.box.total !== 'number') state.box.total = 0;
+  return state.box;
+}
+function boxPityLimit(){
+  let v = BOX_PITY;
+  try{ v -= skillBonus('pity'); }catch(e){}
+  return Math.max(25, Math.round(v));
+}
+function boxPityLeft(){ return Math.max(0, boxPityLimit() - boxPityState().pity); }
+
+/* 普通池：盲盒限定，但排除红卡（红卡只能靠 0.03% 单抽） */
+/* ==================== 上帝之手套 ==================== */
+function godHandActive(){
+  try{ return isGodOfGambling() || codexLv(GOD_ITEM) > 0; }catch(e){ return false; }
+}
+function godPickBest(){
+  let best = BS[0], bw = -1;
+  BS.forEach(function(b){
+    const w = b.w || 1;
+    if(w > bw){ bw = w; best = b; }
+  });
+  return best;
+}
+/* 开局：记录玩家押得最多的那个大小和（上帝之手只作用于你押的那一项） */
+function godPlaceBet(){
+  state.godBet = null;
+  if(!godHandActive()) return;
+  let best = null, most = 0;
+  BS.forEach(function(b){
+    const v = state.bsBets[b.id] || 0;
+    if(v > most){ most = v; best = b; }
+  });
+  if(!best) return;                       /* 没押大小和就不发动 */
+  state.godBet = { id: best.id, name: best.name, amt: most, mult: best.mult };
+  const el = $('godTip');
+  if(el){
+    el.textContent = '🧤 上帝之手：护你押的「' + best.name + '」' + fmtAmt(most);
+    el.classList.add('show');
+    clearTimeout(state._godTipT);
+    state._godTipT = setTimeout(function(){ el.classList.remove('show'); }, 2200);
+  }
+}
+
+function boxPool(){ return CODEX.filter(function(it){ return it.src === 'box' && it.rarity !== '红'; }); }
+function redPool(){ return CODEX.filter(function(it){ return it.rarity === '红'; }); }
+
+/* 等级需求（同 codexNeed） */
+
+function boxRollOne(){
+  const pool = boxPool();
+  const reds = redPool();
+  const bs = boxPityState();
+  bs.total++;
+  bs.pity++;
+
+  /* 50 抽保底：必出完整（优先没拥有的） */
+  if(bs.pity >= boxPityLimit()){
+    bs.pity = 0;
+    saveJson('car_box_v1', bs);
+    let cand = pool.filter(function(it){ return codexLv(it) <= 0; });
+    if(!cand.length) cand = pool;
+    const it = cand[(Math.random()*cand.length)|0];
+    return giveFull(it, 'pity');   /* 保底只给普通池，红卡永不保底 */
+  }
+
+  const r = Math.random();
+  /* 红卡（基础 0.06%，技能「红卡嗅觉」可提升） */
+  let redRate = 0.0006;
+  try{ redRate *= (1 + skillBonus('redrate')); }catch(e){}
+  if(r < redRate && reds.length){
+    const it = reds[(Math.random()*reds.length)|0];
+    bs.pity = 0; saveJson('car_box_v1', bs);
+    return giveFull(it, 'red');
+  }
+  /* 2.5% 完整道具（普通池） */
+  if(r < redRate + 0.025 && pool.length){
+    const it = pool[(Math.random()*pool.length)|0];
+    bs.pity = 0; saveJson('car_box_v1', bs);
+    return giveFull(it, 'full');
+  }
+  /* 9% 大碎片包 */
+  if(r < 0.12 && pool.length){
+    const it = pool[(Math.random()*pool.length)|0];
+    const n = 5 + ((Math.random()*4)|0);
+    addFrag(it, n);
+    return { type:'frag', item: it, n: n };
+  }
+  /* 其余：小碎片 */
+  if(!pool.length) return { type:'none' };
+  const it = pool[(Math.random()*pool.length)|0];
+  const n = 1 + ((Math.random()*3)|0);
+  addFrag(it, n);
+  return { type:'frag', item: it, n: n };
+}
+
+/* 给完整道具：没拥有 → Lv1；已拥有 → 折扣碎片 */
+function giveFull(it, kind){
+  const lv = codexLv(it);
+  if(lv <= 0){
+    codexLvSet(it.id, 1);
+    if(!state.codex.claimed) state.codex.claimed = {};
+    state.codex.claimed[it.id] = true;
+    saveJson('car_codex_v1', state.codex);
+    return { type: (kind === 'red' ? 'red' : 'full'), item: it, kind: kind };
+  }
+  /* 已拥有 → 折算成 60% 的折扣碎片 */
+  const n = Math.max(2, Math.round(codexNeed(lv) * 0.6));
+  addFrag(it, n);
+  return { type:'dup', item: it, n: n };
+}
+
+function openBox(times){
+  if(typeof times !== 'number') times = 1;
+  const cost = times === 10 ? BOX_COST_10 : BOX_COST_1 * times;
+  if(state.pocket < cost){
+    banner('零花钱不足', '需要 ' + fmtAmt(cost) + ' 元', 2000);
+    return null;
+  }
+  state.pocket -= cost;
+  savePocket();
+  const results = [];
+  let gotFull = false;
+  for(let i=0;i<times;i++){
+    const r = boxRollOne();
+    if(r.type === 'full' || r.type === 'red') gotFull = true;
+    results.push(r);
+  }
+  /* 不再有十连保底，改为累计 50 抽保底 */
+  renderBoxResult(results, cost);
+  render();
+  try{ renderCodex(); }catch(e){}
+  return results;
+}
+
+function renderBoxResult(results, cost){
+  const box = $('boxResult');
+  if(!box) return;
+  const rows = results.map(function(r){
+    if(r.type === 'frag'){
+      return '<div class="bxRow frag"><span>' + r.item.emoji + '</span>' +
+        '<b style="color:' + (RARITY_COLOR[r.item.rarity] || '#dbe6f7') + '">' + r.item.name + '</b><i>碎片 ×' + r.n + '</i></div>';
+    }
+    if(r.type === 'full'){
+      return '<div class="bxRow full"><span>' + r.item.emoji + '</span>' +
+        '<b style="color:' + (RARITY_COLOR[r.item.rarity] || '#d8b4ff') + '">' + r.item.name + '</b><i>' + (r.kind === 'pity' ? '保底解锁' : '★ 完整道具') + '</i></div>';
+    }
+    if(r.type === 'red'){
+      return '<div class="bxRow red"><span>' + r.item.emoji + '</span>' +
+        '<b>' + r.item.name + '</b><i>★ 红色顶级</i></div>';
+    }
+    if(r.type === 'dup'){
+      return '<div class="bxRow dup"><span>' + r.item.emoji + '</span>' +
+        '<b style="color:' + (RARITY_COLOR[r.item.rarity] || '#8ff0b0') + '">' + r.item.name + '</b><i>已拥有 · 折算碎片 ×' + r.n + '</i></div>';
+    }
+    return '<div class="bxRow"><span>—</span><b>空</b></div>';
+  }).join('');
+  box.innerHTML = rows;
+  const tip = $('boxTip');
+  if(tip) tip.textContent = '本次花费 ' + fmtAmt(cost) + ' 元　·　距保底还差 ' + boxPityLeft() + ' 抽';
+  try{
+    const pp = $('bxPity');
+    if(pp){ pp.textContent = (BOX_PITY - boxPityLeft()) + ' / ' + BOX_PITY; }
+    const t2 = $('bxPityTip');
+    if(t2) t2.textContent = boxPityLeft() > 0 ? ('再抽 ' + boxPityLeft() + ' 次必出完整') : '下一抽必出完整';
+  }catch(e){}
+  const m = $('boxModal');
+  if(m) m.classList.add('show');
+  try{ SFX.win(2); }catch(e){}
 }
 
 /* ---------- 图鉴碎片 ---------- */
@@ -4528,8 +5268,9 @@ function codexFrag(){
 function lockedCodexItems(){
   return CODEX.filter(function(it){
     if(it.state !== 'open') return false;
-    if(it.unlock.type === 'wine') return false;      /* 酒只能靠条件解锁 */
-    return !codexIsUnlocked(it);
+    if(it.src === 'box') return false;               /* 盲盒限定不走对局掉落 */
+    if(it.unlock.type === 'wine') return false;
+    return codexLv(it) < CODEX_MAXLV;
   });
 }
 /* 每局小概率掉碎片 */
@@ -4540,12 +5281,16 @@ function dropCodexFrag(){
   try{ rate *= (1 + skillBonus('luckyc')); }catch(e){}
   if(Math.random() > rate) return;
   const it = pool[(Math.random()*pool.length)|0];
-  const f = codexFrag();
-  f[it.id] = (f[it.id] || 0) + 1;
-  saveJson('car_codex_v1', state.codex);
+  const ups = addFrag(it, 1);
   setTimeout(function(){
-    setMsg('📔 获得图鉴碎片：' + it.name + '（' + f[it.id] + '/' + FRAG_NEED + '）');
-    SFX.chip();
+    const lv = codexLv(it);
+    if(ups > 0){
+      setMsg('📔 ' + it.name + ' 升到 Lv.' + lv + '！');
+      SFX.win(1);
+    } else {
+      setMsg('📔 图鉴碎片：' + it.name + ' Lv.' + lv + '（' + (codexFrag()[it.id]||0) + '/' + codexNeed(lv) + '）');
+      SFX.chip();
+    }
   }, 900);
 }
 /* 合成 */
@@ -4584,13 +5329,22 @@ function renderCodex(){
     const el = document.createElement('div');
     el.className = 'cxi r-' + item.rarity + (unlocked ? ' unlocked' : '') + (codexIsReady(item) ? ' ready' : '');
     const col = RARITY_COLOR[item.rarity] || '#e8eef8';
+    const lv = codexLv(item);
     el.innerHTML =
-      '<div class="cxemoji" style="color:' + col + '">' + item.emoji + '</div>' +
-      '<div class="cxname">' + item.name + '</div>';
+      '<div class="cxemoji" style="color:' + col + '">' + item.emoji +
+        (lv > 0 && item.id !== 'godglove' ? '<i class="cxLv">Lv' + lv + '</i>' : '') +
+        (item.src === 'box' ? '<i class="cxBox">盒</i>' : '') +
+      '</div>' +
+      '<div class="cxname' + (item.rarity === '彩' ? ' rainbowText' : '') + '"' +
+        (item.rarity === '彩' ? '' : ' style="color:' + col + ';text-shadow:0 0 10px ' + col + '55"') + '>' +
+        item.name + '</div>';
     if(!unlocked){
       const lock = document.createElement('div');
       lock.className = 'cxlock';
-      if(item.state === 'closed')       lock.innerHTML = '<div class="q">🔒</div>暂未开放';
+      if(item.id === 'godglove')        lock.innerHTML = '<div class="q">🧤</div>成为赌界的上帝';
+      else if(item.rarity === '红')     lock.innerHTML = '<div class="q">🎁</div>抽盲盒获得';
+      else if(item.src === 'box')       lock.innerHTML = '<div class="q">🎁</div>抽盲盒获得';
+      else if(item.state === 'closed')  lock.innerHTML = '<div class="q">🔒</div>暂未开放';
       else if(item.state === 'season')  lock.innerHTML = '<div class="q">🔒</div>待 S' + item.season + ' 赛季';
       else if(item.unlock.type === 'wine'){
         lock.innerHTML = '<div class="q">🔒</div>' + (state.codex && state.codex.wineDone ? '已达成' : '未达成');
@@ -4618,14 +5372,17 @@ function renderCodex(){
   $('cxNext').disabled = codexPage >= pages - 1;
 
   const b = codexBonus();
+  const n2 = function(v){ return (Math.round(v * 100) / 100).toString(); };
   let parts = [];
-  if(b.winrate) parts.push('中奖率 <b>+' + b.winrate + '%</b>');
-  if(b.points)  parts.push('积分 <b>+' + b.points + '%</b>');
+  if(b.winrate) parts.push('中奖率 <b>+' + n2(b.winrate) + '%</b>');
+  if(b.points)  parts.push('积分 <b>+' + n2(b.points) + '%</b>');
   if(b.chest)   parts.push('保底 <b>+' + fmtAmt(b.chest) + '</b>');
-  if(b.pool)    parts.push('进池 <b>+' + (b.pool/10) + '%</b>');
-  if(b.boss)    parts.push('汇率 <b>+' + b.boss + '%</b>');
-  if(b.combo)   parts.push('连击 <b>+' + (b.combo/10) + '×</b>');
-  if(b.wheel)   parts.push('转盘 <b>+' + b.wheel + '次</b>');
+  if(b.pool)    parts.push('进池 <b>+' + n2(poolPct(b.pool)) + '%</b>');
+  if(b.boss)    parts.push('汇率 <b>+' + n2(b.boss) + '%</b>');
+  if(b.combo)   parts.push('连击 <b>+' + n2(b.combo/10) + '×</b>');
+  if(b.wheel)   parts.push('转盘 <b>+' + n2(b.wheel) + '次</b>');
+  if(b.npcwin)  parts.push('对手中奖 <b>-' + n2(b.npcwin) + '%</b>');
+  if(b.npcpay)  parts.push('对手收益 <b>-' + n2(b.npcpay) + '%</b>');
   $('codexStat').innerHTML = '图鉴加成：' + (parts.length ? parts.join('　') : '暂无');
 }
 
@@ -4635,12 +5392,30 @@ function showCodexDetail(item){
   if(!box) return;
   const col = RARITY_COLOR[item.rarity] || '#e8eef8';
   const unlocked = codexIsUnlocked(item);
+  /* 清掉上一次残留的彩蛋状态条 */
+  document.querySelectorAll('#cxdModal .cxdStatus').forEach(function(el){ el.remove(); });
 
   $('cxdEmoji').textContent = item.emoji;
   $('cxdEmoji').style.color = col;
   $('cxdName').textContent = item.name;
-  $('cxdName').style.color = col;
+  if(item.rarity === '彩'){
+    $('cxdName').classList.add('rainbowText');
+    $('cxdName').style.color = '';
+  } else {
+    $('cxdName').classList.remove('rainbowText');
+    $('cxdName').style.color = col;
+  }
   const rarEl = $('cxdRarity');
+  /* 卡片主题色 */
+  (function(){
+    const card = document.querySelector('.cxdcard');
+    if(card){
+      card.style.setProperty('--rc', col);
+      card.className = 'cxdcard r-' + item.rarity + (item.rarity === '彩' ? ' rainbowCard' : '');
+    }
+    const em = $('cxdEmoji');
+    if(em) em.style.filter = 'drop-shadow(0 0 26px ' + col + 'cc) drop-shadow(0 0 60px ' + col + '66)';
+  })();
   if(item.tag || item.state === 'season'){
     const s = item.season || 1;
     const cls = s === 2 ? ' s2' : (s === 3 ? ' s3' : '');
@@ -4648,14 +5423,61 @@ function showCodexDetail(item){
     rarEl.innerHTML = '<span style="color:#8fa3c4">' + item.rarity + '</span>　<span class="seasontag' + cls + '">' + txt + '</span>';
     rarEl.classList.add('hot');
   } else {
-    rarEl.innerHTML = '<span style="color:#8fa3c4">' + item.rarity + '　' +
-      (item.state === 'closed' ? '暂未开放' : '常驻') + '</span>';
+    rarEl.innerHTML = '<span class="rdTag" style="color:' + col + ';border-color:' + col + '88;background:' + col + '22">' +
+      item.rarity + '</span><span style="color:#8fa3c4">' + (item.state === 'closed' ? '暂未开放' : '常驻') + '</span>';
     rarEl.classList.remove('hot');
   }
   $('cxdDesc').textContent = item.desc || '这个道具还没有开放，敬请期待。';
 
-  const attrTxt = (item.attrs || []).map(attrText).filter(Boolean).join('　');
-  $('cxdAttr').textContent = attrTxt || '暂未开放';
+  const curLv = Math.max(1, codexLv(item) || 1);
+  const attrList = (item.attrs || []).map(function(a){ return attrTextAt(a, curLv); }).filter(Boolean);
+  const maxList  = (item.attrs || []).map(function(a){ return attrTextAt(a, CODEX_MAXLV); }).filter(Boolean);
+  const isSecret2 = (item.id === 'godglove');
+  let attrHtml = attrList.map(function(t, i){
+    const same = (t === maxList[i]);
+    let sub = '';
+    if(!isSecret2){
+      if(same){
+        sub = '<em>Lv.' + curLv + ' · 已满级</em>';
+      } else {
+        const mx = (maxList[i] || '').replace(/^[^+×]*/, '');
+        sub = '<em>满级 ' + mx + '</em>';
+      }
+    }
+    return '<span class="atChip">' + t + sub + '</span>';
+  }).join('');
+  $('cxdAttr').innerHTML = attrHtml || '<span class="atChip" style="opacity:.5">暂未开放</span>';
+
+  /* 彩蛋：不显示等级/碎片/进度 */
+  const isSecret = (item.id === 'godglove');
+  if(isSecret){
+    const pr = $('cxdProg'); if(pr) pr.style.display = 'none';
+    const frag = $('cxdFrag'); if(frag) frag.style.display = 'none';
+    const lw = $('cxdLvWrap'); if(lw) lw.style.display = 'none';
+    const chip = document.createElement('div');
+    chip.className = 'cxdStatus' + (unlocked ? ' ok' : '');
+    chip.textContent = unlocked ? '✅ 彩蛋已解锁' : '🔍 尚未发现这张彩蛋';
+    const wrap = $('cxdCond');
+    if(wrap && wrap.parentNode) wrap.parentNode.insertBefore(chip, wrap.nextSibling);
+  } else {
+    /* 非彩蛋：恢复正常显示 */
+    const pr = $('cxdProg'); if(pr) pr.style.display = '';
+    const lw = $('cxdLvWrap'); if(lw) lw.style.display = '';
+  }
+
+  /* 等级条 */
+  const lvNow = codexLv(item);
+  const lvWrap = $('cxdLvWrap');
+  if(lvWrap){
+    if(lvNow > 0 && !isSecret){
+      lvWrap.style.display = 'block';
+      $('cxdLvNum').textContent = 'Lv.' + lvNow + ' / ' + CODEX_MAXLV;
+      const pct = Math.round(lvNow / CODEX_MAXLV * 100);
+      setTimeout(function(){ const b = $('cxdLvBar'); if(b) b.style.width = pct + '%'; }, 30);
+    } else {
+      lvWrap.style.display = 'none';
+    }
+  }
 
   /* 解锁条件 + 进度 */
   const condEl = $('cxdCond');
@@ -4663,6 +5485,15 @@ function showCodexDetail(item){
     condEl.innerHTML = '解锁条件：<span style="color:#8fa3c4">暂未开放</span>';
   } else if(item.state === 'season'){
     condEl.innerHTML = '解锁条件：<span style="color:#8fa3c4">待 S' + item.season + ' 赛季开启</span>';
+  } else if(item.id === 'godglove'){
+    condEl.innerHTML = '解锁条件：<b style="color:#ff9ecb">成为赌界的上帝</b>' +
+      '<br><span style="color:#6f86a8;font-size:10px">（集齐最高级座驾 · 最高级住宅 · 最高级产业）</span>';
+  } else if(item.rarity === '红'){
+    condEl.innerHTML = '解锁条件：<b style="color:#ffb3b0">抽盲盒获得（0.06%）</b>' +
+      '<br><span style="color:#6f86a8;font-size:10px">红色限定 · 不保底 · 只能靠抽</span>';
+  } else if(item.src === 'box'){
+    condEl.innerHTML = '解锁条件：<b style="color:#d8b4ff">抽盲盒获得</b>' +
+      '<br><span style="color:#6f86a8;font-size:10px">盲盒限定 · 用零花钱开</span>';
   } else {
     condEl.innerHTML = '解锁条件：<b style="color:#cfe0ff">' + codexUnlockText(item) + '</b>';
   }
@@ -4934,6 +5765,33 @@ function renderQRoot(box){
     box.appendChild(rowCd);
   }catch(e){}
 
+  /* —— 礼物背包 —— */
+  try{
+    const rowGf = document.createElement('div');
+    rowGf.className = 'qitem';
+    rowGf.innerHTML =
+      '<span class="qi">🎁</span>' +
+      '<div class="qm"><div class="qn">礼物</div>' +
+      '<div class="qs">背包 · 手上 ' + giftCount() + ' 件</div></div>' +
+      (giftCount() > 0 ? '<span class="qbadge">' + giftCount() + '</span>' : '') +
+      '<span class="qarrow">›</span>';
+    rowGf.addEventListener('click', ()=>{ qClose(); openGiftBag(); });
+    box.appendChild(rowGf);
+  }catch(e){}
+
+  /* —— 盲盒 —— */
+  try{
+    const rowBx = document.createElement('div');
+    rowBx.className = 'qitem';
+    rowBx.innerHTML =
+      '<span class="qi">🎁</span>' +
+      '<div class="qm"><div class="qn">盲盒</div>' +
+      '<div class="qs">零花钱开 · 盲盒限定图鉴</div></div>' +
+      '<span class="qarrow">›</span>';
+    rowBx.addEventListener('click', ()=>{ qClose(); openBoxPanel(); });
+    box.appendChild(rowBx);
+  }catch(e){}
+
   /* —— 技能树 —— */
   try{
     const avail = skillAvail();
@@ -4942,7 +5800,7 @@ function renderQRoot(box){
     rowSk.innerHTML =
       '<span class="qi">🎯</span>' +
       '<div class="qm"><div class="qn">技能树</div>' +
-      '<div class="qs">可用 ' + avail + ' 点 · 熟练值 ' + Math.floor(masteryState().val) + '/' + MASTERY_PER_POINT + '</div></div>' +
+      '<div class="qs">可用 ' + avail + ' 点 · 熟练值 ' + masteryProgress() + '/' + MASTERY_PER_POINT + '</div></div>' +
       (avail > 0 ? '<span class="qbadge">!</span>' : '') +
       '<span class="qarrow">›</span>';
     rowSk.addEventListener('click', ()=>{ qClose(); renderSkillTree(); $('skillModal').classList.add('show'); });
@@ -5510,16 +6368,43 @@ function assetRow(kind, item, ownedId, curId, onBuy){
   if(kind === 'house') extra = '运势 ' + (item.luck >= 0 ? '+' : '') + Math.round(item.luck*100) + '%';
   if(kind === 'car')   extra = '收益 +' + Math.round(item.bonus*1000)/10 + '%';
   if(kind === 'biz')   extra = '中奖率 +' + Math.round(item.bonus*1000)/10 + '%';
+  let right = '';
+  if(item.id === curId){
+    right = '<div class="ap">使用中</div>';
+  } else if(owned && (kind === 'house' || kind === 'car')){
+    const r = rentOf(kind, item.id);
+    if(r){
+      const due = rentDue(kind, item.id);
+      right = '<div class="rentBox"><div class="rdue">' + fmtAmt(due) + ' 待收</div>' +
+        '<button class="ab r1" data-act="collect">收 租</button>' +
+        '<button class="ab r2" data-act="stop">退 租</button></div>';
+    } else {
+      right = '<div class="rentBox"><div class="rdue dim">时租 ' + fmtAmt(rentRate(kind, item.id)) + '</div>' +
+        '<button class="ab r1" data-act="rent">出 租</button></div>';
+    }
+  } else if(owned){
+    right = '<div class="ap">已拥有</div>';
+  } else if(locked){
+    right = '<div class="ap">第' + item.need + '幕</div>';
+  } else {
+    right = '<button class="ab" ' + (can ? '' : 'disabled') + '>' + fmtAmt(price) +
+      (price < item.price ? '<span style="color:#c94d78;text-decoration:line-through;font-size:8px;margin-left:3px">' + fmtAmt(item.price) + '</span>' : '') +
+      '</button>';
+  }
   row.innerHTML =
     '<div class="an"><div>' + item.name + '　<span style="color:#7f93b5;font-size:9.5px">' + extra + '</span></div>' +
-    '<div class="ad">' + item.desc + '</div></div>' +
-    (item.id === curId
-      ? '<div class="ap">当前</div>'
-      : (owned ? '<div class="ap">已拥有</div>'
-        : (locked ? '<div class="ap">第' + item.need + '幕</div>'
-          : '<button class="ab" ' + (can ? '' : 'disabled') + '>' + fmtAmt(price) +
-            (price < item.price ? '<span style="color:#c94d78;text-decoration:line-through;font-size:8px;margin-left:3px">' + fmtAmt(item.price) + '</span>' : '') +
-            '</button>')));
+    '<div class="ad">' + item.desc + '</div></div>' + right;
+
+  if(owned && item.id !== curId && (kind === 'house' || kind === 'car')){
+    row.querySelectorAll('.ab').forEach(function(btn){
+      const act = btn.getAttribute('data-act');
+      btn.onclick = function(){
+        if(act === 'rent') startRent(kind, item.id);
+        else if(act === 'collect') collectRent(kind, item.id);
+        else if(act === 'stop') stopRent(kind, item.id);
+      };
+    });
+  }
   if(!owned && !locked){
     const btn = row.querySelector('.ab');
     if(btn) btn.onclick = function(){ onBuy(item); };
@@ -5544,6 +6429,12 @@ function renderAssets(){
   const bl = $('asBizList'); bl.innerHTML = '';
   BIZS.forEach(function(x){ bl.appendChild(assetRow('biz', x, a.biz, a.biz, buyAssetBiz)); });
 
+  const mk = marketLabel();
+  const hp = $('asMarket');
+  if(hp){
+    hp.innerHTML = '行情 <b style="color:' + mk.c + '">' + mk.t + ' ×' + marketNow().toFixed(2) + '</b>' +
+      '　·　每 10 分钟变化一次';
+  }
   const f = $('asFoot');
   const d = bizDiscount();
   f.innerHTML = '运势差会「手滑」，押错门 · 座驾加收益 · 产业加中奖率' +
@@ -5561,6 +6452,7 @@ function buyAssetHouse(h){
   assetState().house = h.id; saveJson('car_asset_v1', assetState());
   SFX.win(1); banner('搬家', h.name, 1600);
   renderAssets(); render();
+  setTimeout(function(){ try{ checkGodUnlock(); }catch(e){} }, 900);
 }
 function buyAssetCar(x){
   const price = assetPrice(x, 'car');
@@ -5569,6 +6461,7 @@ function buyAssetCar(x){
   assetState().car = x.id; saveJson('car_asset_v1', assetState());
   SFX.win(1); banner('提车', x.name, 1600);
   renderAssets(); render();
+  setTimeout(function(){ try{ checkGodUnlock(); }catch(e){} }, 900);
 }
 function buyAssetBiz(x){
   const price = assetPrice(x, 'biz');
@@ -5577,6 +6470,7 @@ function buyAssetBiz(x){
   assetState().biz = x.id; saveJson('car_asset_v1', assetState());
   SFX.win(1); banner('产业', x.name, 1600);
   renderAssets(); render();
+  setTimeout(function(){ try{ checkGodUnlock(); }catch(e){} }, 900);
 }
 
 /* 积分 → 零花钱 */
@@ -5600,6 +6494,132 @@ function openAssets(){
 }
 
 /* ==================== 好感面板 ==================== */
+function openBoxPanel(){
+  const p = $('bxPocket');
+  if(p) p.textContent = fmtAmt(Math.floor(state.pocket));
+  const pp = $('bxPity');
+  if(pp){
+    const left = boxPityLeft();
+    pp.textContent = (BOX_PITY - left) + ' / ' + BOX_PITY;
+    const t = $('bxPityTip');
+    if(t) t.textContent = left > 0 ? ('再抽 ' + left + ' 次必出完整') : '下一抽必出完整';
+  }
+  const res = $('boxResult');
+  if(res && !res.children.length) res.innerHTML = '<div class="bxEmpty">还没开过</div>';
+  $('boxModal').classList.add('show');
+}
+
+let gfTarget = null;
+/* 背包：npcId 为空时只看不送 */
+function openGiftBag(){ openGift(null); }
+
+function openGift(npcId){
+  gfTarget = npcId;
+  const n = npcId ? npcById(npcId) : null;
+  const box = $('gfList');
+  if(!box) return;
+  const gs = giftState();
+  /* 背包模式列出全部礼物；送礼模式只列拥有的 */
+  const ids = npcId
+    ? Object.keys(gs).filter(function(k){ return gs[k] > 0; })
+    : GIFTS.map(function(g){ return g.id; });
+  $('gfTip').innerHTML = npcId
+    ? ('送给 <b>' + (n ? n.name : '') + '</b>　好感 ' + Math.round(npcAffinity(npcId)) + ' / ' + AFF_MAX)
+    : ('我的礼物 <b>' + giftCount() + '</b> 件　·　每局有 12% 概率收到 NPC 送的道具');
+  if(!ids.length){
+    box.innerHTML = '<div style="text-align:center;color:#6f86a8;font-size:12px;padding:18px">还没有礼物<br><span style="font-size:10px">对局中有概率收到 NPC 送的道具</span></div>';
+  } else {
+    box.innerHTML = ids.map(function(id){
+      const g = giftById(id);
+      if(!g) return '';
+      const own = gs[id] || 0;
+      if(!npcId && own <= 0){
+        return '<div class="gfRow dim">' +
+          '<span class="gfE" style="opacity:.35">' + g.emoji + '</span>' +
+          '<div class="gfM"><div class="gfN" style="color:#4a5f80">' + g.name + ' ×0' +
+          '　<span style="font-size:9px;font-weight:700;color:#33445f">' + g.tier + '</span></div>' +
+          '<div class="gfD" style="color:#33445f">' + g.desc + '</div></div>' +
+        '</div>';
+      }
+      const love = npcId ? ((g.love||[]).indexOf(npcId) >= 0) : false;
+      const hate = npcId ? ((g.hate||[]).indexOf(npcId) >= 0) : false;
+      let tag = '', cls = '';
+      if(love){ tag = 'TA 的最爱'; cls = 'love'; }
+      else if(hate){ tag = 'TA 讨厌'; cls = 'hate'; }
+      const loveName = (g.love || []).map(function(x){ const nn = npcById(x); return nn ? nn.name : ''; }).filter(Boolean).join('、');
+      const hateName = (g.hate || []).map(function(x){ const nn = npcById(x); return nn ? nn.name : ''; }).filter(Boolean).join('、');
+      const extra = npcId ? '' :
+        (loveName ? '　<span style="color:#ff9ecb">' + loveName + '最爱</span>' : '') +
+        (hateName ? '　<span style="color:#ffb3b0">' + hateName + '讨厌</span>' : '');
+      return '<div class="gfRow ' + cls + '" data-gid="' + id + '"' + (npcId ? '' : ' style="cursor:default"') + '>' +
+        '<span class="gfE">' + g.emoji + '</span>' +
+        '<div class="gfM"><div class="gfN" style="color:' + (RARITY_COLOR[g.tier] || '#e8eef8') + '">' + g.name + ' ×' + gs[id] +
+        '　<span style="font-size:9px;font-weight:700;color:' + (RARITY_COLOR[g.tier] || '#8fa3c4') + '">' + g.tier + '</span></div>' +
+        '<div class="gfD">' + g.desc + (npcId ? (loveName ? '　<span style="color:#ff9ecb">' + loveName + '的最爱</span>' : '') : extra) + '</div></div>' +
+        (tag ? '<span class="gfTag">' + tag + '</span>' : '') +
+      '</div>';
+    }).join('');
+    if(npcId){
+      box.querySelectorAll('.gfRow').forEach(function(el){
+        el.onclick = function(){
+          const gid = el.getAttribute('data-gid');
+          $('giftModal').classList.remove('show');
+          giveGift(npcId, gid);
+        };
+      });
+    } else {
+      /* 背包：点某个礼物 → 选送给谁 */
+      box.querySelectorAll('.gfRow[data-gid]').forEach(function(el){
+        el.onclick = function(){
+          const gid = el.getAttribute('data-gid');
+          const g = giftById(gid);
+          if(!g || (giftState()[gid] || 0) <= 0) return;
+          pickNpcForGift(gid);
+        };
+      });
+    }
+  }
+  $('giftModal').classList.add('show');
+}
+
+/* 背包里点礼物后：选择送给谁 */
+function pickNpcForGift(gid){
+  const g = giftById(gid);
+  if(!g) return;
+  gfTarget = null;
+  const box = $('gfList');
+  const tip = $('gfTip');
+  if(tip){
+    tip.innerHTML = '把 <b>' + g.name + '</b> 送给谁？　<span style="font-size:10px;color:#7f93b5">（' +
+      (g.love||[]).map(function(x){ const n = npcById(x); return n ? n.name : ''; }).filter(Boolean).join('、') + ' 最爱）</span>';
+  }
+  const ids = NPC_DEFS.map(function(n){ return n.id; });
+  box.innerHTML = ids.map(function(id){
+    const n = npcById(id);
+    if(!n) return '';
+    const aff = npcAffinity(id);
+    const love = (g.love||[]).indexOf(id) >= 0;
+    const hate = (g.hate||[]).indexOf(id) >= 0;
+    const delta = love ? Math.round(g.base*3) : (hate ? -Math.round(g.base*1.5) : g.base);
+    const seat = npcState().seats.indexOf(id) >= 0;
+    return '<div class="gfRow ' + (love ? 'love' : (hate ? 'hate' : '')) + '" data-nid="' + id + '">' +
+      '<span class="gfE">' + n.emoji + '</span>' +
+      '<div class="gfM"><div class="gfN" style="color:' + (RARITY_COLOR[n.tier]||'#e8eef8') + '">' + n.name +
+      '　<span style="font-size:9px;font-weight:700;color:#7f93b5">' + n.tier + (seat ? ' · 在座' : '') + '</span></div>' +
+      '<div class="gfD">好感 ' + Math.round(aff) + ' / ' + AFF_MAX + '</div></div>' +
+      '<span class="gfTag" style="background:' + (delta > 0 ? 'rgba(255,158,203,.2);color:#ffb3c8' : 'rgba(226,69,63,.2);color:#ffb3b0') + '">' +
+      (delta > 0 ? '+' : '') + delta + '</span>' +
+    '</div>';
+  }).join('');
+  box.querySelectorAll('.gfRow[data-nid]').forEach(function(el){
+    el.onclick = function(){
+      const nid = el.getAttribute('data-nid');
+      $('giftModal').classList.remove('show');
+      giveGift(nid, gid);
+    };
+  });
+}
+
 function openNpcPanel(){
   const box = $('npcList');
   if(!box) return;
@@ -5614,26 +6634,56 @@ function openNpcPanel(){
     const tier = affTier(id);
     const isSeat = seated.indexOf(id) >= 0;
     /* 到下一档还差多少 */
-    const nextNeed = [25, 55, 80, 100][tier];
+    const nextNeed = [50, 110, 160, AFF_MAX][tier];
     const left = Math.max(0, Math.ceil(nextNeed - aff));
     return '<div class="npRow' + (isSeat ? ' seat' : '') + '">' +
       '<span class="npE">' + n.emoji + '</span>' +
       '<div class="npM">' +
         '<div class="npT">' + n.name +
+          '<em class="npTier2" style="color:' + (RARITY_COLOR[n.tier] || '#aaa') + ';border-color:' + (RARITY_COLOR[n.tier] || '#aaa') + '88">' + (n.tier || '白') + '</em>' +
           '<em class="npTier t' + tier + '">' + AFF_TIER_NAME[tier] + '</em>' +
           (isSeat ? '<em class="npSeat">在座</em>' : '<em class="npAway">没来</em>') +
         '</div>' +
-        '<div class="npBar"><i style="width:' + Math.min(100, aff) + '%"></i></div>' +
-        '<div class="npD">好感 ' + Math.round(aff) + ' / 100' +
+        '<div class="npBar"><i style="width:' + Math.min(100, aff / AFF_MAX * 100) + '%"></i></div>' +
+        '<div class="npD">好感 ' + Math.round(aff) + ' / ' + AFF_MAX +
           (left > 0 ? ('　再 +' + left + ' 升档') : '　已满') +
           '　·　' + npcPerkText(n) + '</div>' +
+      '</div>' +
+      '<div class="npBtns">' +
+      (giftCount() > 0
+        ? '<button class="npGift" data-gift="' + id + '">🎁 送礼</button>'
+        : '<button class="npGift" disabled>无礼物</button>') +
+      (function(){
+        const hired = staffList().indexOf(id) >= 0;
+        const need = n.hireNeed || 50;
+        if(hired) return '<button class="npHire on" data-id="' + id + '" data-fire="1">解雇</button>';
+        if(aff < need) return '<button class="npHire" disabled>好感' + need + '</button>';
+        if(staffList().length >= 2) return '<button class="npHire" disabled>已满</button>';
+        return '<button class="npHire" data-id="' + id + '">雇佣</button>';
+      })() +
       '</div>' +
     '</div>';
   };
 
   box.innerHTML =
+    '<div class="npStaff">' +
+      '<div class="nsT">🏢 赌档员工 ' + staffList().length + '/2　·　每局工资 ' + fmtAmt(staffWage()) + ' 元' +
+      '　·　抽水 +' + Math.round(staffBonus() * 100) + '%</div>' +
+      '<div class="nsT2">🎁 手上的礼物 ' + giftCount() + ' 件　·　点人物右侧「送礼」可提升好感</div>' +
+    '</div>' +
     '<div class="npSec">现 在 在 座</div>' + seated.map(rowHtml).join('') +
     (others.length ? ('<div class="npSec">其 他 人（换幕会上桌）</div>' + others.map(rowHtml).join('')) : '');
+
+  box.querySelectorAll('.npGift[data-gift]').forEach(function(b){
+    b.onclick = function(){ openGift(b.getAttribute('data-gift')); };
+  });
+  box.querySelectorAll('.npHire[data-id]').forEach(function(b){
+    b.onclick = function(){
+      const id = b.getAttribute('data-id');
+      if(b.getAttribute('data-fire')) fireNpc(id);
+      else hireNpc(id);
+    };
+  });
 }
 
 /* ==================== 加成总览 ==================== */
@@ -5649,7 +6699,9 @@ function bonusRows(){
     const n = CODEX.filter(function(x){ return codexIsUnlocked(x); }).length;
     const parts = [];
     if(cb.combo) parts.push('连击 +' + cb.combo + '%');
-    if(cb.pool) parts.push('进池 +' + cb.pool + '‰');
+    if(cb.pool) parts.push('进池 +' + (Math.round(poolPct(cb.pool)*100)/100) + '%');
+    if(cb.npcwin) parts.push('对手中奖-' + Math.round(cb.npcwin*100)/100 + '%');
+    if(cb.npcpay) parts.push('对手收益-' + Math.round(cb.npcpay*100)/100 + '%');
     if(cb.chest) parts.push('保底 +' + fmtAmt(cb.chest));
     push('📔', '图鉴 ' + n + ' / ' + CODEX.length, parts.length ? parts.join('　') : '暂无加成', '', parts.length ? 'good' : '');
   }catch(e){}
@@ -5814,6 +6866,7 @@ function renderStatusBar(){
   try{
     const cb = codexBonus();
     if(cb.combo) chip('📔', '+' + cb.combo + '%', 'good', '图鉴：连击加成');
+    if(cb.npcwin || cb.npcpay) chip('🧿', '-' + (Math.round((cb.npcwin + cb.npcpay) * 10) / 10) + '%', 'purple', '图鉴：削弱对手');
   }catch(e){}
   try{
     const lk = houseNow().luck;
@@ -5874,28 +6927,36 @@ const SKILL_BRANCHES = [
   {
     id:'bet', name:'押注', icon:'🎯', color:'#f5c451',
     nodes:[
-      { id:'cap',   name:'下注上限',  desc:'赌厅单局上限 +10%',      max:3, cost:1, per:0.10 },
-      { id:'safe',  name:'止损返还',  desc:'没押中返还 2% 注额',     max:3, cost:2, per:0.02 },
-      { id:'allin', name:'全押补贴',  desc:'全押时额外返还 1% 注额', max:2, cost:3, per:0.01 }
+      { id:'cap',    name:'下注上限',  desc:'赌厅单局上限 +6%',        max:5, cost:1, per:0.06 },
+      { id:'safe',   name:'止损返还',  desc:'没押中返还 1% 注额',      max:5, cost:2, per:0.01 },
+      { id:'allin',  name:'全押补贴',  desc:'全押时再返 0.5% 注额',    max:5, cost:3, per:0.005 },
+      { id:'duel',   name:'对赌议价',  desc:'对赌赔率 +0.05',          max:5, cost:3, per:0.05 },
+      { id:'bossfee',name:'挑战议价',  desc:'BOSS 报名费 -8%',         max:5, cost:4, per:0.08 }
     ]
   },
   {
     id:'luck', name:'运势', icon:'🍀', color:'#4fd47a',
     nodes:[
-      { id:'steady',name:'手滑减免',  desc:'手滑概率 -3%',           max:3, cost:1, per:-0.03 },
-      { id:'pool',  name:'进池加成',  desc:'彩金池进池 +0.3%',       max:3, cost:2, per:0.003 },
-      { id:'fortune',name:'好运加成', desc:'住宅好运额外 +2%',       max:2, cost:3, per:0.02 }
+      { id:'steady', name:'手滑减免',  desc:'手滑概率 -1.5%',          max:5, cost:1, per:0.015 },
+      { id:'pool',   name:'进池加成',  desc:'彩金池进池 +0.15%',       max:5, cost:2, per:0.0015 },
+      { id:'fortune',name:'好运加成',  desc:'住宅好运 +1%',            max:5, cost:3, per:0.01 },
+      { id:'gold',   name:'黄金时刻',  desc:'黄金时刻倍率 +0.03',      max:5, cost:4, per:0.03 },
+      { id:'pity',   name:'盲盒折扣',  desc:'保底所需抽数 -2',         max:5, cost:5, per:2 }
     ]
   },
   {
     id:'biz', name:'经营', icon:'💼', color:'#7cc4ff',
     nodes:[
-      { id:'pocket',name:'零花钱收益',desc:'零花钱获取 +10%',        max:3, cost:1, per:0.10 },
-      { id:'discount',name:'资产折扣',desc:'住宅/座驾/产业 -4%',     max:3, cost:2, per:0.04 },
-      { id:'luckyc',name:'碎片掉率',  desc:'图鉴碎片掉率 +20%',      max:2, cost:3, per:0.20 }
+      { id:'pocket',  name:'零花钱收益',desc:'零花钱获取 +6%',          max:5, cost:1, per:0.06 },
+      { id:'discount',name:'资产折扣',  desc:'住宅/座驾/产业 -2.5%',    max:5, cost:2, per:0.025 },
+      { id:'luckyc',  name:'碎片掉率',  desc:'对局碎片掉率 +8%',        max:5, cost:3, per:0.08 },
+      { id:'fragneed',name:'图鉴亲和',  desc:'图鉴升级需求 -2%',        max:5, cost:4, per:0.02 },
+      { id:'redrate', name:'红卡嗅觉',  desc:'红卡概率 +10%',           max:5, cost:5, per:0.10 }
     ]
   }
 ];
+
+
 
 const MASTERY_PER_POINT = 10;      /* 10 点熟练值 = 1 技能点 */
 
@@ -5904,6 +6965,13 @@ function skillState(){
   if(!state.skill.nodes) state.skill.nodes = {};
   return state.skill;
 }
+/* 当前这一点的进度（0~9），总量单独看 */
+function masteryProgress(){
+  const v = masteryState().val;
+  const r = v % MASTERY_PER_POINT;
+  return Math.round(r * 10) / 10;
+}
+
 function masteryState(){
   if(!state.mastery) state.mastery = { val: 0 };
   return state.mastery;
@@ -5975,8 +7043,10 @@ function startBoss(act){
   const b = bossOf(act);
   if(!b) return;
   if(state.act.cur !== act) { banner('顺序不对', '先完成当前幕', 1500); return; }
-  if(state.pocket < b.fee){ banner('零花钱不足', '需要 ' + fmtAmt(b.fee) + ' 元', 2000); return; }
-  state.pocket -= b.fee;
+  let fee = b.fee;
+  try{ fee = Math.round(b.fee * (1 - skillBonus('bossfee'))); }catch(e){}
+  if(state.pocket < fee){ banner('零花钱不足', '需要 ' + fmtAmt(fee) + ' 元', 2000); return; }
+  state.pocket -= fee;
   savePocket();
   const bs = bossState();
   bs.active = true; bs.act = act; bs.round = 0; bs.my = 0; bs.his = 0; bs.bets = null;
@@ -6053,13 +7123,44 @@ function renderBossBar(){
   el.classList.add('show');
 }
 
+/* ==================== 上帝之手套解锁动画 ==================== */
+function godUnlockFx(){
+  const el = $('godFx');
+  if(!el) return;
+  el.classList.add('show');
+  try{ SFX.win(3); }catch(e){}
+  setTimeout(function(){ try{ SFX.win(2); }catch(e){} }, 900);
+  let closed = false;
+  const close = function(){
+    if(closed) return;
+    closed = true;
+    el.classList.remove('show');
+    el.removeEventListener('click', close);
+  };
+  setTimeout(function(){ el.addEventListener('click', close); }, 1200);
+  setTimeout(close, 6500);
+}
+
+/* 检查是否该播放（只播一次） */
+function checkGodUnlock(){
+  try{
+    if(!isGodOfGambling()) return;
+    if(!state.codex) return;
+    if(state.codex.godSeen) return;
+    state.codex.godSeen = true;
+    saveJson('car_codex_v1', state.codex);
+    setTimeout(godUnlockFx, 600);
+  }catch(e){}
+}
+
 /* ==================== 技能树渲染 ==================== */
 function renderSkillTree(){
   const box = $('skBody');
   if(!box) return;
   const s = skillState();
   $('skPts').textContent = skillAvail();
-  $('skMast').textContent = Math.floor(masteryState().val) + ' / ' + MASTERY_PER_POINT;
+  $('skMast').textContent = masteryProgress() + ' / ' + MASTERY_PER_POINT +
+    '（累计 ' + Math.floor(masteryState().val) + '）';
 
   box.innerHTML = SKILL_BRANCHES.map(function(br){
     const rows = br.nodes.map(function(nd){
@@ -6146,7 +7247,7 @@ function renderProfile(){
       '<div class="pfRow"><span>🏆 成就</span><b>' + achN + ' / ' + ACH_LIST.length + '</b></div>' +
       '<div class="pfRow"><span>👥 对手平均好感</span><b>' + affAvg + '</b></div>' +
       '<div class="pfRow"><span>🎯 技能点</span><b>' + (sk.pts - sk.spent) + ' 可用 / ' + sk.pts + ' 总</b></div>' +
-      '<div class="pfRow"><span>📈 熟练值</span><b>' + Math.floor(masteryState().val) + '</b></div>' +
+      '<div class="pfRow"><span>📈 熟练值</span><b>' + Math.floor(masteryState().val) + '（进度 ' + masteryProgress() + '/' + MASTERY_PER_POINT + '）</b></div>' +
       '<div class="pfRow"><span>🏠 住宅</span><b>' + houseNow().name + '</b></div>' +
       '<div class="pfRow"><span>🚗 座驾</span><b>' + carNow().name + '</b></div>' +
       '<div class="pfRow"><span>🏢 产业</span><b>' + bizNow().name + '</b></div>' +
@@ -6201,6 +7302,123 @@ function assetState(){
 function houseNow(){ return HOUSES[assetState().house] || HOUSES[0]; }
 function carNow(){ return CARS[assetState().car] || CARS[0]; }
 function bizNow(){ return BIZS[assetState().biz] || BIZS[0]; }
+
+/* ==================== 行情与出租 ==================== */
+function marketNow(){
+  if(!state.market) state.market = { v: 1, t: Date.now() };
+  if(Date.now() - state.market.t > 10 * 60 * 1000){
+    state.market = { v: Math.round((0.6 + Math.random() * 1.2) * 100) / 100, t: Date.now() };
+    saveJson('car_market_v1', state.market);
+  }
+  return state.market.v || 1;
+}
+function marketLabel(){
+  const v = marketNow();
+  if(v >= 1.5) return { t:'火爆', c:'#ff9f43' };
+  if(v >= 1.15) return { t:'走高', c:'#8ff0b0' };
+  if(v >= 0.85) return { t:'平稳', c:'#9db1cf' };
+  return { t:'低迷', c:'#ffb3b0' };
+}
+
+function rentState(){
+  if(!state.rent) state.rent = {};
+  return state.rent;
+}
+function rentKey(kind, id){ return kind + '_' + id; }
+/* 每小时租金 */
+function rentRate(kind, id){
+  const item = (kind === 'house' ? HOUSES[id] : CARS[id]);
+  if(!item) return 0;
+  return Math.round(item.price * 0.0012 * marketNow());
+}
+function rentOf(kind, id){ return rentState()[rentKey(kind, id)]; }
+function rentDue(kind, id){
+  const r = rentOf(kind, id);
+  if(!r) return 0;
+  const hrs = Math.max(0, (Date.now() - r.t) / 3600000);
+  return Math.floor(rentRate(kind, id) * hrs);
+}
+function startRent(kind, id){
+  rentState()[rentKey(kind, id)] = { t: Date.now() };
+  saveJson('car_rent_v1', rentState());
+  banner('已挂牌出租', (kind === 'house' ? HOUSES[id].name : CARS[id].name) + ' · 时租 ' + fmtAmt(rentRate(kind, id)) + ' 元', 1800);
+  renderAssets();
+}
+function collectRent(kind, id){
+  const due = rentDue(kind, id);
+  const r = rentOf(kind, id);
+  if(!r) return;
+  r.t = Date.now();
+  saveJson('car_rent_v1', rentState());
+  if(due > 0){
+    state.pocket += due;
+    savePocket();
+    banner('收到租金', '+' + fmtAmt(due) + ' 元', 1800);
+    SFX.win(1);
+  } else {
+    banner('还不到一小时', '再等等', 1400);
+  }
+  renderAssets(); render();
+}
+function stopRent(kind, id){
+  const r = rentOf(kind, id);
+  if(!r) return;
+  const penalty = Math.round(rentRate(kind, id) * 24 * 3);
+  if(state.pocket < penalty){ banner('违约金不够', '需要 ' + fmtAmt(penalty) + ' 元', 1800); return; }
+  state.pocket -= penalty;
+  savePocket();
+  delete rentState()[rentKey(kind, id)];
+  saveJson('car_rent_v1', rentState());
+  banner('退租', '赔付违约金 ' + fmtAmt(penalty) + ' 元', 1800);
+  renderAssets(); render();
+}
+
+/* ==================== 赌档抽水 + 雇佣 ==================== */
+function rakeRate(){
+  try{
+    const b = bizNow();
+    if(!b || b.id <= 0) return 0;
+    return 0.004 + b.id * 0.0015;      /* 赌档 0.55% → 赌城 1% */
+  }catch(e){ return 0; }
+}
+function staffList(){
+  if(!state.staff) state.staff = [];
+  return state.staff;
+}
+function staffBonus(){
+  let sum = 0;
+  staffList().forEach(function(id){
+    const n = npcById(id);
+    if(n) sum += (n.rake || 0.15);
+  });
+  return sum;
+}
+function staffWage(){
+  return staffList().length * 800;      /* 每人每局 800 元 */
+}
+function hireNpc(id){
+  if(staffList().indexOf(id) >= 0) return;
+  if(staffList().length >= 2){ banner('最多雇 2 人', '', 1600); return; }
+  const n0 = npcById(id);
+  const need = (n0 && n0.hireNeed) ? n0.hireNeed : 50;
+  if(npcAffinity(id) < need){
+    banner('好感不够', (n0 ? n0.name : '') + ' 需要 ' + need + ' 好感（现在 ' + Math.round(npcAffinity(id)) + '）', 2000);
+    return;
+  }
+  staffList().push(id);
+  saveJson('car_staff_v1', staffList());
+  const n = npcById(id);
+  banner('雇佣成功', (n ? n.name : '') + ' 每局工资 800 元，抽水 +' + Math.round((n && n.rake ? n.rake : 0.15) * 100) + '%', 2400);
+  openNpcPanel();
+}
+function fireNpc(id){
+  const i = staffList().indexOf(id);
+  if(i < 0) return;
+  staffList().splice(i, 1);
+  saveJson('car_staff_v1', staffList());
+  banner('已解雇', '', 1400);
+  openNpcPanel();
+}
 
 /* 运势 → 手滑概率 */
 function slipChance(){
@@ -6336,16 +7554,17 @@ function openAct(){
         bs.my + ' : ' + bs.his + '（第 ' + bs.round + ' / ' + BOSS_ROUNDS + ' 局）</div>';
     } else if(ok){
       const bb = bossOf(a.id);
-      const enough = state.pocket >= bb.fee;
+      const bfee = Math.round(bb.fee * (1 - skillBonus('bossfee')));
+      const enough = state.pocket >= bfee;
       $('actFoot').innerHTML =
         '<div class="actNext">✦ ' + next.name + ' 已解锁，但要先赢下这一关</div>' +
         '<div class="bossCard">' +
           '<div class="bcE">' + bb.emoji + '</div>' +
           '<div class="bcM"><div class="bcN">' + bb.name + '</div>' +
-          '<div class="bcD">三局两胜 · 报名费 <b>' + fmtAmt(bb.fee) + '</b> 元</div></div>' +
+          '<div class="bcD">三局两胜 · 报名费 <b>' + fmtAmt(Math.round(bb.fee * (1 - skillBonus('bossfee')))) + '</b> 元</div></div>' +
         '</div>' +
         '<button class="actGo' + (enough ? '' : ' off') + '" id="actGoBtn"' + (enough ? '' : ' disabled') + '>' +
-          (enough ? '挑 战 ' + bb.name : '零花钱不足（需 ' + fmtAmt(bb.fee) + ' 元）') +
+          (enough ? '挑 战 ' + bb.name : '零花钱不足（需 ' + fmtAmt(bfee) + ' 元）') +
         '</button>';
       if(enough){
         const btn = $('actGoBtn');
@@ -6457,24 +7676,110 @@ function renderDuelBtn(){
 /* 看牌：高亮权重最高的 3 个车标门 */
 /* 看牌功能已移除 */
 
+/* ==================== 礼物系统 ==================== */
+const AFF_MAX = 200;      /* 好感上限提高到 200 */
+
+const GIFTS = [
+  { id:'g_tea',   name:'一壶热茶',   emoji:'🍵', tier:'白', base:2,
+    desc:'街口茶摊的大壶茶，苦得刚好。', love:['granny'], hate:['king'],
+    loveTxt:'老太' },
+  { id:'g_cig',   name:'半包烟',     emoji:'🚬', tier:'白', base:2,
+    desc:'拆了一半的烟盒，还剩七根。', love:['long5'], hate:['granny'] },
+  { id:'g_beer',  name:'冰镇啤酒',   emoji:'🍺', tier:'绿', base:3,
+    desc:'刚从冰柜里拿出来的，瓶身还挂着水。', love:['knife','zhen'], hate:[] },
+  { id:'g_noodle',name:'一碗牛腩面', emoji:'🍜', tier:'绿', base:3,
+    desc:'庙街那家的，汤头熬了六个小时。', love:['granny','long5'], hate:['qiang'] },
+  { id:'g_ring',  name:'金戒指',     emoji:'💍', tier:'蓝', base:5,
+    desc:'戒面磨花了，内圈刻着一个字。', love:['zhen'], hate:['king'] },
+  { id:'g_blade', name:'一把折刀',   emoji:'🔪', tier:'蓝', base:5,
+    desc:'刀背有细密的齿，握柄缠着旧布。', love:['qiang','knife'], hate:['granny'] },
+  { id:'g_deck',  name:'一副新牌',   emoji:'🃏', tier:'蓝', base:6,
+    desc:'没拆封的，塑封还在。', love:['king','knife'], hate:['qiang'] },
+  { id:'g_watch', name:'一块旧表',   emoji:'⌚', tier:'紫', base:9,
+    desc:'秒针走得快了一点，但很准。', love:['king'], hate:['knife'] },
+  { id:'g_wine',  name:'一瓶洋酒',   emoji:'🍾', tier:'紫', base:10,
+    desc:'标签是法文，看不懂年份。', love:['zhen','qiang'], hate:['granny'] },
+  { id:'g_photo', name:'一张旧照片', emoji:'🖼️', tier:'橙', base:14,
+    desc:'四个人站在赌厅门口，脸都被岁月糊了。', love:['granny'], hate:['king'] },
+  { id:'g_key',   name:'一把车钥匙', emoji:'🔑', tier:'橙', base:15,
+    desc:'钥匙扣上挂着一枚硬币。', love:['long5'], hate:['qiang'] },
+  { id:'g_luck',  name:'开过光的护身符', emoji:'🧿', tier:'金', base:20,
+    desc:'庙里求的，师父说只能保一次。', love:['granny','king'], hate:['long5'] }
+];
+
+function giftState(){
+  if(!state.gifts) state.gifts = {};
+  return state.gifts;
+}
+function giftById(id){ return GIFTS.find(function(g){ return g.id === id; }); }
+function giftCount(){ return Object.keys(giftState()).reduce(function(a,k){ return a + giftState()[k]; }, 0); }
+function addGift(id, n){
+  const gs = giftState();
+  gs[id] = (gs[id] || 0) + (n || 1);
+  saveJson('car_gift_v1', gs);
+}
+
+/* 每局小概率：某个 NPC 高兴了送你礼物 */
+function maybeGiftDrop(){
+  if(Math.random() > 0.12) return;
+  /* 品级概率：低品级更常见 */
+  const roll = Math.random();
+  let tier = '白';
+  if(roll > 0.96) tier = '金';
+  else if(roll > 0.88) tier = '橙';
+  else if(roll > 0.74) tier = '紫';
+  else if(roll > 0.50) tier = '蓝';
+  else if(roll > 0.26) tier = '绿';
+  const pool = GIFTS.filter(function(g){ return g.tier === tier; });
+  if(!pool.length) return;
+  const g = pool[(Math.random() * pool.length) | 0];
+  addGift(g.id, 1);
+  setMsg('🎁 收到礼物：' + g.name + (g.loveTxt ? '（' + g.loveTxt + '的最爱）' : ''));
+  SFX.chip();
+}
+
+/* 送礼：好感按喜好增减 */
+function giveGift(npcId, giftId){
+  const g = giftById(giftId);
+  if(!g) return;
+  const gs = giftState();
+  if(!gs[giftId]) return;
+  gs[giftId]--;
+  if(gs[giftId] <= 0) delete gs[giftId];
+  saveJson('car_gift_v1', gs);
+
+  let delta = g.base;
+  let mood = '还行';
+  if((g.love || []).indexOf(npcId) >= 0){ delta = Math.round(g.base * 3); mood = '最 爱'; }
+  else if((g.hate || []).indexOf(npcId) >= 0){ delta = -Math.round(g.base * 1.5); mood = '讨厌'; }
+
+  addAffinity(npcId, delta);
+  try{ $('giftModal').classList.remove('show'); }catch(e){}
+  const n = npcById(npcId);
+  banner(mood === '讨厌' ? '😠 他不喜欢' : '🎁 ' + mood,
+    (n ? n.name : '') + ' 好感 ' + (delta > 0 ? '+' : '') + delta, 2000);
+  SFX.win(delta > 0 ? 1 : 0);
+  openNpcPanel();
+}
+
 /* ==================== 赌桌上的对手 ==================== */
 const NPC_DEFS = [
-  { id:'zhen',  name:'阿珍',   emoji:'💄', base:300, luck:1.10, baseOdds:2.4, perk:'pocket',
+  { id:'zhen',  name:'阿珍',   emoji:'💄', base:300, luck:1.10, baseOdds:2.4, perk:'pocket', rake:0.12, tier:'白', hireNeed:30,
     tauntWin:['哟，今天手气不错嘛。','小帅哥，赢了请我喝水。','再来两把热的。'],
     tauntLose:['哎呀，又输啦。','别难过，姐姐陪你坐着。','钱嘛，输了再赚。'] },
-  { id:'qiang', name:'刀疤强', emoji:'🔪', base:500, luck:1.30, baseOdds:2.3, perk:'discount',
+  { id:'qiang', name:'刀疤强', emoji:'🔪', base:500, luck:1.30, baseOdds:2.3, perk:'discount', rake:0.32, tier:'橙', hireNeed:80,
     tauntWin:['行，有点种。','这一把归你。','别得意，场子还是我的。'],
     tauntLose:['在我的场子里，就得按我的规矩。','坐下，别急着走。','你还嫩。'] },
-  { id:'granny',name:'老太',   emoji:'👵', base:350, luck:1.40, baseOdds:2.1, perk:'luck',
+  { id:'granny',name:'老太',   emoji:'👵', base:350, luck:1.40, baseOdds:2.1, perk:'luck', rake:0.16, tier:'绿', hireNeed:40,
     tauntWin:['哎哟，后生仔有点东西。','奶奶看走眼了。','这把算你的。'],
     tauntLose:['年轻人，急什么。','奶奶我见过的牌，比你走过的路多。','坐好，慢慢来。'] },
-  { id:'long5', name:'龙五',   emoji:'🕶️', base:400, luck:1.50, baseOdds:2.6, perk:'odds',
+  { id:'long5', name:'龙五',   emoji:'🕶️', base:400, luck:1.50, baseOdds:2.6, perk:'odds', rake:0.28, tier:'紫', hireNeed:70,
     tauntWin:['就这点？还不够我洗手的。','小子，你押得挺起劲啊。','运气而已，别当真。'],
     tauntLose:['看到没，这才叫赌。','再来啊，我还没热身。','坐下，别急着走。'] },
-  { id:'knife', name:'陈小刀', emoji:'🃏', base:250, luck:1.20, baseOdds:2.2, perk:'share',
+  { id:'knife', name:'小刀', emoji:'🃏', base:250, luck:1.20, baseOdds:2.2, perk:'share', rake:0.22, tier:'蓝', hireNeed:50,
     tauntWin:['嘿，今天手气在你那边。','行啊，有点意思。','一把而已，别得意。'],
     tauntLose:['看牌看牌，不是看天。','你这押法，我教你两招？','输了别哭啊兄弟。'] },
-  { id:'king',  name:'千王',   emoji:'🎩', base:600, luck:1.35, baseOdds:2.0, perk:'refund',
+  { id:'king',  name:'千王',   emoji:'🎩', base:600, luck:1.35, baseOdds:2.0, perk:'refund', rake:0.38, tier:'金', hireNeed:90,
     tauntWin:['……有点意思。','你赢了这一局，不代表赢了这一夜。','嗯。'],
     tauntLose:['牌桌上没有巧合。','你还差得远。','坐下，学点东西。'] }
 ];
@@ -6493,19 +7798,19 @@ function npcState(){
 
 function npcById(id){ return NPC_DEFS.find(function(n){ return n.id === id; }); }
 function npcSeated(id){ return npcState().seats.indexOf(id) >= 0; }
-function affPct(id){ return npcAffinity(id) / 100; }
+function affPct(id){ return npcAffinity(id) / AFF_MAX; }
 function npcAffinity(id){ const s = npcState(); return s.affinity[id] || 0; }
 function addAffinity(id, v){
   const s = npcState();
-  s.affinity[id] = Math.max(0, Math.min(100, (s.affinity[id]||0) + v));
+  s.affinity[id] = Math.max(0, Math.min(AFF_MAX, (s.affinity[id]||0) + v));
   saveJson('car_npc_v1', s);
 }
 /* 好感档位 */
 function affTier(id){
   const a = npcAffinity(id);
-  if(a >= 80) return 3;      /* 敬畏 */
-  if(a >= 55) return 2;      /* 尊重 */
-  if(a >= 25) return 1;      /* 平视 */
+  if(a >= 160) return 3;     /* 敬畏 */
+  if(a >= 110) return 2;     /* 尊重 */
+  if(a >= 50)  return 1;     /* 平视 */
   return 0;                  /* 轻蔑 */
 }
 const AFF_TIER_NAME = ['轻蔑','平视','尊重','敬畏'];
@@ -6552,7 +7857,9 @@ function npcPerkText(n){
 function npcOdds(id){
   const n = npcById(id);
   if(!n) return 2;
-  return Math.round((n.baseOdds + npcAffinity(id) / 100 * 0.8) * 100) / 100;
+  let sk = 0;
+  try{ sk = skillBonus('duel'); }catch(e){}
+  return Math.round((n.baseOdds + npcAffinity(id) / AFF_MAX * 0.8 + sk) * 100) / 100;
 }
 
 /* 换座位：每晚轮换 */
@@ -6581,7 +7888,9 @@ function npcPlaceBets(){
   ns.bets = {};
 
   /* 玩家的总注额作为"筹码基准"，最低 1200 */
-  const playerStake = Math.max(1200, sumAllBets());
+  let npcWinCut = 0;
+  try{ npcWinCut = codexBonus().npcwin / 100; }catch(e){}
+  const playerStake = Math.max(1200, sumAllBets()) * (1 - npcWinCut);
 
   /* 最容易被抽中的车门（权重最大） */
   const byWeight = DOORS.map(function(d,i){ return i; }).sort(function(a,b){
@@ -6595,7 +7904,8 @@ function npcPlaceBets(){
     const rnd = function(a,b){ return a + Math.random()*(b-a); };
     if(n.id === 'long5'){
       /* 龙五：1.15 ~ 1.95 倍 */
-      const budget = Math.round(playerStake * rnd(1.15, 1.95));
+      const tierMul = { '白':0.85, '绿':0.95, '蓝':1.05, '紫':1.15, '橙':1.25, '金':1.4 }[n.tier] || 1;
+    const budget = Math.round(playerStake * rnd(1.15, 1.95) * tierMul);
       const highs = [0,3,1,4,6];
       const pick1 = highs[(Math.random()*highs.length)|0];
       let pick2 = highs[(Math.random()*highs.length)|0];
@@ -6605,7 +7915,8 @@ function npcPlaceBets(){
       bets[pick2] += Math.round(budget * (1 - w1));
     } else if(n.id === 'knife'){
       /* 陈小刀：1.25 ~ 2.05 倍 */
-      const budget = Math.round(playerStake * rnd(1.25, 2.05));
+      const tierMul = { '白':0.85, '绿':0.95, '蓝':1.05, '紫':1.15, '橙':1.25, '金':1.4 }[n.tier] || 1;
+      const budget = Math.round(playerStake * rnd(1.25, 2.05) * tierMul);
       const order = DOORS.map(function(d,i){ return i; });
       for(let i=order.length-1;i>0;i--){ const j=(Math.random()*(i+1))|0; const t=order[i]; order[i]=order[j]; order[j]=t; }
       const per = Math.round(budget / 8);
@@ -6629,7 +7940,8 @@ function npcPlaceBets(){
       bets[byWeight[1]] += Math.round(budget * 0.35);
     } else {
       /* 千王：押"稳"的两门，但不会总押同色 */
-      const budget = Math.round(playerStake * rnd(1.10, 1.75));
+      const tierMul = { '白':0.85, '绿':0.95, '蓝':1.05, '紫':1.15, '橙':1.25, '金':1.4 }[n.tier] || 1;
+      const budget = Math.round(playerStake * rnd(1.10, 1.75) * tierMul);
       const topPool = byWeight.slice(0, 5);        /* 最稳五门里挑一门 */
       const midPool = byWeight.slice(5, 11);       /* 中段里挑一门 */
       const p1 = topPool[(Math.random()*topPool.length)|0];
@@ -6653,6 +7965,11 @@ function npcSettle(cell){
     let win = 0;
     if(cell && cell.type === 'door'){
       win = Math.round(bets[cell.door] * DOORS[cell.door].mult * (n.luck || 1));
+      /* 图鉴「对手收益」削减 */
+      try{
+        const cut = codexBonus().npcpay / 100;
+        if(cut > 0) win = Math.round(win * (1 - cut));
+      }catch(e){}
     }
     ns.last[n.id] = { win: win, stake: stake };
     out.push({ id:n.id, win: win, stake: stake });
@@ -6994,8 +8311,18 @@ $('tblClose').addEventListener('click', function(){ $('tblModal').classList.remo
 $('actClose').addEventListener('click', function(){ $('actModal').classList.remove('show'); });
 $('btnVenue').addEventListener('click', function(){ renderTableList(); $('tblModal').classList.add('show'); });
 $('asClose').addEventListener('click', function(){ $('assetModal').classList.remove('show'); });
+$('bxClose').addEventListener('click', function(){ $('boxModal').classList.remove('show'); });
+$('bxOne').addEventListener('click', function(){
+  const r = openBox(1);
+  if(r) $('boxModal').classList.add('show');
+});
+$('bxTen').addEventListener('click', function(){
+  const r = openBox(10);
+  if(r) $('boxModal').classList.add('show');
+});
 $('skClose').addEventListener('click', function(){ $('skillModal').classList.remove('show'); });
 $('pfClose').addEventListener('click', function(){ $('profileModal').classList.remove('show'); });
+$('gfClose').addEventListener('click', function(){ $('giftModal').classList.remove('show'); });
 $('npcClose').addEventListener('click', function(){ $('npcModal').classList.remove('show'); });
 $('bonusClose').addEventListener('click', function(){ $('bonusModal').classList.remove('show'); });
 $('duelClose').addEventListener('click', closeDuelModal);
@@ -7746,7 +9073,9 @@ async function gameLoop(){
     state.bsBets = { big:0, small:0, tie:0 };
     if(state.autoBet) placeLastBets();
     setMsg('押注中…（' + BET_TIME + ' 秒后自动开跑）');
-    BS.forEach(b=> bsEls[b.id].classList.remove('on','lose'));
+    BS.forEach(b=>{
+    if(bsEls[b.id]) bsEls[b.id].classList.remove('on','lose','godPick','godAway');
+  });
     render();
 
     /* 开局前对手闲聊：每局必聊，偶尔再补一段 */
@@ -7775,7 +9104,7 @@ async function gameLoop(){
     setMsg('锁盘');
     SFX.lock();
     render();
-    await sleep(500);
+    await sleep(750);
 
     /* 开局：对手下注 */
     try{ npcPlaceBets(); renderNpcBar(); }catch(e){}
@@ -7861,6 +9190,7 @@ async function gameLoop(){
       try{ poolRate += codexBonus().pool / 1000; }catch(e){}
       try{ poolRate += tableNow().pool / 100; }catch(e){}
       try{ poolRate += skillBonus('pool'); }catch(e){}
+      try{ poolRate += codexBonus().pool * 0.004; }catch(e){}
       if(goldInfo().on) poolRate *= 3;
       state.pool += stake * poolRate;
       addTaskProgress('bet', stake);       // 任务：下注额
@@ -7872,7 +9202,7 @@ async function gameLoop(){
     state.lastBets = state.bets.slice();
     state.lastBs = { ...state.bsBets };
 
-    await sleep(1200);
+    await sleep(2200);
   }
 }
 
@@ -7903,6 +9233,16 @@ async function runRound(){
   if(typeof clearDim === 'function') clearDim();
   if(typeof clearRunMarks === 'function') clearRunMarks();
   state.phase = 'spin';
+
+  /* 清掉上帝之手残留高亮 */
+  try{
+    BS.forEach(function(b){
+      if(bsEls[b.id]) bsEls[b.id].classList.remove('on','lose','godPick','godAway');
+    });
+  }catch(e){}
+
+  /* 上帝之手：护住玩家押的大小和 */
+  try{ godPlaceBet(); }catch(e){}
 
   /* 对手下注 */
   try{ npcPlaceBets(); }catch(e){}
@@ -7942,7 +9282,7 @@ async function runRound(){
   }
 
   /* 最后三格减速：300 → 480 → 620，中间那格做"假停" */
-  const tail = [300, 480, 620];
+  const tail = [380, 620, 820];
   const fakeStop = Math.random() < 0.5;       // 50% 概率来一次"差点就中"
   for(let k=0;k<3;k++){
     clearTrail();
@@ -7958,7 +9298,7 @@ async function runRound(){
       }
       SFX.stop();
       cellEls[pos].classList.add('hit');
-      await sleep(520);
+      await sleep(760);
       cellEls[pos].classList.remove('hit');
     } else {
       SFX.tick(1);
@@ -7967,7 +9307,7 @@ async function runRound(){
         /* 倒数第二格假停：心跳 + 抖动，然后突然再走一格 */
         SFX.hold();
         cellEls[pos].classList.add('fake');
-        await sleep(560);
+        await sleep(720);
         cellEls[pos].classList.remove('fake');
       }
     }
@@ -7998,12 +9338,35 @@ async function runRound(){
   setMsg(`${doorName} · ${bsName}`);
   speak(`${doorName}！${bsName}！`);
 
+  setTimeout(function(){
+    try{ BS.forEach(function(b){ if(bsEls[b.id]) bsEls[b.id].classList.remove('on','lose'); }); }catch(e){}
+  }, 3400);
   addHistory({ sp: cell.type==='door'?null:cell.special, door: cell.type==='door'?cell.door:null, bs: bsResult.id });
 
   /* 结算 */
   let win = 0;
 
   // 大小和
+  /* 上帝之手：没押中时 30% 概率改判 */
+  try{
+    if(state.godBet && state.godBet.id !== bsResult.id && Math.random() < 0.30){
+      const gb = BS.find(function(b){ return b.id === state.godBet.id; });
+      if(gb){
+        const oldId = bsResult.id, oldName = bsResult.name;
+        /* 动画：把原中奖格拉走，换成押注的那一个 */
+        try{
+          godHandTransfer(oldId, gb.id);
+          banner('🧤 上帝之手发动', '「' + oldName + '」被拉走 → 改判「' + gb.name + '」', 2600);
+        }catch(e){}
+        bsResult.id = gb.id; bsResult.name = gb.name; bsResult.mult = gb.mult;
+      }
+    }
+    /* 改判后按玩家真实押注结算，不额外赠注 */
+    if(state.godBet && state.godBet.id === bsResult.id){
+      state.godWin = 0;
+    }
+  }catch(e){}
+
   if(bsSnapshot[bsResult.id] > 0){
     win += bsSnapshot[bsResult.id] * bsResult.mult;
     bsEls[bsResult.id].classList.add('on');
@@ -8049,6 +9412,7 @@ async function runRound(){
     }catch(e){}
     const beforeSp = win;
     win += await handleSpecial(cell.special, betsSnapshot, stake);
+  await sleep(500);
     const spWin = win - beforeSp;
     /* 附加玩法：展示全部中奖格子与金额 */
     if(spWin > 0 && lastSpecial){
@@ -8063,7 +9427,9 @@ async function runRound(){
   /* ---- 黄金时刻 ×1.5 ---- */
   let goldGain = 0;
   if(win > 0 && goldInfo().on){
-    goldGain = Math.round(win * 0.5);
+    let gm = 0.5;
+    try{ gm += skillBonus('gold'); }catch(e){}
+    goldGain = Math.round(win * gm);
     win += goldGain;
   }
 
@@ -8146,7 +9512,9 @@ async function runRound(){
     state.loseStreak = 0;
   } else {
     state.combo = 0;
+    if(state.stats) state.stats.loseStreak = (state.stats.loseStreak || 0) + 1;
   }
+  try{ renderCombo(); }catch(e){}
   updateBaoDiUI();
 
   /* 图鉴属性加成 */
@@ -8182,11 +9550,34 @@ async function runRound(){
     }
   }catch(e){}
 
+  /* ---- 赌档抽水 ---- */
+  try{
+    const rr = rakeRate();
+    if(rr > 0 && stake > 0){
+      let rake = Math.round(stake * rr * (1 + staffBonus()));
+      const wage = staffWage();
+      if(staffList().length > 0){
+        if(state.pocket >= wage){ state.pocket -= wage; }
+        else rake = Math.max(0, rake - wage);          /* 零花钱不够就从抽水里扣 */
+        savePocket();
+      }
+      if(rake > 0){
+        state.pocket += rake;
+        savePocket();
+        state.rakeGain = rake;
+        state.rakeWage = wage;
+      }
+    }
+  }catch(e){}
+
   /* ---- 熟练值累积 ---- */
   try{ if(stake > 0) addMastery(win); }catch(e){}
 
   /* ---- BOSS 判定 ---- */
   try{ bossCheck(); }catch(e){}
+
+  /* ---- 礼物掉落 ---- */
+  try{ maybeGiftDrop(); }catch(e){}
 
   /* ---- 剧情解锁检查 ---- */
   try{ checkActUnlock(); }catch(e){}
@@ -8252,6 +9643,14 @@ async function runRound(){
     }
     if(carGain > 0){
       parts.push({ kind:'car', name:'🚗 ' + carNow().name + ' 收益 +' + (carNow().bonus*100).toFixed(1) + '%', amt: carGain });
+    }
+    if(state.rakeGain > 0){
+      parts.push({ kind:'rake', name:'🏢 赌档抽水' + (state.rakeWage ? '（工资 ' + fmtAmt(state.rakeWage) + '）' : ''), amt: state.rakeGain });
+      state.rakeGain = 0; state.rakeWage = 0;
+    }
+    if(state.godWin > 0){
+      parts.push({ kind:'god', name:'🧤 上帝之手 ' + (state.godBet ? state.godBet.name : '') + ' ×' + (state.godBet ? state.godBet.mult : 2), amt: state.godWin });
+      state.godWin = 0;
     }
     if(state.skillRefund > 0){
       parts.push({ kind:'skillBack', name:'🎯 技能返还', amt: state.skillRefund });
@@ -8400,22 +9799,84 @@ function resetBoardMarks(){
   cellEls.forEach(el=>{ if(el) el.classList.remove('on','t1','t2','t3','win','run','hit','pop','traincar','dim'); });
 }
 
+/* ============ 上帝之手：把原中奖格"拉走"，换成自己押的 ============ */
+function godHandTransfer(fromId, toId){
+  return new Promise(function(resolve){
+    try{
+      const row = document.querySelector('.bs') || (bsEls[toId] && bsEls[toId].parentNode);
+      if(!row || !bsEls[fromId] || !bsEls[toId]){ resolve(); return; }
+
+      /* 1. 上帝之手出现 */
+      const glove = document.createElement('div');
+      glove.className = 'godHandFx';
+      glove.textContent = '🧤';
+      row.parentNode.style.position = row.parentNode.style.position || 'relative';
+      row.parentNode.appendChild(glove);
+      glove.classList.add('show');
+
+      /* 2. 原格被拉走 */
+      const fromEl = bsEls[fromId];
+      fromEl.classList.add('godAway');
+      setTimeout(function(){ fromEl.classList.remove('on'); }, 260);
+
+      /* 3. 目标格点亮 */
+      setTimeout(function(){
+        bsEls[toId].classList.add('godPick','on');
+        try{ SFX.win(2); }catch(e){}
+      }, 520);
+
+      /* 4. 收尾：清掉所有临时类 */
+      setTimeout(function(){
+        glove.classList.remove('show');
+        setTimeout(function(){ if(glove.parentNode) glove.parentNode.removeChild(glove); }, 400);
+        try{
+          if(bsEls[fromId]) bsEls[fromId].classList.remove('godAway','on');
+          if(bsEls[toId]){
+            bsEls[toId].classList.remove('godPick');
+            bsEls[toId].classList.add('on');
+          }
+        }catch(e){}
+        setTimeout(function(){
+          try{
+            BS.forEach(function(b){ if(bsEls[b.id]) bsEls[b.id].classList.remove('on','lose','godPick','godAway'); });
+          }catch(e){}
+        }, 2400);
+        resolve();
+      }, 1200);
+    }catch(e){ resolve(); }
+  });
+}
+
+/* 看门狗：只要不在开奖阶段，就把大小和的临时高亮清掉 */
+setInterval(function(){
+  try{
+    if(typeof state === 'undefined') return;
+    if(state.phase === 'spin' || state.phase === 'settle') return;
+    BS.forEach(function(b){
+      if(!bsEls[b.id]) return;
+      const cl = bsEls[b.id].classList;
+      if(cl.contains('godPick')) cl.remove('godPick');
+      if(cl.contains('godAway')) cl.remove('godAway');
+    });
+  }catch(e){}
+}, 800);
+
 /* 大/小/和 高亮跑动 */
 async function animateBs(result){
   const order = ['big','small','tie'];
-  let delay = 120;
-  const totalSteps = 12 + order.indexOf(result.id);
+  let delay = 150;
+  const totalSteps = 14 + order.indexOf(result.id);
   for(let i=0;i<totalSteps;i++){
     BS.forEach(b=> bsEls[b.id].classList.remove('on'));
     bsEls[order[i%3]].classList.add('on');
     SFX.tick(0.4 + i/totalSteps*0.5);
     await sleep(delay);
-    delay = Math.min(320, delay + 22);
+    delay = Math.min(400, delay + 26);
   }
   BS.forEach(b=> bsEls[b.id].classList.remove('on'));
   bsEls[result.id].classList.add('on');
   SFX.bsStop();
-  await sleep(260);
+  await sleep(420);
 }
 
 async function animateScore(){
@@ -9192,6 +10653,8 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
+
 
 
 
