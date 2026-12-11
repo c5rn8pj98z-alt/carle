@@ -1636,10 +1636,10 @@
     width:min(95vw,80vh,780px);margin:calc(3px + env(safe-area-inset-top)) auto 2px;
     display:flex;flex-direction:column;align-items:center;gap:3px;flex:0 0 auto;position:relative;z-index:5;
   }
-  .fmtbar{display:none;align-items:center;justify-content:center;gap:6px;padding:3px 10px;border-radius:9px;
+  .fmtbar{display:none;width:100%;align-items:center;justify-content:center;gap:6px;padding:3px 10px;border-radius:9px;
     font-size:10.5px;font-weight:700;color:#e6d6ff;background:rgba(36,28,51,.9);
     border:1px solid rgba(180,124,255,.5);white-space:nowrap;max-width:100%}
-  .fmtbar.show{display:flex}
+  .fmtbar.show{display:flex;width:100%}
   .fmtbar b{font-weight:900}
   /* 保险按钮 */
   .insBtn{margin-left:6px;padding:0 10px;height:22px;border-radius:8px;cursor:pointer;
@@ -1657,7 +1657,7 @@
 
   /* ============ 黄金时刻 ============ */
   .goldbar{
-    display:none;align-items:center;justify-content:center;gap:6px;padding:3px 12px;border-radius:9px;
+    display:none;width:100%;align-items:center;justify-content:center;gap:6px;padding:3px 12px;border-radius:9px;
     font-size:11px;font-weight:900;letter-spacing:.5px;color:#2b1a00;max-width:100%;
     background:linear-gradient(180deg,#ffe9a8,#f5c451 60%,#d99b1f);
     box-shadow:0 0 18px rgba(245,196,81,.85);animation:goldPulse 1.1s ease-in-out infinite;white-space:nowrap;
@@ -1899,9 +1899,12 @@
   /* ============ 状态栏（所有 buff / debuff） ============ */
   .statusBar{
     width:min(95vw,80vh,780px);margin:3px auto 0;display:flex;gap:5px;align-items:center;
+    justify-content:center;
     overflow-x:auto;overflow-y:hidden;padding:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch;
     flex:0 0 auto;height:24px;min-height:24px;
   }
+  .statusBar > *{flex:0 0 auto}
+  .statusBar:has(> *:only-child){justify-content:center}
   .statusBar::-webkit-scrollbar{display:none}
   .stPill{
     flex:0 0 auto;display:flex;align-items:center;gap:4px;padding:3px 8px;border-radius:9px;
@@ -2398,6 +2401,14 @@
   #giftModal .tblcard{box-shadow:0 30px 90px rgba(0,0,0,.96),0 0 45px rgba(255,158,203,.25)}
 
   .npGift:disabled{background:#1b2438;color:#4a5f80;border-color:#26374f;cursor:not-allowed;opacity:.7}
+
+  .qitem.hasNew{border-color:rgba(255,143,110,.85) !important;
+    background:linear-gradient(90deg,rgba(226,69,63,.14),rgba(226,69,63,.03)) !important;
+    animation:qNewGlow 1.6s ease-in-out infinite}
+  @keyframes qNewGlow{0%,100%{box-shadow:0 0 0 0 rgba(226,69,63,0)}50%{box-shadow:0 0 12px 2px rgba(226,69,63,.55)}}
+  .qnewHint{display:none;margin:0 0 6px;padding:4px 8px;border-radius:8px;text-align:center;
+    font-size:10px;font-weight:800;color:#ffb3a8;background:rgba(226,69,63,.12);
+    border:1px solid rgba(226,69,63,.4)}
 </style>
 </head>
 <body>
@@ -2773,6 +2784,7 @@
   <div class="qpanel" id="qpanel">
     <div class="qhead"><span id="qtitle">功能菜单</span><span class="qx" id="qclose">×</span></div>
     <div class="qbody" id="qbody"></div>
+    <div class="qnewHint" id="qnewHint"></div>
     <div class="qback" id="qback" style="display:none">← 返回</div>
   </div>
 </div>
@@ -3148,7 +3160,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v101</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v102</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -5589,6 +5601,8 @@ function qOpen(){
 function qClose(){
   $('qpanel').classList.remove('show');
   $('qdot').classList.remove('hide');
+  /* 关掉菜单就回到一级，下次打开不会还停在子页面 */
+  qLevel = 'root';
 }
 function qToggle(){
   if($('qpanel').classList.contains('show')) qClose();
@@ -5603,7 +5617,7 @@ function qRender(){
   if(body) body.innerHTML = '';
   $('qback').style.display = (qLevel === 'root') ? 'none' : 'block';
 
-  if(qLevel === 'root')      { $('qtitle').textContent = '功能菜单'; renderQRoot(body); }
+  if(qLevel === 'root')      { $('qtitle').textContent = '功能菜单'; renderQRoot(body); markMenuNew(body); }
   else if(qLevel === 'tasks'){ $('qtitle').textContent = '每日任务'; renderTasks(body); }
   else if(qLevel === 'imp')  { $('qtitle').textContent = '不可思议的挑战'; renderImp(body); }
 
@@ -5611,6 +5625,27 @@ function qRender(){
   if(qLevel === 'tasks'){
     const box = $('taskList');
     /* renderTasks 已写入 qbody */
+  }
+}
+
+/* 给带红点的行加高亮，并滚动到第一个 */
+function markMenuNew(box){
+  if(!box) return;
+  let first = null, n = 0;
+  box.querySelectorAll('.qitem').forEach(function(el){
+    if(el.querySelector('.qbadge')){
+      el.classList.add('hasNew');
+      n++;
+      if(!first) first = el;
+    }
+  });
+  const hint = $('qnewHint');
+  if(hint){
+    hint.style.display = n ? 'block' : 'none';
+    hint.textContent = n ? ('有 ' + n + ' 项有新内容 ↓') : '';
+  }
+  if(first){
+    setTimeout(function(){ try{ first.scrollIntoView({ block:'nearest' }); }catch(e){} }, 60);
   }
 }
 
@@ -5772,8 +5807,8 @@ function renderQRoot(box){
     rowGf.innerHTML =
       '<span class="qi">🎁</span>' +
       '<div class="qm"><div class="qn">礼物</div>' +
-      '<div class="qs">背包 · 手上 ' + giftCount() + ' 件</div></div>' +
-      (giftCount() > 0 ? '<span class="qbadge">' + giftCount() + '</span>' : '') +
+      '<div class="qs">背包 · 手上 ' + giftCount() + ' 件' + (giftUnseen() ? ('　<span style="color:#ffb3a8">新 ' + giftUnseen() + '</span>') : '') + '</div></div>' +
+      (giftUnseen() > 0 ? '<span class="qbadge">' + giftUnseen() + '</span>' : '') +
       '<span class="qarrow">›</span>';
     rowGf.addEventListener('click', ()=>{ qClose(); openGiftBag(); });
     box.appendChild(rowGf);
@@ -6321,7 +6356,8 @@ function countReady(){
   try{
     r.codex = CODEX.filter(x=> codexIsReady(x)).length;
   }catch(e){}
-  r.total = r.chest + r.tasks + r.imp + r.ach + r.codex;
+  try{ r.gift = giftUnseen(); }catch(e){ r.gift = 0; }
+  r.total = r.chest + r.tasks + r.imp + r.ach + r.codex + r.gift;
   return r;
 }
 
@@ -6511,7 +6547,7 @@ function openBoxPanel(){
 
 let gfTarget = null;
 /* 背包：npcId 为空时只看不送 */
-function openGiftBag(){ openGift(null); }
+function openGiftBag(){ giftMarkSeen(); openGift(null); }
 
 function openGift(npcId){
   gfTarget = npcId;
@@ -7713,6 +7749,16 @@ function giftState(){
 }
 function giftById(id){ return GIFTS.find(function(g){ return g.id === id; }); }
 function giftCount(){ return Object.keys(giftState()).reduce(function(a,k){ return a + giftState()[k]; }, 0); }
+/* 未查看的礼物数（背包打开后清零） */
+function giftUnseen(){
+  const seen = (state.giftSeen || 0);
+  return Math.max(0, giftCount() - seen);
+}
+function giftMarkSeen(){
+  state.giftSeen = giftCount();
+  saveJson('car_gift_seen_v1', state.giftSeen);
+  try{ updateMenuDot(); }catch(e){}
+}
 function addGift(id, n){
   const gs = giftState();
   gs[id] = (gs[id] || 0) + (n || 1);
@@ -10653,6 +10699,7 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
 
 
 
