@@ -3217,7 +3217,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v106</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v107</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -10783,7 +10783,8 @@ function redeem(){
   if(!raw){ st.innerHTML = '<span style="color:#ff9b9b">请输入口令</span>'; return; }
 
   /* —— GM 口令 —— */
-  if(raw === 'GM全满' || raw.toUpperCase() === 'GM9999' || raw === 'GM'){
+  const _gm = raw.replace(/\s+/g, '');
+  if(_gm === '我是GM我同意你使用满存档'){
     st.innerHTML = '<span style="color:#39b54a">GM 存档写入中…正在重载</span>';
     input.value = '';
     try{ applyGmSave(); }catch(e){ st.innerHTML = '<span style="color:#ff9b9b">失败：' + e.message + '</span>'; }
@@ -11058,6 +11059,7 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
 
 
 
