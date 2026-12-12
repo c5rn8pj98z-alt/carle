@@ -3217,7 +3217,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v104</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v105</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -10841,6 +10841,8 @@ function betAllDoors(){
 function betAllDoorsAt(amount){
   if(state.phase !== 'betting'){ setMsg('现在不能押注'); return; }
   const need = amount * 12;
+  /* 全押也要受单局上限约束（之前漏了这一步） */
+  if(!capOk(need)) return;
   if(state.total < need){
     setMsg('积分不足，需要 ' + need + '，现在只有 ' + state.total);
     SFX.lose();
@@ -10982,6 +10984,7 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
 
 
 
