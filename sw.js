@@ -1,4 +1,4 @@
-﻿const CACHE = 'car-le-v109';
+﻿const CACHE = 'car-le-v118';
 const ASSETS = [
   './', './index.html', './manifest.json', './icon-192.png', './icon-512.png'
 ];
