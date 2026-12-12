@@ -3217,7 +3217,7 @@
   </div>
 </div>
 
-<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v105</div>
+<div id="verStamp" style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#33445f;z-index:60;pointer-events:none;font-family:monospace">v106</div>
 
 <div class="cimodal" id="ciModal">
   <div class="cicard">
@@ -6184,6 +6184,72 @@ $('tourSkip').addEventListener('click', endTour);
 window.addEventListener('resize', function(){ if(tourOn) tourShow(tourIdx); });
 
 /* 一键写入测试存档（全图鉴 + 99 亿） */
+/* ==================== GM 存档（口令：GM全满） ==================== */
+function applyGmSave(){
+  window.__importing = true;
+  try{ state.paused = true; }catch(e){}
+  const BIG = '999900000000';
+
+  localStorage.setItem('car_total_v1', BIG);
+  localStorage.setItem('car_pocket_v2', BIG);
+  localStorage.setItem('car_pool_v1', '999999999');
+  localStorage.setItem('car_ticket_v1', '50');
+  localStorage.setItem('car_tour_v1', 'done');
+  localStorage.setItem('car_base_v1', '5');
+
+  /* 技能树全满 */
+  const nodes = {};
+  try{ SKILL_BRANCHES.forEach(function(b){ b.nodes.forEach(function(n){ nodes[n.id] = n.max; }); }); }catch(e){}
+  localStorage.setItem('car_skill_v1', JSON.stringify({ pts: 999, spent: 0, nodes: nodes }));
+  localStorage.setItem('car_mastery_v1', JSON.stringify({ val: 9990 }));
+
+  /* 礼物各 99 */
+  const gifts = {};
+  try{ GIFTS.forEach(function(g){ gifts[g.id] = 99; }); }catch(e){}
+  localStorage.setItem('car_gift_v1', JSON.stringify(gifts));
+  localStorage.setItem('car_gift_seen_v1', '0');
+
+  /* 图鉴全 10 级 + 已领取 */
+  const lv = {}, claimed = {}, frag = {};
+  try{
+    CODEX.forEach(function(it){
+      lv[it.id] = CODEX_MAXLV;
+      claimed[it.id] = true;
+      frag[it.id] = 0;
+    });
+  }catch(e){}
+  localStorage.setItem('car_codex_v1', JSON.stringify({
+    hits: {}, claimed: claimed, season: {1:true,2:true,3:true},
+    frag: frag, lv: lv, godSeen: true, wineDone: true
+  }));
+
+  /* NPC 好感全满 */
+  const aff = {};
+  try{ NPC_DEFS.forEach(function(n){ aff[n.id] = AFF_MAX; }); }catch(e){}
+  localStorage.setItem('car_npc_v1', JSON.stringify({
+    affinity: aff, tally: {}, last: {}, seats: ['long5','knife','king']
+  }));
+
+  /* 成就全部完成 */
+  const ach = {};
+  try{ ACH_LIST.forEach(function(a){ ach[a.id] = true; }); }catch(e){}
+  localStorage.setItem('car_ach_v1', JSON.stringify(ach));
+
+  /* 资产满级 */
+  localStorage.setItem('car_asset_v1', JSON.stringify({ house: 6, car: 5, biz: 4 }));
+
+  /* 统计拉满 */
+  const door = new Array(12).fill(9999);
+  localStorage.setItem('car_stats_v1', JSON.stringify({
+    games: 9999, betTotal: 999000000000, winTotal: 999000000000, maxWin: 999000000,
+    maxCombo: 99, maxLoseStreak: 20, allBet: 999, groupBet: 999, chest: 99, wheel: 99,
+    door: door,
+    sp: { x2:999, x3:999, small3:999, big3:999, fourSeas:999, train:999, jackpot:99, grandSlam:99, wipeOut:99 }
+  }));
+
+  setTimeout(function(){ try{ location.reload(); }catch(e){} }, 700);
+}
+
 function applyTestSave(){
   window.__importing = true;
   try{ state.paused = true; }catch(e){}
@@ -10716,6 +10782,14 @@ function redeem(){
   const raw = (input.value||'').trim();
   if(!raw){ st.innerHTML = '<span style="color:#ff9b9b">请输入口令</span>'; return; }
 
+  /* —— GM 口令 —— */
+  if(raw === 'GM全满' || raw.toUpperCase() === 'GM9999' || raw === 'GM'){
+    st.innerHTML = '<span style="color:#39b54a">GM 存档写入中…正在重载</span>';
+    input.value = '';
+    try{ applyGmSave(); }catch(e){ st.innerHTML = '<span style="color:#ff9b9b">失败：' + e.message + '</span>'; }
+    return;
+  }
+
   /* —— 预览版调试口令（正式版无效）—— */
   if(window.__PREVIEW && (raw === '测试99亿' || raw === '测试档' || raw === 'TEST99')){
     try{ applyTestSave(); }catch(e){}
@@ -10984,6 +11058,7 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
 
 
 
